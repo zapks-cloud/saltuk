@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="nav_qa">أسئلة وأجوبة</string>
+    <string name="qa_title">الأسئلة والأجوبة</string>
+    <string name="qa_search_title">بحث</string>
+    <string name="qa_search_hint">ابحث في الأسئلة</string>
+    <string name="qa_clear">مسح</string>
+    <string name="qa_bookmarks_title">المحفوظات</string>
+    <string name="qa_stat_questions">سؤال</string>
+    <string name="qa_stat_categories">تصنيف</string>
+    <string name="qa_view_all">عرض كل أسئلة %1$s</string>
+    <string name="qa_empty_data">لا توجد أسئلة بعد. سيظهر المحتوى بعد إضافة بيانات مراجَعة.</string>
+    <string name="qa_empty_category">لا توجد أسئلة في هذا التصنيف.</string>
+    <string name="qa_no_results">لا توجد نتائج.</string>
+    <string name="qa_browse">تصفّح التصنيفات</string>
+    <string name="qa_results_count">%1$d نتيجة</string>
+    <string name="qa_showing">عرض %1$d في %2$s</string>
+    <string name="qa_filter_all">الكل</string>
+    <string name="madhab_general">عام</string>
+    <string name="madhab_hanafi">حنفي</string>
+    <string name="madhab_maliki">مالكي</string>
+    <string name="madhab_shafii">شافعي</string>
+    <string name="madhab_hanbali">حنبلي</string>
+    <string name="qa_show_answer">عرض الجواب</string>
+    <string name="qa_open_question">فتح السؤال</string>
+    <string name="qa_bookmark_add">حفظ</string>
+    <string name="qa_bookmark_remove">إزالة من المحفوظات</string>
+    <string name="qa_share">مشاركة</string>
+    <string name="qa_question_title">السؤال</string>
+    <string name="qa_not_found">لم يُعثر على هذا السؤال.</string>
+    <string name="qa_short_answer">الجواب المختصر</string>
+    <string name="qa_detailed_answer">الجواب المفصّل</string>
+    <string name="qa_arabic_fallback">نص عربي (لا توجد نسخة إنجليزية)</string>
+    <string name="qa_source_card">المصدر والمراجعة</string>
+    <string name="qa_source">المصدر</string>
+    <string name="qa_reference">المرجع</string>
+    <string name="qa_madhab">المذهب</string>
+    <string name="qa_reviewer">المراجع</string>
+    <string name="qa_reviewed_date">تاريخ المراجعة</string>
+    <string name="qa_compare_title">مقارنة المذاهب</string>
+    <string name="qa_related">أسئلة ذات صلة</string>
+    <string name="qa_bookmarks_empty">لا توجد أسئلة محفوظة.</string>
+    <string name="qa_saved_ago">حُفظ %1$s</string>
+    <string name="qa_note">هذه المعلومات للتعلم العام. للمسائل الخاصة والمعقدة، راجع أهل العلم.</string>
+    <string name="qa_sample_banner">بيانات تجريبية للاختبار (Sample Data) — النتائج المعروضة لغرض المعاينة.</string>
+</resources>

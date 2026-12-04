@@ -1,0 +1,5 @@
+[
+ {"id":"taharah","title_ar":"تصنيف تجريبي (أ)","title_en":"Sample category A","parent_id":null,"sort_order":1},
+ {"id":"wudu","title_ar":"تصنيف تجريبي (ب)","title_en":"Sample category B","parent_id":"taharah","sort_order":1},
+ {"id":"conditions","title_ar":"تصنيف تجريبي (ج)","title_en":"Sample category C","parent_id":"wudu","sort_order":1}
+]

@@ -3,6 +3,7 @@ package com.zapks.saltuk.ui
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.CalendarMonth
+import androidx.compose.material.icons.filled.QuestionAnswer
 import androidx.compose.material.icons.filled.Schedule
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material3.Icon
@@ -21,6 +22,8 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import com.zapks.saltuk.R
+import com.zapks.saltuk.qa.QaRoutes
+import com.zapks.saltuk.qa.qaGraph
 import com.zapks.saltuk.ui.screens.*
 import com.zapks.saltuk.ui.theme.*
 
@@ -42,6 +45,7 @@ fun SaltukNav() {
     val tabs = listOf(
         Triple(Routes.HOME, R.string.nav_prayers, Icons.Filled.Schedule),
         Triple(Routes.TIMETABLE, R.string.nav_timetable, Icons.Filled.CalendarMonth),
+        Triple(QaRoutes.HOME, R.string.nav_qa, Icons.Filled.QuestionAnswer),
         Triple(Routes.SETTINGS, R.string.nav_settings, Icons.Filled.Settings)
     )
     Scaffold(
@@ -80,6 +84,7 @@ fun SaltukNav() {
                 SettingsScreen(onNotifications = { nav.navigate(Routes.NOTIFICATIONS) }, onPermissions = { nav.navigate(Routes.PERMISSIONS) },
                     onRefresh = { nav.navigate(Routes.REFRESH) }, onUpdate = { nav.navigate(Routes.UPDATE) }, onAbout = { nav.navigate(Routes.ABOUT) })
             }
+            qaGraph(nav)
             composable(Routes.NOTIFICATIONS) { NotificationSettingsScreen(onBack = { nav.popBackStack() }) }
             composable(Routes.UPDATE) { UpdateScreen(onBack = { nav.popBackStack() }) }
             composable(Routes.ABOUT) { AboutScreen(onBack = { nav.popBackStack() }) }

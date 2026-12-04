@@ -1,0 +1,19 @@
+[
+ {"id":"sample-001","category_path":["taharah","wudu"],"question_ar":"سؤال تجريبي رقم واحد","question_en":"Sample question one",
+  "answer_short_ar":"جواب تجريبي مختصر، ليس حكماً شرعياً.","answer_short_en":"Short sample answer, not a ruling.",
+  "answer_detail_ar":"نص تفصيلي تجريبي لاختبار الواجهة فقط، ليس حكماً شرعياً.","answer_detail_en":"Detailed sample text to test the UI only, not a ruling.",
+  "madhab":["general"],"source_title":"مصدر تجريبي","source_reference":"مرجع تجريبي 1","reviewer":"مراجع تجريبي","reviewed_date":"2026-01-01",
+  "keywords_ar":["تجريبي","اختبار"],"related_ids":["sample-002"],"version":1,"placeholder":true},
+ {"id":"sample-002","category_path":["taharah","wudu","conditions"],"question_ar":"سؤال تجريبي رقم اثنين","question_en":"Sample question two",
+  "answer_short_ar":"","answer_short_en":"","answer_detail_ar":"","answer_detail_en":"",
+  "madhab":["hanafi","maliki"],
+  "madhab_answers":[
+   {"madhab":"hanafi","answer_short_ar":"جواب تجريبي للمذهب الأول، ليس حكماً شرعياً.","answer_short_en":"","answer_detail_ar":"","answer_detail_en":"","source_title":"مصدر تجريبي","source_reference":"مرجع 2أ"},
+   {"madhab":"maliki","answer_short_ar":"جواب تجريبي للمذهب الثاني، ليس حكماً شرعياً.","answer_short_en":"","answer_detail_ar":"","answer_detail_en":"","source_title":"مصدر تجريبي","source_reference":"مرجع 2ب"}],
+  "source_title":"مصدر تجريبي","source_reference":"مرجع تجريبي 2","reviewer":"مراجع تجريبي","reviewed_date":"2026-01-01",
+  "keywords_ar":["تجريبي"],"related_ids":["sample-001","sample-003"],"version":1,"placeholder":true},
+ {"id":"sample-003","category_path":["taharah"],"question_ar":"سؤال تجريبي رقم ثلاثة","question_en":"Sample question three",
+  "answer_short_ar":"جواب تجريبي، ليس حكماً شرعياً.","answer_short_en":"Sample answer, not a ruling.",
+  "answer_detail_ar":"","answer_detail_en":"","madhab":["general"],"source_title":"مصدر تجريبي","source_reference":"","reviewer":"","reviewed_date":"",
+  "keywords_ar":["تجريبي"],"related_ids":[],"version":1,"placeholder":true}
+]

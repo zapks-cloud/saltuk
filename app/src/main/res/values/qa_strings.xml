@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="nav_qa">Q&amp;A</string>
+    <string name="qa_title">Questions &amp; Answers</string>
+    <string name="qa_search_title">Search</string>
+    <string name="qa_search_hint">Search questions</string>
+    <string name="qa_clear">Clear</string>
+    <string name="qa_bookmarks_title">Saved</string>
+    <string name="qa_stat_questions">Questions</string>
+    <string name="qa_stat_categories">Categories</string>
+    <string name="qa_view_all">View all in %1$s</string>
+    <string name="qa_empty_data">No questions yet. Content will appear after reviewed data is added.</string>
+    <string name="qa_empty_category">No questions in this category.</string>
+    <string name="qa_no_results">No results found.</string>
+    <string name="qa_browse">Browse categories</string>
+    <string name="qa_results_count">%1$d results</string>
+    <string name="qa_showing">Showing %1$d in %2$s</string>
+    <string name="qa_filter_all">All</string>
+    <string name="madhab_general">General</string>
+    <string name="madhab_hanafi">Hanafi</string>
+    <string name="madhab_maliki">Maliki</string>
+    <string name="madhab_shafii">Shafi\'i</string>
+    <string name="madhab_hanbali">Hanbali</string>
+    <string name="qa_show_answer">View answer</string>
+    <string name="qa_open_question">Open question</string>
+    <string name="qa_bookmark_add">Save</string>
+    <string name="qa_bookmark_remove">Remove from saved</string>
+    <string name="qa_share">Share</string>
+    <string name="qa_question_title">Question</string>
+    <string name="qa_not_found">This question was not found.</string>
+    <string name="qa_short_answer">Short answer</string>
+    <string name="qa_detailed_answer">Detailed answer</string>
+    <string name="qa_arabic_fallback">Arabic text (no English version)</string>
+    <string name="qa_source_card">Source and review</string>
+    <string name="qa_source">Source</string>
+    <string name="qa_reference">Reference</string>
+    <string name="qa_madhab">Madhab</string>
+    <string name="qa_reviewer">Reviewer</string>
+    <string name="qa_reviewed_date">Review date</string>
+    <string name="qa_compare_title">Madhab comparison</string>
+    <string name="qa_related">Related questions</string>
+    <string name="qa_bookmarks_empty">You have no saved questions.</string>
+    <string name="qa_saved_ago">Saved %1$s</string>
+    <string name="qa_note">هذه المعلومات للتعلم العام. للمسائل الخاصة والمعقدة، راجع أهل العلم.</string>
+    <string name="qa_note_en">This information is for general learning. For specific or complex matters, consult people of knowledge.</string>
+    <string name="qa_sample_banner">بيانات تجريبية للاختبار (Sample Data) — النتائج المعروضة لغرض المعاينة.</string>
+</resources>
