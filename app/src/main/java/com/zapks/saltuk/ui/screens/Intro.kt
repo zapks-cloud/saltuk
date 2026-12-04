@@ -39,7 +39,7 @@ fun SplashScreen(onDone: (hasCity: Boolean) -> Unit, vm: SplashViewModel = hiltV
         horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center
     ) {
         Box(Modifier.size(140.dp).background(PrimaryContainer, RoundedCornerShape(36.dp)), contentAlignment = Alignment.Center) {
-            Icon(Icons.Filled.Mosque, null, tint = Color.White, modifier = Modifier.size(80.dp))
+            androidx.compose.foundation.Image(androidx.compose.ui.res.painterResource(R.drawable.saltuk_logo), null, modifier = Modifier.size(104.dp))
         }
         Spacer(Modifier.height(28.dp))
         Text(stringResource(R.string.app_name), style = MaterialTheme.typography.headlineLarge, color = Primary)

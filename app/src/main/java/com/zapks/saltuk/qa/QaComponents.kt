@@ -63,6 +63,18 @@ fun SampleBanner() {
     }
 }
 
+
+/** شارة «غير مراجَع»: تظهر على كل فتوى لم يراجعها عالم بعد (review_status != reviewed). */
+@Composable
+fun UnreviewedBadge() {
+    Surface(shape = CircleShape, color = Color(0xFFFFDDB8)) {
+        Row(Modifier.padding(horizontal = 10.dp, vertical = 2.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+            Icon(Icons.Filled.Info, null, Modifier.size(12.dp), tint = Color(0xFF7A4A00))
+            Text(stringResource(R.string.qa_unreviewed_badge), style = MaterialTheme.typography.labelSmall, color = Color(0xFF2C1600))
+        }
+    }
+}
+
 @Composable
 fun MadhabBadge(id: String) {
     Surface(shape = CircleShape, color = SecondaryContainer) {

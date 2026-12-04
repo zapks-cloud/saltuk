@@ -63,6 +63,6 @@ interface QaDao {
 
 @Database(
     entities = [QuestionEntity::class, QuestionFts::class, CategoryEntity::class, BookmarkEntity::class],
-    version = 1, exportSchema = false
+    version = 2, exportSchema = false
 )
 abstract class QaDatabase : RoomDatabase() { abstract fun dao(): QaDao }

@@ -17,7 +17,7 @@ class QaDataLoader(private val ctx: Context, private val dao: QaDao) {
             if (BuildConfig.DEBUG) { add("categories_sample.json"); add("questions_sample.json") }
         }
         val texts = files.associateWith { read(it) ?: "[]" }
-        val fingerprint = texts.entries.sortedBy { it.key }.joinToString("|") { it.key + ":" + it.value.hashCode() } + "|dbg=" + BuildConfig.DEBUG
+        val fingerprint = texts.entries.sortedBy { it.key }.joinToString("|") { it.key + ":" + it.value.hashCode() } + "|dbg=" + BuildConfig.DEBUG + "|dbv=2"
         val prefs = ctx.getSharedPreferences("qa_meta", Context.MODE_PRIVATE)
         if (prefs.getString("fingerprint", null) == fingerprint) return
 

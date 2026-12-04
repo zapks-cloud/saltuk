@@ -41,4 +41,11 @@ class QaTextAndJsonTest {
         val l = listOf(MadhabAnswer("hanafi", "a", "", "", "", "s", ""))
         assertEquals(l, QaJson.answersFromJson(QaJson.answersToJson(l)))
     }
+
+    @Test fun reviewStatusParsesAndDefaultsToUnreviewed() {
+        val withStatus = QaJson.parseQuestions("""[{"id":"a","category_path":["c"],"question_ar":"س","answer_short_ar":"ج","review_status":"reviewed"}]""")
+        assertEquals("reviewed", withStatus[0].reviewStatus)
+        val without = QaJson.parseQuestions("""[{"id":"a","category_path":["c"],"question_ar":"س","answer_short_ar":"ج"}]""")
+        assertEquals("unreviewed", without[0].reviewStatus)
+    }
 }

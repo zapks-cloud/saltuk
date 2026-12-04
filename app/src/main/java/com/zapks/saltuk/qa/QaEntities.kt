@@ -25,7 +25,7 @@ data class QuestionEntity(
     val reviewer: String, val reviewedDate: String,
     val keywordsAr: String,          // مفصولة بسطر جديد
     val relatedIds: String,          // مفصولة بفواصل
-    val version: Int, val placeholder: Boolean,
+    val version: Int, val placeholder: Boolean, val reviewStatus: String,
     val qNorm: String, val shortNorm: String, val detailNorm: String, val kwNorm: String
 )
 
@@ -59,7 +59,7 @@ fun ParsedQuestion.toEntity(): QuestionEntity {
         sourceTitle = sourceTitle, sourceReference = sourceReference,
         reviewer = reviewer, reviewedDate = reviewedDate,
         keywordsAr = kw, relatedIds = relatedIds.joinToString(","),
-        version = version, placeholder = placeholder,
+        version = version, placeholder = placeholder, reviewStatus = reviewStatus,
         qNorm = ArabicNormalizer.normalize(questionAr + " " + questionEn),
         shortNorm = ArabicNormalizer.normalize(answerShortAr + " " + answerShortEn),
         detailNorm = ArabicNormalizer.normalize(answerDetailAr + " " + answerDetailEn),

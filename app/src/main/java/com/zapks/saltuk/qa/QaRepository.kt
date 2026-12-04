@@ -18,7 +18,7 @@ data class CategoryNode(val cat: CategoryEntity, val count: Int, val children: L
 @InstallIn(SingletonComponent::class)
 object QaModule {
     @Provides @Singleton
-    fun qaDb(@ApplicationContext c: Context): QaDatabase = Room.databaseBuilder(c, QaDatabase::class.java, "qa.db").build()
+    fun qaDb(@ApplicationContext c: Context): QaDatabase = Room.databaseBuilder(c, QaDatabase::class.java, "qa.db").fallbackToDestructiveMigration().build()
 
     @Provides fun qaDao(db: QaDatabase): QaDao = db.dao()
 }

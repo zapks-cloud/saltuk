@@ -1,0 +1,97 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- قنوات الإشعارات -->
+    <string name="channel_adhan">صوت الأذان</string>
+    <string name="channel_fajr">منبه الفجر</string>
+    <string name="channel_dhikr">تذكير الأذكار</string>
+
+    <!-- الأذان -->
+    <string name="adhan_preview_title">معاينة الأذان</string>
+    <string name="adhan_playing">جارٍ تشغيل الأذان</string>
+    <string name="adhan_stop">إيقاف</string>
+    <string name="adhan_time_for">حان الآن وقت الصلاة</string>
+    <string name="adhan_dismiss">إغلاق</string>
+
+    <!-- منبه الفجر -->
+    <string name="fajr_alarm_title">منبه الفجر</string>
+    <string name="fajr_alarm_text">حان وقت منبه الفجر</string>
+    <string name="fajr_stop">إيقاف</string>
+    <string name="fajr_snooze">غفوة %1$d دقيقة (متبقٍ %2$d)</string>
+
+    <!-- الأذكار -->
+    <string name="dhikr_reminder_morning">تذكير أذكار الصباح</string>
+    <string name="dhikr_reminder_evening">تذكير أذكار المساء</string>
+    <string name="dhikr_title">الأذكار</string>
+    <string name="dhikr_empty">لا توجد أذكار بعد. ستُضاف في تحديث قادم.</string>
+    <string name="dhikr_count_items">%1$d عنصر</string>
+    <string name="dhikr_progress_today">اليوم: %1$d / %2$d</string>
+    <string name="dhikr_counter_title">عداد الذكر</string>
+    <string name="dhikr_not_found">العنصر غير موجود</string>
+    <string name="dhikr_source">المصدر: %1$s</string>
+    <string name="dhikr_tap_hint">اضغط الدائرة للعد</string>
+    <string name="dhikr_reset">تصفير</string>
+
+    <!-- المقالات -->
+    <string name="content_title">مقالات</string>
+    <string name="content_empty">لا توجد مقالات بعد. ستُضاف في تحديث قادم.</string>
+    <string name="content_not_found">المقال غير موجود</string>
+    <string name="content_author">الكاتب: %1$s</string>
+    <string name="content_source">المصدر: %1$s</string>
+
+    <!-- التنقل -->
+    <string name="nav_more">المزيد</string>
+
+    <!-- المساجد القريبة -->
+    <string name="mosques_title">المساجد القريبة</string>
+    <string name="mosque_unnamed">مسجد بدون اسم</string>
+    <string name="mosques_list">قائمة</string>
+    <string name="mosques_map">خريطة</string>
+    <string name="mosques_using_city">يُعرض حول مدينتك المحفوظة</string>
+    <string name="mosques_offline_cache">تُحفظ النتائج على جهازك لمدة 7 أيام للعمل دون إنترنت</string>
+    <string name="mosques_privacy">عند البحث تُرسل إحداثيات موقعك فقط إلى خدمة OpenStreetMap (Overpass) لجلب المساجد القريبة. لا تُجمع بيانات أخرى ولا تُرسل إلى أي جهة أخرى.</string>
+    <string name="mosques_error">تعذر جلب المساجد. تحقق من الإنترنت وحاول مجدداً.</string>
+    <string name="mosques_none">لا توجد مساجد ضمن هذا النطاق</string>
+    <string name="mosque_distance">المسافة: %1$s</string>
+    <string name="mosque_directions">الاتجاهات</string>
+
+    <!-- إعدادات المرحلة الثانية -->
+    <string name="p2_settings_title">إعدادات المزايا</string>
+    <string name="p2_adhan_section">صوت الأذان</string>
+    <string name="p2_adhan_note">اختر صوت الأذان لكل صلاة. تُضاف الأصوات مع ملفات الأذان.</string>
+    <string name="p2_adhan_empty">لا توجد ملفات أذان مضافة بعد</string>
+    <string name="p2_adhan_preview">معاينة</string>
+    <string name="p2_none">بدون</string>
+    <string name="p2_fullscreen_why">لعرض شاشة الأذان كاملة فوق شاشة القفل، يحتاج التطبيق إذن الإشعارات الكاملة من النظام.</string>
+    <string name="p2_fullscreen_open">فتح إعدادات الإشعارات الكاملة</string>
+    <string name="p2_silent_section">الوضع الصامت أثناء الصلاة</string>
+    <string name="p2_silent_enable">تفعيل الصامت عند دخول وقت الصلاة</string>
+    <string name="p2_silent_window">مدة الصامت</string>
+    <string name="p2_silent_type">نوع الصامت</string>
+    <string name="p2_silent">صامت</string>
+    <string name="p2_vibrate">اهتزاز</string>
+    <string name="p2_policy_why">يحتاج هذا الإعداد إذن الوصول إلى سياسة عدم الإزعاج من النظام.</string>
+    <string name="p2_policy_open">فتح إذن عدم الإزعاج</string>
+    <string name="p2_policy_ok">الإذن ممنوح</string>
+    <string name="p2_fajr_section">منبه الفجر</string>
+    <string name="p2_fajr_enable">تفعيل منبه الفجر</string>
+    <string name="p2_fajr_offset">قبل أذان الفجر بـ</string>
+    <string name="p2_fajr_snooze">مدة الغفوة</string>
+    <string name="p2_fajr_max">أقصى عدد للغفوات</string>
+    <string name="p2_fajr_sound">صوت المنبه</string>
+    <string name="p2_system_alarm">نغمة المنبه الافتراضية</string>
+    <string name="p2_dhikr_section">تذكير الأذكار</string>
+    <string name="p2_dhikr_morning">تذكير الصباح</string>
+    <string name="p2_dhikr_evening">تذكير المساء</string>
+    <string name="p2_minutes">%1$d دقيقة</string>
+
+    <!-- الودجات -->
+    <string name="widget_no_city">لم تُختر مدينة بعد</string>
+    <string name="widget_config_title">إعداد الودجت</string>
+    <string name="widget_config_city">المدينة: %1$s</string>
+    <string name="widget_config_note">يعرض الودجت أوقات الصلاة لمدينتك المحفوظة في التطبيق.</string>
+    <string name="widget_config_add">إضافة الودجت</string>
+    <string name="widget_clock_label">ساعة SALTUK</string>
+    <string name="widget_small_label">الصلاة القادمة</string>
+    <string name="widget_large_label">جميع المواقيت</string>
+    <string name="widget_row_label">شريط المواقيت</string>
+</resources>

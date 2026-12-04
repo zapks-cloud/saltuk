@@ -1,1 +1,128 @@
-[]
+[
+ {
+  "id": "taharah",
+  "title_ar": "الطهارة",
+  "title_en": "Purification",
+  "parent_id": null,
+  "sort_order": 1
+ },
+ {
+  "id": "taharah-wudu",
+  "title_ar": "الوضوء",
+  "title_en": "Wudu",
+  "parent_id": "taharah",
+  "sort_order": 2
+ },
+ {
+  "id": "taharah-ghusl",
+  "title_ar": "الغسل",
+  "title_en": "Ghusl",
+  "parent_id": "taharah",
+  "sort_order": 3
+ },
+ {
+  "id": "taharah-tayammum",
+  "title_ar": "التيمم",
+  "title_en": "Tayammum",
+  "parent_id": "taharah",
+  "sort_order": 4
+ },
+ {
+  "id": "taharah-najasa",
+  "title_ar": "إزالة النجاسة",
+  "title_en": "Removing impurity",
+  "parent_id": "taharah",
+  "sort_order": 5
+ },
+ {
+  "id": "salah",
+  "title_ar": "الصلاة",
+  "title_en": "Prayer",
+  "parent_id": null,
+  "sort_order": 6
+ },
+ {
+  "id": "salah-qada",
+  "title_ar": "قضاء الصلوات",
+  "title_en": "Making up missed prayers",
+  "parent_id": "salah",
+  "sort_order": 7
+ },
+ {
+  "id": "salah-safar",
+  "title_ar": "صلاة المسافر",
+  "title_en": "Travellers' prayer",
+  "parent_id": "salah",
+  "sort_order": 8
+ },
+ {
+  "id": "salah-sahw",
+  "title_ar": "السهو في الصلاة",
+  "title_en": "Forgetfulness in prayer",
+  "parent_id": "salah",
+  "sort_order": 9
+ },
+ {
+  "id": "salah-conditions",
+  "title_ar": "شروط الصلاة",
+  "title_en": "Conditions of prayer",
+  "parent_id": "salah",
+  "sort_order": 10
+ },
+ {
+  "id": "siyam",
+  "title_ar": "الصيام",
+  "title_en": "Fasting",
+  "parent_id": null,
+  "sort_order": 11
+ },
+ {
+  "id": "siyam-mufsidat",
+  "title_ar": "مفسدات الصوم",
+  "title_en": "What breaks the fast",
+  "parent_id": "siyam",
+  "sort_order": 12
+ },
+ {
+  "id": "zakah",
+  "title_ar": "الزكاة",
+  "title_en": "Zakah",
+  "parent_id": null,
+  "sort_order": 13
+ },
+ {
+  "id": "zakah-nisab",
+  "title_ar": "النصاب والمقدار",
+  "title_en": "Nisab and amount",
+  "parent_id": "zakah",
+  "sort_order": 14
+ },
+ {
+  "id": "zakah-masarif",
+  "title_ar": "مصارف الزكاة",
+  "title_en": "Recipients of zakah",
+  "parent_id": "zakah",
+  "sort_order": 15
+ },
+ {
+  "id": "zakah-fitr",
+  "title_ar": "زكاة الفطر",
+  "title_en": "Zakat al-Fitr",
+  "parent_id": "zakah",
+  "sort_order": 16
+ },
+ {
+  "id": "hajj",
+  "title_ar": "الحج والعمرة",
+  "title_en": "Hajj and Umrah",
+  "parent_id": null,
+  "sort_order": 17
+ },
+ {
+  "id": "hajj-umrah",
+  "title_ar": "العمرة",
+  "title_en": "Umrah",
+  "parent_id": "hajj",
+  "sort_order": 18
+ }
+]

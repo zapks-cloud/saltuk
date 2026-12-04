@@ -18,6 +18,7 @@ import javax.inject.Inject
 class SaltukApp : Application() {
     @Inject lateinit var repo: SettingsRepository
     @Inject lateinit var scheduler: AlarmScheduler
+    @Inject lateinit var phase2: com.zapks.saltuk.feature.Phase2Scheduler
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
 
     @OptIn(FlowPreview::class)
@@ -26,9 +27,14 @@ class SaltukApp : Application() {
         NotificationHelper.createChannels(this)
         // أي تغيير في المدينة أو الإعدادات يعيد جدولة التنبيه القادم
         scope.launch {
-            combine(repo.savedCity, repo.settings) { c, s -> c to s }
+            combine(repo.savedCity, repo.settings, repo.rawPrefs) { c, s, raw -> Triple(c, s, raw) }
                 .debounce(500)
-                .collect { (c, s) -> if (c != null) scheduler.schedule(c, s) }
+                .collect { (c, s, raw) ->
+                    if (c != null) {
+                        scheduler.schedule(c, s)
+                        phase2.rescheduleAll(c, s, com.zapks.saltuk.feature.Phase2Settings.parse(raw))
+                    }
+                }
         }
     }
 }

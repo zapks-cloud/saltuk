@@ -5,6 +5,8 @@ import android.content.Context
 import android.content.Intent
 import com.zapks.saltuk.data.SettingsRepository
 import com.zapks.saltuk.domain.Prayer
+import com.zapks.saltuk.feature.Phase2Hooks
+import com.zapks.saltuk.feature.Phase2Settings
 import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -27,7 +29,12 @@ class PrayerAlarmReceiver : BroadcastReceiver() {
                 val prayer = intent.getStringExtra("prayer")?.let { runCatching { Prayer.valueOf(it) }.getOrNull() }
                 if (prayer != null) {
                     val a = s.alerts.getValue(prayer)
-                    if (a.enabled) {
+                    val advance = intent.getIntExtra("advance", 0)
+                    val p2 = Phase2Settings.parse(repo.rawPrefsNow())
+                    // المرحلة الثانية: أذان وصامت. إن شُغّل الأذان فإشعار الخدمة يغني عن إشعار المرحلة الأولى
+                    val adhanPlays = Phase2Hooks.adhanFor(context, p2, prayer, advance) != null
+                    if (a.enabled) Phase2Hooks.onPrayerTime(context, p2, prayer, advance)
+                    if (a.enabled && !adhanPlays) {
                         NotificationHelper.show(
                             context, prayer, a.type, intent.getIntExtra("advance", 0), city.nameAr.takeIf { s.language == "ar" } ?: city.name
                         )

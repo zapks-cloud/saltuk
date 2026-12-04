@@ -1,0 +1,155 @@
+package com.zapks.saltuk.feature.adhan
+
+import android.app.Notification
+import android.app.NotificationChannel
+import android.app.NotificationManager
+import android.app.PendingIntent
+import android.app.Service
+import android.content.Context
+import android.content.Intent
+import android.content.pm.ServiceInfo
+import android.media.AudioAttributes
+import android.media.AudioFocusRequest
+import android.media.AudioManager
+import android.media.MediaPlayer
+import android.os.Build
+import android.os.IBinder
+import androidx.core.app.NotificationCompat
+import androidx.core.app.ServiceCompat
+import com.zapks.saltuk.R
+import com.zapks.saltuk.localized
+import com.zapks.saltuk.notify.NotificationHelper
+import com.zapks.saltuk.domain.Prayer
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+
+/**
+ * خدمة تشغيل الأذان في المقدمة. تحترم مستوى صوت الجهاز وحالة عدم الإزعاج،
+ * وتتعامل مع تركيز الصوت (خفض الصوت أو إيقاف مؤقت عند تشغيل تطبيق آخر).
+ */
+class AdhanPlayerService : Service() {
+    private var player: MediaPlayer? = null
+    private var focusRequest: AudioFocusRequest? = null
+    private var wasPausedByFocus = false
+    private val audio get() = getSystemService(Context.AUDIO_SERVICE) as AudioManager
+
+    private val focusListener = AudioManager.OnAudioFocusChangeListener { change ->
+        val p = player ?: return@OnAudioFocusChangeListener
+        when (change) {
+            AudioManager.AUDIOFOCUS_LOSS_TRANSIENT_CAN_DUCK -> p.setVolume(0.3f, 0.3f)
+            AudioManager.AUDIOFOCUS_LOSS_TRANSIENT -> if (p.isPlaying) { p.pause(); wasPausedByFocus = true }
+            AudioManager.AUDIOFOCUS_LOSS -> stopAll()
+            AudioManager.AUDIOFOCUS_GAIN -> {
+                p.setVolume(1f, 1f)
+                if (wasPausedByFocus) { p.start(); wasPausedByFocus = false }
+            }
+        }
+    }
+
+    override fun onBind(intent: Intent?): IBinder? = null
+
+    override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
+        if (intent?.action == ACTION_STOP) { stopAll(); return START_NOT_STICKY }
+        val adhanId = intent?.getStringExtra(EXTRA_ADHAN).orEmpty()
+        val prayer = intent?.getStringExtra(EXTRA_PRAYER)?.let { runCatching { Prayer.valueOf(it) }.getOrNull() }
+        val preview = intent?.getBooleanExtra(EXTRA_PREVIEW, false) ?: false
+        val ctx = localized(this)
+        val item = AdhanManifest.find(this, adhanId)
+        // لا بد من إظهار إشعار الخدمة أولاً حتى لو لم نشغّل شيئاً
+        startInForeground(ctx, prayer, preview)
+        val nm = getSystemService(NotificationManager::class.java)
+        val dnd = !preview && nm.currentInterruptionFilter.let {
+            it != NotificationManager.INTERRUPTION_FILTER_ALL && it != NotificationManager.INTERRUPTION_FILTER_UNKNOWN
+        }
+        if (item == null || dnd) { stopAll(); return START_NOT_STICKY }
+        play(AdhanManifest.resId(this, item))
+        return START_NOT_STICKY
+    }
+
+    private fun startInForeground(ctx: Context, prayer: Prayer?, preview: Boolean) {
+        val nm = getSystemService(NotificationManager::class.java)
+        if (Build.VERSION.SDK_INT >= 26) {
+            nm.createNotificationChannel(NotificationChannel(CHANNEL, ctx.getString(R.string.channel_adhan), NotificationManager.IMPORTANCE_HIGH).apply { setSound(null, null) })
+        }
+        val name = prayer?.let { NotificationHelper.prayerName(ctx, it) } ?: ctx.getString(R.string.adhan_preview_title)
+        val stop = PendingIntent.getService(this, 1, Intent(this, AdhanPlayerService::class.java).setAction(ACTION_STOP), PendingIntent.FLAG_IMMUTABLE)
+        val b = NotificationCompat.Builder(this, CHANNEL)
+            .setSmallIcon(R.drawable.ic_stat_prayer)
+            .setContentTitle(name)
+            .setContentText(ctx.getString(R.string.adhan_playing))
+            .setOngoing(true).setCategory(NotificationCompat.CATEGORY_ALARM)
+            .setPriority(NotificationCompat.PRIORITY_HIGH)
+            .addAction(0, ctx.getString(R.string.adhan_stop), stop)
+        if (!preview && prayer != null) {
+            // شاشة كاملة فوق القفل. عند رفض الإذن يبقى إشعاراً عالي الأولوية
+            val open = PendingIntent.getActivity(this, 2,
+                Intent(this, AdhanActivity::class.java).putExtra(EXTRA_PRAYER, prayer.name).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
+                PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
+            b.setFullScreenIntent(open, true).setContentIntent(open)
+        }
+        val n: Notification = b.build()
+        ServiceCompat.startForeground(this, NOTIF_ID, n,
+            if (Build.VERSION.SDK_INT >= 29) ServiceInfo.FOREGROUND_SERVICE_TYPE_MEDIA_PLAYBACK else 0)
+        _running.value = true
+    }
+
+    private fun play(resId: Int) {
+        if (!requestFocus()) { stopAll(); return }
+        val p = MediaPlayer()
+        player = p
+        try {
+            p.setAudioAttributes(AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_MEDIA).setContentType(AudioAttributes.CONTENT_TYPE_MUSIC).build())
+            resources.openRawResourceFd(resId).use { p.setDataSource(it.fileDescriptor, it.startOffset, it.length) }
+            p.setOnCompletionListener { stopAll() }
+            p.setOnErrorListener { _, _, _ -> stopAll(); true }
+            p.setOnPreparedListener { it.start() }
+            p.prepareAsync()
+        } catch (_: Exception) { stopAll() }
+    }
+
+    private fun requestFocus(): Boolean {
+        val r = if (Build.VERSION.SDK_INT >= 26) {
+            val req = AudioFocusRequest.Builder(AudioManager.AUDIOFOCUS_GAIN_TRANSIENT_MAY_DUCK)
+                .setAudioAttributes(AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_MEDIA).setContentType(AudioAttributes.CONTENT_TYPE_MUSIC).build())
+                .setOnAudioFocusChangeListener(focusListener).build()
+            focusRequest = req
+            audio.requestAudioFocus(req)
+        } else {
+            @Suppress("DEPRECATION")
+            audio.requestAudioFocus(focusListener, AudioManager.STREAM_MUSIC, AudioManager.AUDIOFOCUS_GAIN_TRANSIENT_MAY_DUCK)
+        }
+        return r == AudioManager.AUDIOFOCUS_REQUEST_GRANTED
+    }
+
+    private fun stopAll() {
+        runCatching { player?.stop() }
+        runCatching { player?.release() }
+        player = null
+        if (Build.VERSION.SDK_INT >= 26) focusRequest?.let { audio.abandonAudioFocusRequest(it) }
+        else @Suppress("DEPRECATION") audio.abandonAudioFocus(focusListener)
+        _running.value = false
+        stopForeground(STOP_FOREGROUND_REMOVE)
+        stopSelf()
+    }
+
+    override fun onDestroy() { runCatching { player?.release() }; player = null; _running.value = false; super.onDestroy() }
+
+    companion object {
+        const val ACTION_STOP = "com.zapks.saltuk.ADHAN_STOP"
+        const val EXTRA_ADHAN = "adhan"
+        const val EXTRA_PRAYER = "prayer"
+        const val EXTRA_PREVIEW = "preview"
+        private const val CHANNEL = "adhan_playback"
+        private const val NOTIF_ID = 4201
+        private val _running = MutableStateFlow(false)
+        val running: StateFlow<Boolean> = _running
+
+        fun play(ctx: Context, adhanId: String, prayer: Prayer?, preview: Boolean = false) {
+            val i = Intent(ctx, AdhanPlayerService::class.java).putExtra(EXTRA_ADHAN, adhanId).putExtra(EXTRA_PREVIEW, preview)
+            prayer?.let { i.putExtra(EXTRA_PRAYER, it.name) }
+            androidx.core.content.ContextCompat.startForegroundService(ctx, i)
+        }
+
+        fun stop(ctx: Context) { ctx.startService(Intent(ctx, AdhanPlayerService::class.java).setAction(ACTION_STOP)) }
+    }
+}

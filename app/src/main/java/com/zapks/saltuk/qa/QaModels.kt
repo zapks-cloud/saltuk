@@ -21,7 +21,7 @@ data class ParsedQuestion(
     val sourceTitle: String, val sourceReference: String,
     val reviewer: String, val reviewedDate: String,
     val keywordsAr: List<String>, val relatedIds: List<String>,
-    val version: Int, val placeholder: Boolean
+    val version: Int, val placeholder: Boolean, val reviewStatus: String
 )
 
 data class ParsedCategory(val id: String, val titleAr: String, val titleEn: String, val parentId: String?, val sortOrder: Int)
@@ -70,7 +70,8 @@ object QaJson {
             o.str("source_title"), o.str("source_reference"),
             o.str("reviewer"), o.str("reviewed_date"),
             o.optJSONArray("keywords_ar").strings(), o.optJSONArray("related_ids").strings(),
-            o.optInt("version", 1), o.optBoolean("placeholder", false)
+            o.optInt("version", 1), o.optBoolean("placeholder", false),
+            o.str("review_status").ifBlank { "unreviewed" }
         )
     }
 

@@ -234,7 +234,10 @@ fun QaQuestionScreen(onBack: () -> Unit, onQuestion: (String) -> Unit, vm: QaQue
             if (st.sample) SampleBanner()
             Column(Modifier.padding(horizontal = 16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 @OptIn(ExperimentalLayoutApi::class)
-                FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) { q.madhabList().forEach { MadhabBadge(it) } }
+                FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                    q.madhabList().forEach { MadhabBadge(it) }
+                    if (q.reviewStatus != "reviewed") UnreviewedBadge()
+                }
                 Text(questionTitle(q, ar), style = contentStyle(MaterialTheme.typography.headlineSmall), color = OnSurface)
                 val path = pathText(q, st.titles, ar)
                 if (path.isNotBlank()) Text(path, style = contentStyle(MaterialTheme.typography.bodySmall), color = Primary)

@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
-<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
 
     <!-- الموقع لحساب المواقيت وتحديد المدينة (يمكن رفضه واختيار المدينة يدوياً) -->
     <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
@@ -14,6 +15,19 @@
     <uses-permission android:name="android.permission.INTERNET" />
     <!-- تثبيت ملف التحديث الذي نزّله التطبيق بإذن المستخدم -->
     <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
+
+    <!-- المرحلة الثانية: تشغيل الأذان ومنبه الفجر كخدمة في المقدمة -->
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK" />
+    <!-- عرض شاشة الأذان والمنبه كاملة فوق القفل -->
+    <uses-permission android:name="android.permission.USE_FULL_SCREEN_INTENT" />
+    <!-- التحكم في وضع الصامت أثناء الصلاة (يمنحه المستخدم من إعدادات النظام) -->
+    <uses-permission android:name="android.permission.ACCESS_NOTIFICATION_POLICY" />
+    <!-- اهتزاز خفيف في عدّاد الأذكار -->
+    <uses-permission android:name="android.permission.VIBRATE" />
+    <!-- osmdroid يطلب أذونات التخزين، ولا نحتاجها لأن الكاش في مجلد التطبيق -->
+    <uses-permission android:name="android.permission.WRITE_EXTERNAL_STORAGE" tools:node="remove" />
+    <uses-permission android:name="android.permission.READ_EXTERNAL_STORAGE" tools:node="remove" />
 
     <application
         android:name=".SaltukApp"
@@ -47,7 +61,45 @@
         <receiver android:name=".notify.BootReceiver" android:exported="true">
             <intent-filter>
                 <action android:name="android.intent.action.BOOT_COMPLETED" />
+                <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
             </intent-filter>
+        </receiver>
+
+        <!-- المرحلة الثانية -->
+        <service android:name=".feature.adhan.AdhanPlayerService" android:exported="false" android:foregroundServiceType="mediaPlayback" />
+        <activity android:name=".feature.adhan.AdhanActivity" android:exported="false" android:launchMode="singleTask"
+            android:showWhenLocked="true" android:turnScreenOn="true" android:excludeFromRecents="true" android:theme="@style/Theme.Saltuk" />
+        <receiver android:name=".feature.silent.SilentRestoreReceiver" android:exported="false" />
+        <service android:name=".feature.fajr.FajrAlarmService" android:exported="false" android:foregroundServiceType="mediaPlayback" />
+        <activity android:name=".feature.fajr.FajrAlarmActivity" android:exported="false" android:launchMode="singleTask"
+            android:showWhenLocked="true" android:turnScreenOn="true" android:excludeFromRecents="true" android:theme="@style/Theme.Saltuk" />
+        <receiver android:name=".feature.fajr.FajrAlarmReceiver" android:exported="false" />
+        <receiver android:name=".feature.dhikr.DhikrReminderReceiver" android:exported="false" />
+        <receiver android:name=".notify.TimeChangeReceiver" android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.TIMEZONE_CHANGED" />
+                <action android:name="android.intent.action.TIME_SET" />
+            </intent-filter>
+        </receiver>
+
+        <activity android:name=".feature.widgets.WidgetConfigActivity" android:exported="true" android:theme="@style/Theme.Saltuk">
+            <intent-filter><action android:name="android.appwidget.action.APPWIDGET_CONFIGURE" /></intent-filter>
+        </activity>
+        <receiver android:name=".feature.widgets.ClockWidgetReceiver" android:exported="true" android:label="@string/widget_clock_label">
+            <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_clock_info" />
+        </receiver>
+        <receiver android:name=".feature.widgets.NextPrayerWidgetReceiver" android:exported="true" android:label="@string/widget_small_label">
+            <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_small_info" />
+        </receiver>
+        <receiver android:name=".feature.widgets.AllPrayersWidgetReceiver" android:exported="true" android:label="@string/widget_large_label">
+            <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_large_info" />
+        </receiver>
+        <receiver android:name=".feature.widgets.CompactRowWidgetReceiver" android:exported="true" android:label="@string/widget_row_label">
+            <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_row_info" />
         </receiver>
     </application>
 </manifest>

@@ -44,4 +44,5 @@
     <string name="qa_note">هذه المعلومات للتعلم العام. للمسائل الخاصة والمعقدة، راجع أهل العلم.</string>
     <string name="qa_note_en">This information is for general learning. For specific or complex matters, consult people of knowledge.</string>
     <string name="qa_sample_banner">بيانات تجريبية للاختبار (Sample Data) — النتائج المعروضة لغرض المعاينة.</string>
+    <string name="qa_unreviewed_badge">Not yet reviewed by scholars</string>
 </resources>

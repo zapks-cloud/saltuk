@@ -9,6 +9,7 @@ import com.zapks.saltuk.domain.Prayer
 import com.zapks.saltuk.domain.PrayerAlert
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 import javax.inject.Inject
 import javax.inject.Singleton
@@ -22,6 +23,9 @@ class SettingsRepository @Inject constructor(
         parse(list.associate { it.key to it.value })
     }
     val savedCity: Flow<SavedCity?> = dao.observeCity()
+    /** كل الإعدادات الخام (تستخدمها ميزات المرحلة الثانية) */
+    val rawPrefs: Flow<Map<String, String>> = dao.observePrefs().map { l -> l.associate { it.key to it.value } }
+    suspend fun rawPrefsNow(): Map<String, String> = rawPrefs.first()
 
     suspend fun currentCity(): SavedCity? = dao.getCity()
 

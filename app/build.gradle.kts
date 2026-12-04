@@ -23,8 +23,8 @@ android {
         applicationId = "com.zapks.saltuk"
         minSdk = 23
         targetSdk = 35
-        versionCode = 2
-        versionName = "1.1.0"
+        versionCode = 3
+        versionName = "1.2.0"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
 
@@ -87,6 +87,13 @@ dependencies {
     // مكتبة مواقيت الصلاة مفتوحة المصدر
     implementation("com.batoulapps.adhan:adhan:1.2.1")
 
+    implementation("androidx.work:work-runtime-ktx:2.9.1")
+    implementation("androidx.glance:glance-appwidget:1.1.1")
+    // خريطة OpenStreetMap مفتوحة المصدر، بلا مفاتيح ولا خدمات Google
+    implementation("org.osmdroid:osmdroid-android:6.1.20")
+
+    androidTestImplementation("androidx.test.ext:junit:1.2.1")
+    androidTestImplementation("androidx.test:runner:1.6.2")
     testImplementation("junit:junit:4.13.2")
     testImplementation("org.json:json:20240303")
     testImplementation("org.xerial:sqlite-jdbc:3.46.1.3")

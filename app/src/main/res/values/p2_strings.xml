@@ -1,0 +1,97 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Notification channels -->
+    <string name="channel_adhan">Adhan sound</string>
+    <string name="channel_fajr">Fajr alarm</string>
+    <string name="channel_dhikr">Dhikr reminders</string>
+
+    <!-- Adhan -->
+    <string name="adhan_preview_title">Adhan preview</string>
+    <string name="adhan_playing">Playing adhan</string>
+    <string name="adhan_stop">Stop</string>
+    <string name="adhan_time_for">It is now prayer time</string>
+    <string name="adhan_dismiss">Dismiss</string>
+
+    <!-- Fajr alarm -->
+    <string name="fajr_alarm_title">Fajr alarm</string>
+    <string name="fajr_alarm_text">Your Fajr alarm is ringing</string>
+    <string name="fajr_stop">Stop</string>
+    <string name="fajr_snooze">Snooze %1$d min (%2$d left)</string>
+
+    <!-- Dhikr -->
+    <string name="dhikr_reminder_morning">Morning dhikr reminder</string>
+    <string name="dhikr_reminder_evening">Evening dhikr reminder</string>
+    <string name="dhikr_title">Dhikr</string>
+    <string name="dhikr_empty">No dhikr yet. It will be added in a future update.</string>
+    <string name="dhikr_count_items">%1$d items</string>
+    <string name="dhikr_progress_today">Today: %1$d / %2$d</string>
+    <string name="dhikr_counter_title">Dhikr counter</string>
+    <string name="dhikr_not_found">Item not found</string>
+    <string name="dhikr_source">Source: %1$s</string>
+    <string name="dhikr_tap_hint">Tap the circle to count</string>
+    <string name="dhikr_reset">Reset</string>
+
+    <!-- Articles -->
+    <string name="content_title">Articles</string>
+    <string name="content_empty">No articles yet. They will be added in a future update.</string>
+    <string name="content_not_found">Article not found</string>
+    <string name="content_author">Author: %1$s</string>
+    <string name="content_source">Source: %1$s</string>
+
+    <!-- Navigation -->
+    <string name="nav_more">More</string>
+
+    <!-- Nearby mosques -->
+    <string name="mosques_title">Nearby mosques</string>
+    <string name="mosque_unnamed">Unnamed mosque</string>
+    <string name="mosques_list">List</string>
+    <string name="mosques_map">Map</string>
+    <string name="mosques_using_city">Showing around your saved city</string>
+    <string name="mosques_offline_cache">Results are cached on your device for 7 days to work offline</string>
+    <string name="mosques_privacy">When searching, only your location coordinates are sent to the OpenStreetMap (Overpass) service to fetch nearby mosques. No other data is collected or sent anywhere else.</string>
+    <string name="mosques_error">Could not load mosques. Check your internet and try again.</string>
+    <string name="mosques_none">No mosques within this radius</string>
+    <string name="mosque_distance">Distance: %1$s</string>
+    <string name="mosque_directions">Directions</string>
+
+    <!-- Phase 2 settings -->
+    <string name="p2_settings_title">Feature settings</string>
+    <string name="p2_adhan_section">Adhan sound</string>
+    <string name="p2_adhan_note">Choose the adhan sound for each prayer. Sounds appear once adhan files are added.</string>
+    <string name="p2_adhan_empty">No adhan files added yet</string>
+    <string name="p2_adhan_preview">Preview</string>
+    <string name="p2_none">None</string>
+    <string name="p2_fullscreen_why">To show the full-screen adhan over the lock screen, the app needs the full-screen notification permission from the system.</string>
+    <string name="p2_fullscreen_open">Open full-screen notification settings</string>
+    <string name="p2_silent_section">Silent mode during prayer</string>
+    <string name="p2_silent_enable">Silence the phone at prayer time</string>
+    <string name="p2_silent_window">Silent duration</string>
+    <string name="p2_silent_type">Silent type</string>
+    <string name="p2_silent">Silent</string>
+    <string name="p2_vibrate">Vibrate</string>
+    <string name="p2_policy_why">This setting needs the Do Not Disturb policy access permission from the system.</string>
+    <string name="p2_policy_open">Open Do Not Disturb access</string>
+    <string name="p2_policy_ok">Permission granted</string>
+    <string name="p2_fajr_section">Fajr alarm</string>
+    <string name="p2_fajr_enable">Enable Fajr alarm</string>
+    <string name="p2_fajr_offset">Before Fajr adhan by</string>
+    <string name="p2_fajr_snooze">Snooze duration</string>
+    <string name="p2_fajr_max">Max snoozes</string>
+    <string name="p2_fajr_sound">Alarm sound</string>
+    <string name="p2_system_alarm">Default alarm ringtone</string>
+    <string name="p2_dhikr_section">Dhikr reminders</string>
+    <string name="p2_dhikr_morning">Morning reminder</string>
+    <string name="p2_dhikr_evening">Evening reminder</string>
+    <string name="p2_minutes">%1$d min</string>
+
+    <!-- Widgets -->
+    <string name="widget_no_city">No city chosen yet</string>
+    <string name="widget_config_title">Widget setup</string>
+    <string name="widget_config_city">City: %1$s</string>
+    <string name="widget_config_note">The widget shows prayer times for the city saved in the app.</string>
+    <string name="widget_config_add">Add widget</string>
+    <string name="widget_clock_label">SALTUK clock</string>
+    <string name="widget_small_label">Next prayer</string>
+    <string name="widget_large_label">All prayer times</string>
+    <string name="widget_row_label">Prayer times bar</string>
+</resources>

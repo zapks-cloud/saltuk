@@ -1,1 +1,930 @@
-[]
+[
+ {
+  "id": "qa-0001",
+  "category_path": [
+   "taharah",
+   "taharah-wudu"
+  ],
+  "question_ar": "هل يكفي الاستبراء وغسل الموضع إذا نزلت قطرة بول بعد الوضوء بسبب التنقيط المزمن؟",
+  "question_en": "",
+  "answer_short_ar": "بحسب جواب الدار: ما يفعله السائل من الاستبراء والغسل الجيد للموضع كافٍ في حصول الطهارة للصلاة، والتتبع والفحص من الوسوسة المنهي عنها.",
+  "answer_short_en": "",
+  "answer_detail_ar": "",
+  "answer_detail_en": "",
+  "madhab": [
+   "general"
+  ],
+  "source_title": "دار الإفتاء المصرية: حكم نزول قطرة بول بعد الوضوء",
+  "source_reference": "فتوى بتاريخ 24 مايو 2016 م، الرابط: https://www.dar-alifta.org/ar/Fatwa/Details/13273/%D8%AD%D9%83%D9%85-%D9%86%D8%B2%D9%88%D9%84-%D9%82%D8%B7%D8%B1%D8%A9-%D8%A8%D9%88%D9%84-%D8%A8%D8%B9%D8%AF-%D8%A7%D9%84%D9%88%D8%B6%D9%88%D8%A1",
+  "reviewer": "",
+  "reviewed_date": "",
+  "keywords_ar": [
+   "قطرة بول",
+   "التنقيط",
+   "الاستبراء",
+   "الوسوسة",
+   "سلس البول"
+  ],
+  "related_ids": [],
+  "version": 1,
+  "review_status": "unreviewed"
+ },
+ {
+  "id": "qa-0002",
+  "category_path": [
+   "taharah",
+   "taharah-wudu"
+  ],
+  "question_ar": "هل ينتقض الوضوء بالقيء؟",
+  "question_en": "",
+  "answer_short_ar": "بحسب فتوى الدار: لا ينتقض وضوء المرأة الحامل بقيء الطعام قليلاً كان أو كثيراً، ويستحب تجديد الوضوء عند القدرة.",
+  "answer_short_en": "",
+  "answer_detail_ar": "",
+  "answer_detail_en": "",
+  "madhab": [
+   "general"
+  ],
+  "source_title": "دار الإفتاء المصرية: حكم نقض الوضوء بالقيء",
+  "source_reference": "فتوى بتاريخ 16 فبراير 2025 م، الرابط: https://www.dar-alifta.org/ar/Fatwa/Details/21756/%D8%AD%D9%83%D9%85-%D9%86%D9%82%D8%B6-%D8%A7%D9%84%D9%88%D8%B6%D9%88%D8%A1-%D8%A8%D8%A7%D9%84%D9%82%D9%8A%D8%A1",
+  "reviewer": "",
+  "reviewed_date": "",
+  "keywords_ar": [
+   "القيء",
+   "نواقض الوضوء",
+   "الاستفراغ",
+   "الحامل"
+  ],
+  "related_ids": [],
+  "version": 1,
+  "review_status": "unreviewed"
+ },
+ {
+  "id": "qa-0003",
+  "category_path": [
+   "taharah",
+   "taharah-wudu"
+  ],
+  "question_ar": "هل ينقض النعاس الوضوء؟",
+  "question_en": "",
+  "answer_short_ar": "النوم اليسير أو النعاس لا ينقض الوضوء ولا تبطل به الصلاة باتفاق الفقهاء، والذي ينقضه النوم المستغرق الذي لا يبقى معه إدراك.",
+  "answer_short_en": "",
+  "answer_detail_ar": "",
+  "answer_detail_en": "",
+  "madhab": [
+   "general"
+  ],
+  "source_title": "دار الإفتاء المصرية: تأثير النعاس على الوضوء والصلاة",
+  "source_reference": "فتوى بتاريخ 11 أكتوبر 2021 م، الرابط: https://www.dar-alifta.org/ar/fatwa/details/17475/%D8%AA%D8%A3%D8%AB%D9%8A%D8%B1-%D8%A7%D9%84%D9%86%D8%B9%D8%A7%D8%B3-%D8%B9%D9%84%D9%89-%D8%A7%D9%84%D9%88%D8%B6%D9%88%D8%A1-%D9%88%D8%A7%D9%84%D8%B5%D9%84%D8%A7%D8%A9",
+  "reviewer": "",
+  "reviewed_date": "",
+  "keywords_ar": [
+   "النعاس",
+   "النوم",
+   "نواقض الوضوء",
+   "الغفوة"
+  ],
+  "related_ids": [],
+  "version": 1,
+  "review_status": "unreviewed"
+ },
+ {
+  "id": "qa-0004",
+  "category_path": [
+   "taharah",
+   "taharah-ghusl"
+  ],
+  "question_ar": "هل يلزم الوضوء بعد الغسل من الجنابة؟",
+  "question_en": "",
+  "answer_short_ar": "الوضوء داخل تحت الغسل، ونية طهارة الجنابة تجزئ عن طهارة الحدث الأصغر، فلا حاجة إلى وضوء بعد الغسل.",
+  "answer_short_en": "",
+  "answer_detail_ar": "",
+  "answer_detail_en": "",
+  "madhab": [
+   "general"
+  ],
+  "source_title": "دار الإفتاء المصرية: حكم الصلاة بدون وضوء بعد الاغتسال من الجنابة",
+  "source_reference": "فتوى بتاريخ 04 يوليو 1998 م، الرابط: https://www.dar-alifta.org/ar/fatwa/details/17200/%D8%AD%D9%83%D9%85-%D8%A7%D9%84%D8%B5%D9%84%D8%A7%D8%A9-%D8%A8%D8%AF%D9%88%D9%86-%D9%88%D8%B6%D9%88%D8%A1-%D8%A8%D8%B9%D8%AF-%D8%A7%D9%84%D8%A7%D8%BA%D8%AA%D8%B3%D8%A7%D9%84-%D9%85%D9%86-%D8%A7%D9%84%D8%AC%D9%86%D8%A7%D8%A8%D8%A9",
+  "reviewer": "",
+  "reviewed_date": "",
+  "keywords_ar": [
+   "الغسل",
+   "الجنابة",
+   "الوضوء بعد الغسل",
+   "الحدث الأصغر"
+  ],
+  "related_ids": [],
+  "version": 1,
+  "review_status": "unreviewed"
+ },
+ {
+  "id": "qa-0005",
+  "category_path": [
+   "taharah",
+   "taharah-ghusl"
+  ],
+  "question_ar": "متى تغتسل المرأة إذا نزل عليها الحيض وهي جنب؟",
+  "question_en": "",
+  "answer_short_ar": "لا يجب عليها الغسل إلا بعد انقطاع الحيض أو مرور أكثر مدته (خمسة عشر يوماً على المفتى به)، ويكفيها غسل واحد بنية التطهر من الحيض والجنابة أو من أحدهما.",
+  "answer_short_en": "",
+  "answer_detail_ar": "",
+  "answer_detail_en": "",
+  "madhab": [
+   "general"
+  ],
+  "source_title": "دار الإفتاء المصرية: حكم اغتسال المرأة من الجنابة إذا نزل عليها الحيض",
+  "source_reference": "فتوى بتاريخ 07 يونيو 2021 م، الرابط: https://www.dar-alifta.org/ar/fatwa/details/16128/%D8%AD%D9%83%D9%85-%D8%A7%D8%BA%D8%AA%D8%B3%D8%A7%D9%84-%D8%A7%D9%84%D9%85%D8%B1%D8%A3%D8%A9-%D9%85%D9%86-%D8%A7%D9%84%D8%AC%D9%86%D8%A7%D8%A8%D8%A9-%D8%A5%D8%B0%D8%A7-%D9%86%D8%B2%D9%84-%D8%B9%D9%84%D9%8A%D9%87%D8%A7-%D8%A7%D9%84%D8%AD%D9%8A%D8%B6",
+  "reviewer": "",
+  "reviewed_date": "",
+  "keywords_ar": [
+   "الحيض",
+   "الجنابة",
+   "اغتسال المرأة",
+   "غسل واحد"
+  ],
+  "related_ids": [],
+  "version": 1,
+  "review_status": "unreviewed"
+ },
+ {
+  "id": "qa-0006",
+  "category_path": [
+   "taharah",
+   "taharah-ghusl"
+  ],
+  "question_ar": "هل يشترط التلفظ بنية الغسل من الجنابة؟",
+  "question_en": "",
+  "answer_short_ar": "النية محلها القلب، فإذا اغتسل مستحضراً نية رفع الحدث صح غسله تلفظ بها أم لا، بشرط وصول الماء لجميع الجسد؛ ويكفي أيضاً أن يقوم بما يدل على القصد كأن يتطهر ليصلي.",
+  "answer_short_en": "",
+  "answer_detail_ar": "",
+  "answer_detail_en": "",
+  "madhab": [
+   "general"
+  ],
+  "source_title": "دار الإفتاء المصرية: حكم النية عند الاغتسال من الجنابة",
+  "source_reference": "فتوى بتاريخ 28 يوليو 2025 م، الرابط: https://www.dar-alifta.org/ar/fatwa/details/22028/%D8%AD%D9%83%D9%85-%D8%A7%D9%84%D9%86%D9%8A%D8%A9-%D8%B9%D9%86%D8%AF-%D8%A7%D9%84%D8%A7%D8%BA%D8%AA%D8%B3%D8%A7%D9%84-%D9%85%D9%86-%D8%A7%D9%84%D8%AC%D9%86%D8%A7%D8%A8%D8%A9",
+  "reviewer": "",
+  "reviewed_date": "",
+  "keywords_ar": [
+   "نية الغسل",
+   "التلفظ بالنية",
+   "غسل الجنابة",
+   "الاحتلام"
+  ],
+  "related_ids": [],
+  "version": 1,
+  "review_status": "unreviewed"
+ },
+ {
+  "id": "qa-0007",
+  "category_path": [
+   "taharah",
+   "taharah-ghusl"
+  ],
+  "question_ar": "هل يجب غسل داخل الفم والأنف في غسل الجنابة؟",
+  "question_en": "",
+  "answer_short_ar": "من فرائض الغسل تعميم الجسد والشعر بالماء الطهور، وقد جعل الحنفية والحنابلة داخل الفم والأنف من ظاهر البدن فيفترض غسلهما.",
+  "answer_short_en": "",
+  "answer_detail_ar": "",
+  "answer_detail_en": "",
+  "madhab": [
+   "hanafi",
+   "hanbali"
+  ],
+  "source_title": "دار الإفتاء المصرية: حكم المضمضة والاستنشاق في غسل الجنابة",
+  "source_reference": "فتوى بتاريخ 14 يونيو 1983 م، الرابط: https://www.dar-alifta.org/ar/fatwa/details/12133/%D8%AD%D9%83%D9%85-%D8%A7%D9%84%D9%85%D8%B6%D9%85%D8%B6%D8%A9-%D9%88%D8%A7%D9%84%D8%A7%D8%B3%D8%AA%D9%86%D8%B4%D8%A7%D9%82-%D9%81%D9%8A-%D8%BA%D8%B3%D9%84-%D8%A7%D9%84%D8%AC%D9%86%D8%A7%D8%A8%D8%A9",
+  "reviewer": "",
+  "reviewed_date": "",
+  "keywords_ar": [
+   "المضمضة",
+   "الاستنشاق",
+   "غسل الجنابة",
+   "فرائض الغسل"
+  ],
+  "related_ids": [],
+  "version": 1,
+  "review_status": "unreviewed"
+ },
+ {
+  "id": "qa-0008",
+  "category_path": [
+   "taharah",
+   "taharah-tayammum"
+  ],
+  "question_ar": "هل يبطل التيمم إذا وجد المتيمم الماء قبل الصلاة؟",
+  "question_en": "",
+  "answer_short_ar": "اتفق الفقهاء على أن من تيمم ثم وجد ماءً كافياً لطهارته وهو قادر على استعماله قبل أداء الصلاة بطل تيممه ووجب عليه استعمال الماء.",
+  "answer_short_en": "",
+  "answer_detail_ar": "",
+  "answer_detail_en": "",
+  "madhab": [
+   "general"
+  ],
+  "source_title": "دار الإفتاء المصرية: حكم من تيمم ثم وجد الماء قبل الشروع في الصلاة",
+  "source_reference": "فتوى بتاريخ 21 ديسمبر 2023 م، الرابط: https://www.dar-alifta.org/ar/fatwa/details/20035/%D8%AD%D9%83%D9%85-%D9%85%D9%86-%D8%AA%D9%8A%D9%85%D9%85-%D8%AB%D9%85-%D9%88%D8%AC%D8%AF-%D8%A7%D9%84%D9%85%D8%A7%D8%A1-%D9%82%D8%A8%D9%84-%D8%A7%D9%84%D8%B4%D8%B1%D9%88%D8%B9-%D9%81%D9%8A-%D8%A7%D9%84%D8%B5%D9%84%D8%A7%D8%A9",
+  "reviewer": "",
+  "reviewed_date": "",
+  "keywords_ar": [
+   "التيمم",
+   "وجود الماء",
+   "بطلان التيمم",
+   "مبطلات التيمم"
+  ],
+  "related_ids": [],
+  "version": 1,
+  "review_status": "unreviewed"
+ },
+ {
+  "id": "qa-0009",
+  "category_path": [
+   "taharah",
+   "taharah-tayammum"
+  ],
+  "question_ar": "هل يجوز التيمم للجنب في البرد الشديد؟",
+  "question_en": "",
+  "answer_short_ar": "لا حرج في التيمم من الجنابة للصلاة في البرد الشديد عند عدم وجود وسيلة لتسخين الماء وخوف الأذى أو المرض، مع وجوب الغسل وقت التمكن منه.",
+  "answer_short_en": "",
+  "answer_detail_ar": "",
+  "answer_detail_en": "",
+  "madhab": [
+   "general"
+  ],
+  "source_title": "دار الإفتاء المصرية: حكم التيمم للجنب في البرد الشديد",
+  "source_reference": "فتوى بتاريخ 22 ديسمبر 2021 م، الرابط: https://www.dar-alifta.org/ar/fatwa/details/16524/%D8%AD%D9%83%D9%85-%D8%A7%D9%84%D8%AA%D9%8A%D9%85%D9%85-%D9%84%D9%84%D8%AC%D9%86%D8%A8-%D9%81%D9%8A-%D8%A7%D9%84%D8%A8%D8%B1%D8%AF-%D8%A7%D9%84%D8%B4%D8%AF%D9%8A%D8%AF",
+  "reviewer": "",
+  "reviewed_date": "",
+  "keywords_ar": [
+   "التيمم",
+   "البرد الشديد",
+   "الجنب",
+   "الماء البارد"
+  ],
+  "related_ids": [],
+  "version": 1,
+  "review_status": "unreviewed"
+ },
+ {
+  "id": "qa-0010",
+  "category_path": [
+   "taharah",
+   "taharah-tayammum"
+  ],
+  "question_ar": "هل يجوز التيمم بالغبار الموجود على الثياب؟",
+  "question_en": "",
+  "answer_short_ar": "يجوز التيمم بالغبار الموجود على الملابس أو الفراش أو غيرها عند جمهور الفقهاء.",
+  "answer_short_en": "",
+  "answer_detail_ar": "",
+  "answer_detail_en": "",
+  "madhab": [
+   "general"
+  ],
+  "source_title": "دار الإفتاء المصرية: حكم التيمم بالغبار الموجود على الملابس وبالرخام والحجر",
+  "source_reference": "فتوى بتاريخ 21 سبتمبر 2015 م، الرابط: https://www.dar-alifta.org/ar/Fatwa/Details/12814/%D8%AD%D9%83%D9%85-%D8%A7%D9%84%D8%AA%D9%8A%D9%85%D9%85-%D8%A8%D8%A7%D9%84%D8%BA%D8%A8%D8%A7%D8%B1-%D8%A7%D9%84%D9%85%D9%88%D8%AC%D9%88%D8%AF-%D8%B9%D9%84%D9%89-%D8%A7%D9%84%D9%85%D9%84%D8%A7%D8%A8%D8%B3-%D9%88%D8%A8%D8%A7%D9%84%D8%B1%D8%AE%D8%A7%D9%85-%D9%88%D8%A7%D9%84%D8%AD%D8%AC%D8%B1",
+  "reviewer": "",
+  "reviewed_date": "",
+  "keywords_ar": [
+   "التيمم",
+   "الغبار",
+   "الملابس",
+   "التراب"
+  ],
+  "related_ids": [],
+  "version": 1,
+  "review_status": "unreviewed"
+ },
+ {
+  "id": "qa-0011",
+  "category_path": [
+   "taharah",
+   "taharah-najasa"
+  ],
+  "question_ar": "كيف يتطهر من أصابت ثوبه أو بدنه نجاسة لا يعلم موضعها؟",
+  "question_en": "",
+  "answer_short_ar": "إذا علم موضع النجاسة كفى غسل الموضع، وإن لم يعلم موضعها وجب غسل جميع الثوب أو البدن الذي أصابته النجاسة.",
+  "answer_short_en": "",
+  "answer_detail_ar": "",
+  "answer_detail_en": "",
+  "madhab": [
+   "general"
+  ],
+  "source_title": "دار الإفتاء المصرية: حكم طهارة من أصابت ثوبه أو بدنه نجاسة ولا يعلم موضعها",
+  "source_reference": "فتوى بتاريخ 08 يناير 2024 م، الرابط: https://www.dar-alifta.org/ar/fatwa/details/20187/%D8%AD%D9%83%D9%85-%D8%B7%D9%87%D8%A7%D8%B1%D8%A9-%D9%85%D9%86-%D8%A3%D8%B5%D8%A7%D8%A8%D8%AA-%D8%AB%D9%88%D8%A8%D9%87-%D8%A3%D9%88-%D8%A8%D8%AF%D9%86%D9%87-%D9%86%D8%AC%D8%A7%D8%B3%D8%A9-%D9%88%D9%84%D8%A7%C2%A0%D9%8A%D8%B9%D9%84%D9%85-%D9%85%D9%88%D8%B6%D8%B9%D9%87%D8%A7",
+  "reviewer": "",
+  "reviewed_date": "",
+  "keywords_ar": [
+   "النجاسة",
+   "تطهير الثوب",
+   "موضع النجاسة",
+   "غسل الثوب"
+  ],
+  "related_ids": [],
+  "version": 1,
+  "review_status": "unreviewed"
+ },
+ {
+  "id": "qa-0012",
+  "category_path": [
+   "salah",
+   "salah-qada"
+  ],
+  "question_ar": "هل يجب قضاء الصلوات الفائتة؟",
+  "question_en": "",
+  "answer_short_ar": "يجب قضاء الصلوات الفائتة باتفاق الأئمة الأربعة بحسب فتوى الدار.",
+  "answer_short_en": "",
+  "answer_detail_ar": "",
+  "answer_detail_en": "",
+  "madhab": [
+   "hanafi",
+   "maliki",
+   "shafii",
+   "hanbali"
+  ],
+  "source_title": "دار الإفتاء المصرية: حكم قضاء الصلوات الفائتة",
+  "source_reference": "فتوى بتاريخ 19 يونيو 2005 م، الرابط: https://www.dar-alifta.org/ar/Fatwa/Details/11186/%D8%AD%D9%83%D9%85-%D9%82%D8%B6%D8%A7%D8%A1-%D8%A7%D9%84%D8%B5%D9%84%D9%88%D8%A7%D8%AA-%D8%A7%D9%84%D9%81%D8%A7%D8%A6%D8%AA%D8%A9",
+  "reviewer": "",
+  "reviewed_date": "",
+  "keywords_ar": [
+   "قضاء الصلاة",
+   "الفوائت",
+   "الصلاة الفائتة",
+   "القضاء"
+  ],
+  "related_ids": [],
+  "version": 1,
+  "review_status": "unreviewed"
+ },
+ {
+  "id": "qa-0013",
+  "category_path": [
+   "salah",
+   "salah-qada"
+  ],
+  "question_ar": "هل تقضي المرأة صلاة أيام الحيض والنفاس؟",
+  "question_en": "",
+  "answer_short_ar": "بحسب فتوى الدار: يجب قضاء ما ترك من الصلوات المفروضة مهما كثرت، ما عدا ما تتركه المرأة بسبب الحيض أو النفاس.",
+  "answer_short_en": "",
+  "answer_detail_ar": "",
+  "answer_detail_en": "",
+  "madhab": [
+   "general"
+  ],
+  "source_title": "دار الإفتاء المصرية: حكم قضاء الصلاة الفائتة",
+  "source_reference": "فتوى بتاريخ 10 مايو 2011 م، الرابط: https://www.dar-alifta.org/ar/fatwa/details/13010/%D8%AD%D9%83%D9%85-%D9%82%D8%B6%D8%A7%D8%A1-%D8%A7%D9%84%D8%B5%D9%84%D8%A7%D8%A9-%D8%A7%D9%84%D9%81%D8%A7%D8%A6%D8%AA%D8%A9",
+  "reviewer": "",
+  "reviewed_date": "",
+  "keywords_ar": [
+   "الحيض",
+   "النفاس",
+   "قضاء الصلاة",
+   "المرأة"
+  ],
+  "related_ids": [],
+  "version": 1,
+  "review_status": "unreviewed"
+ },
+ {
+  "id": "qa-0014",
+  "category_path": [
+   "salah",
+   "salah-qada"
+  ],
+  "question_ar": "ما حكم قضاء الصلاة المتروكة عمداً؟",
+  "question_en": "",
+  "answer_short_ar": "قضاء الصلاة المفروضة الفائتة واجب سواء فاتت بعذر أو بغير عذر، ولا يرتفع الإثم بمجرد القضاء بل يجب معه التوبة.",
+  "answer_short_en": "",
+  "answer_detail_ar": "",
+  "answer_detail_en": "",
+  "madhab": [
+   "general"
+  ],
+  "source_title": "دار الإفتاء المصرية: حكم قضاء الصلوات المتروكة عمدًا أو نسيانًا",
+  "source_reference": "فتوى بتاريخ 13 مارس 2017 م، الرابط: https://www.dar-alifta.org/ar/Fatwa/Details/19915/%D8%AD%D9%83%D9%85-%D9%82%D8%B6%D8%A7%D8%A1-%D8%A7%D9%84%D8%B5%D9%84%D9%88%D8%A7%D8%AA-%D8%A7%D9%84%D9%85%D8%AA%D8%B1%D9%88%D9%83%D8%A9-%D8%B9%D9%85%D8%AF%D9%8B%D8%A7-%D8%A3%D9%88-%D9%86%D8%B3%D9%8A%D8%A7%D9%86%D9%8B%D8%A7",
+  "reviewer": "",
+  "reviewed_date": "",
+  "keywords_ar": [
+   "ترك الصلاة عمداً",
+   "قضاء",
+   "التوبة",
+   "الصلاة المتروكة"
+  ],
+  "related_ids": [],
+  "version": 1,
+  "review_status": "unreviewed"
+ },
+ {
+  "id": "qa-0015",
+  "category_path": [
+   "salah",
+   "salah-qada"
+  ],
+  "question_ar": "هل يكون قضاء الفوائت على الفور أم على التراخي؟",
+  "question_en": "",
+  "answer_short_ar": "الواجب المبادرة بقضاء الصلوات الفائتة بعد التوبة والاجتهاد في ذلك، فيصلي مع كل فرض حاضر فرضاً أو فرضين أو على قدر استطاعته حتى يغلب على ظنه أنه قضى ما فاته.",
+  "answer_short_en": "",
+  "answer_detail_ar": "",
+  "answer_detail_en": "",
+  "madhab": [
+   "general"
+  ],
+  "source_title": "دار الإفتاء المصرية: قضاء الفوائت على الفور أم على التراخي",
+  "source_reference": "فتوى بتاريخ 13 مارس 2017 م، الرابط: https://www.dar-alifta.org/ar/fatwa/details/13529/%D9%82%D8%B6%D8%A7%D8%A1-%D8%A7%D9%84%D9%81%D9%88%D8%A7%D8%A6%D8%AA-%D8%B9%D9%84%D9%89-%D8%A7%D9%84%D9%81%D9%88%D8%B1-%D8%A3%D9%85-%D8%B9%D9%84%D9%89-%D8%A7%D9%84%D8%AA%D8%B1%D8%A7%D8%AE%D9%8A",
+  "reviewer": "",
+  "reviewed_date": "",
+  "keywords_ar": [
+   "القضاء على الفور",
+   "التراخي",
+   "قضاء الفوائت",
+   "المبادرة"
+  ],
+  "related_ids": [],
+  "version": 1,
+  "review_status": "unreviewed"
+ },
+ {
+  "id": "qa-0016",
+  "category_path": [
+   "salah",
+   "salah-qada"
+  ],
+  "question_ar": "بمن يبدأ إذا ضاق الوقت عن الحاضرة والفائتة؟",
+  "question_en": "",
+  "answer_short_ar": "من فاتته العصر لعذر حتى دخل المغرب وضاق الوقت إلا عن إحداهما فالأولى أن يبدأ بالمغرب ثم يقضي العصر خروجاً من الخلاف، ومن بدأ بالفائتة فصلاته صحيحة.",
+  "answer_short_en": "",
+  "answer_detail_ar": "",
+  "answer_detail_en": "",
+  "madhab": [
+   "general"
+  ],
+  "source_title": "دار الإفتاء المصرية: كيفية الترتيب بين الصلاة الحاضرة والفائتة عند ضيق الوقت",
+  "source_reference": "فتوى بتاريخ 25 سبتمبر 2022 م، الرابط: https://www.dar-alifta.org/ar/fatwa/details/20849/%D9%83%D9%8A%D9%81%D9%8A%D8%A9-%D8%A7%D9%84%D8%AA%D8%B1%D8%AA%D9%8A%D8%A8-%D8%A8%D9%8A%D9%86-%D8%A7%D9%84%D8%B5%D9%84%D8%A7%D8%A9-%D8%A7%D9%84%D8%AD%D8%A7%D8%B6%D8%B1%D8%A9-%D9%88%D8%A7%D9%84%D9%81%D8%A7%D8%A6%D8%AA%D8%A9-%D8%B9%D9%86%D8%AF-%D8%B6%D9%8A%D9%82-%D8%A7%D9%84%D9%88%D9%82%D8%AA",
+  "reviewer": "",
+  "reviewed_date": "",
+  "keywords_ar": [
+   "ترتيب الفوائت",
+   "ضيق الوقت",
+   "الحاضرة",
+   "الفائتة"
+  ],
+  "related_ids": [],
+  "version": 1,
+  "review_status": "unreviewed"
+ },
+ {
+  "id": "qa-0017",
+  "category_path": [
+   "salah",
+   "salah-conditions"
+  ],
+  "question_ar": "هل تشترط الطهارة لصلاة الجنازة؟",
+  "question_en": "",
+  "answer_short_ar": "الطهارة من الحدثين الأكبر والأصغر شرط لصحة صلاة الجنازة بحسب فتوى الدار.",
+  "answer_short_en": "",
+  "answer_detail_ar": "",
+  "answer_detail_en": "",
+  "madhab": [
+   "general"
+  ],
+  "source_title": "دار الإفتاء المصرية: اشتراط الطهارة لصحة صلاة الجنازة",
+  "source_reference": "فتوى بتاريخ 20 فبراير 2023 م، الرابط: https://www.dar-alifta.org/ar/fatwa/details/18479/%D8%A7%D8%B4%D8%AA%D8%B1%D8%A7%D8%B7-%D8%A7%D9%84%D8%B7%D9%87%D8%A7%D8%B1%D8%A9-%D9%84%D8%B5%D8%AD%D8%A9-%D8%B5%D9%84%D8%A7%D8%A9-%D8%A7%D9%84%D8%AC%D9%86%D8%A7%D8%B2%D8%A9",
+  "reviewer": "",
+  "reviewed_date": "",
+  "keywords_ar": [
+   "صلاة الجنازة",
+   "الطهارة",
+   "الوضوء",
+   "شرط الصحة"
+  ],
+  "related_ids": [],
+  "version": 1,
+  "review_status": "unreviewed"
+ },
+ {
+  "id": "qa-0018",
+  "category_path": [
+   "salah",
+   "salah-safar"
+  ],
+  "question_ar": "هل يقصر المقيم الصلاة أو يجمع؟",
+  "question_en": "",
+  "answer_short_ar": "بحسب فتوى الدار: القصر لا يجوز إلا للمسافر ولا يقصر المقيم بالإجماع، وأما الجمع فيجوز عند الضرورة والحاجة التي تنزل منزلتها.",
+  "answer_short_en": "",
+  "answer_detail_ar": "",
+  "answer_detail_en": "",
+  "madhab": [
+   "general"
+  ],
+  "source_title": "دار الإفتاء المصرية: حكم قصر وجمع الصلاة للمقيم",
+  "source_reference": "فتوى بتاريخ 21 يناير 2008 م، الرابط: https://www.dar-alifta.org/ar/fatwa/details/15190/%D8%AD%D9%83%D9%85-%D9%82%D8%B5%D8%B1-%D9%88%D8%AC%D9%85%D8%B9-%D8%A7%D9%84%D8%B5%D9%84%D8%A7%D8%A9-%D9%84%D9%84%D9%85%D9%82%D9%8A%D9%85",
+  "reviewer": "",
+  "reviewed_date": "",
+  "keywords_ar": [
+   "قصر الصلاة",
+   "جمع الصلاتين",
+   "المقيم",
+   "المطر"
+  ],
+  "related_ids": [],
+  "version": 1,
+  "review_status": "unreviewed"
+ },
+ {
+  "id": "qa-0019",
+  "category_path": [
+   "salah",
+   "salah-safar"
+  ],
+  "question_ar": "ما مسافة القصر ومدة الإقامة التي يقصر فيها المسافر؟",
+  "question_en": "",
+  "answer_short_ar": "بحسب فتوى الدار: يجوز قصر الرباعية لمن سافر مسافة القصر وهي واحد وثمانون كيلومتراً، ولمن نوى الإقامة أقل من أربعة أيام عند الجمهور أو أقل من خمسة عشر يوماً عند أبي حنيفة.",
+  "answer_short_en": "",
+  "answer_detail_ar": "",
+  "answer_detail_en": "",
+  "madhab": [
+   "general"
+  ],
+  "source_title": "دار الإفتاء المصرية: حكم قصر الصلاة للمسافر",
+  "source_reference": "فتوى بتاريخ 18 فبراير 2003 م، الرابط: https://www.dar-alifta.org/ar/fatwa/details/11050/%D8%AD%D9%83%D9%85-%D9%82%D8%B5%D8%B1-%D8%A7%D9%84%D8%B5%D9%84%D8%A7%D8%A9-%D9%84%D9%84%D9%85%D8%B3%D8%A7%D9%81%D8%B1",
+  "reviewer": "",
+  "reviewed_date": "",
+  "keywords_ar": [
+   "مسافة القصر",
+   "قصر الرباعية",
+   "نية الإقامة",
+   "السفر"
+  ],
+  "related_ids": [],
+  "version": 1,
+  "review_status": "unreviewed"
+ },
+ {
+  "id": "qa-0020",
+  "category_path": [
+   "salah",
+   "salah-sahw"
+  ],
+  "question_ar": "ماذا يفعل من شك في عدد الركعات أثناء الصلاة؟",
+  "question_en": "",
+  "answer_short_ar": "إذا كان الشك طارئاً بنى على اليقين وهو الأقل، وإذا لازمه أغلب أحواله بنى على الأكثر دفعاً للوسوسة، ويسجد للسهو استحباباً.",
+  "answer_short_en": "",
+  "answer_detail_ar": "",
+  "answer_detail_en": "",
+  "madhab": [
+   "general"
+  ],
+  "source_title": "دار الإفتاء المصرية: حكم الشك في عدد ركعات الصلاة وسجود السهو لذلك",
+  "source_reference": "فتوى بتاريخ 20 ديسمبر 2022 م، الرابط: https://www.dar-alifta.org/ar/Fatwa/Details/17967/%D8%AD%D9%83%D9%85-%D8%A7%D9%84%D8%B4%D9%83-%D9%81%D9%8A-%D8%B9%D8%AF%D8%AF-%D8%B1%D9%83%D8%B9%D8%A7%D8%AA-%D8%A7%D9%84%D8%B5%D9%84%D8%A7%D8%A9-%D9%88%D8%B3%D8%AC%D9%88%D8%AF-%D8%A7%D9%84%D8%B3%D9%87%D9%88-%D9%84%D8%B0%D9%84%D9%83",
+  "reviewer": "",
+  "reviewed_date": "",
+  "keywords_ar": [
+   "الشك في الركعات",
+   "سجود السهو",
+   "البناء على اليقين",
+   "الوسواس"
+  ],
+  "related_ids": [],
+  "version": 1,
+  "review_status": "unreviewed"
+ },
+ {
+  "id": "qa-0021",
+  "category_path": [
+   "siyam",
+   "siyam-mufsidat"
+  ],
+  "question_ar": "هل يفسد الصوم بالأكل أو الشرب نسياناً؟",
+  "question_en": "",
+  "answer_short_ar": "عند الجمهور: لا يفسد الصوم، فرضاً كان أو نفلاً. وعند الإمام مالك: الحكم للنفل فقط، وفي رمضان يوجب القضاء.",
+  "answer_short_en": "",
+  "answer_detail_ar": "",
+  "answer_detail_en": "",
+  "madhab": [
+   "general",
+   "maliki"
+  ],
+  "madhab_answers": [
+   {
+    "madhab": "general",
+    "answer_short_ar": "جمهور الفقهاء: من أكل أو شرب ناسياً لم يفسد صومه، في الفرض والنفل.",
+    "source_title": "دار الإفتاء المصرية: حكم صيام من أكل أو شرب ناسيًا وهو صائم",
+    "source_reference": "فتوى بتاريخ 13 أكتوبر 2008 م، رقم الفتوى 4560، الرابط: https://www.dar-alifta.org/ar/Fatwa/Details/14747/%D8%AD%D9%83%D9%85-%D8%B5%D9%8A%D8%A7%D9%85-%D9%85%D9%86-%D8%A3%D9%83%D9%84-%D8%A3%D9%88-%D8%B4%D8%B1%D8%A8-%D9%86%D8%A7%D8%B3%D9%8A%D9%8B%D8%A7-%D9%88%D9%87%D9%88-%D8%B5%D8%A7%D8%A6%D9%85",
+    "answer_short_en": "",
+    "answer_detail_ar": "",
+    "answer_detail_en": ""
+   },
+   {
+    "madhab": "maliki",
+    "answer_short_ar": "الإمام مالك يقصر هذا الحكم على النافلة، ويرى القضاء على من أكل أو شرب ناسياً في رمضان.",
+    "source_title": "دار الإفتاء المصرية: حكم صيام من أكل أو شرب ناسيًا وهو صائم",
+    "source_reference": "فتوى بتاريخ 13 أكتوبر 2008 م، رقم الفتوى 4560، الرابط: https://www.dar-alifta.org/ar/Fatwa/Details/14747/%D8%AD%D9%83%D9%85-%D8%B5%D9%8A%D8%A7%D9%85-%D9%85%D9%86-%D8%A3%D9%83%D9%84-%D8%A3%D9%88-%D8%B4%D8%B1%D8%A8-%D9%86%D8%A7%D8%B3%D9%8A%D9%8B%D8%A7-%D9%88%D9%87%D9%88-%D8%B5%D8%A7%D8%A6%D9%85",
+    "answer_short_en": "",
+    "answer_detail_ar": "",
+    "answer_detail_en": ""
+   }
+  ],
+  "source_title": "دار الإفتاء المصرية: حكم صيام من أكل أو شرب ناسيًا وهو صائم",
+  "source_reference": "فتوى بتاريخ 13 أكتوبر 2008 م، رقم الفتوى 4560، الرابط: https://www.dar-alifta.org/ar/Fatwa/Details/14747/%D8%AD%D9%83%D9%85-%D8%B5%D9%8A%D8%A7%D9%85-%D9%85%D9%86-%D8%A3%D9%83%D9%84-%D8%A3%D9%88-%D8%B4%D8%B1%D8%A8-%D9%86%D8%A7%D8%B3%D9%8A%D9%8B%D8%A7-%D9%88%D9%87%D9%88-%D8%B5%D8%A7%D8%A6%D9%85",
+  "reviewer": "",
+  "reviewed_date": "",
+  "keywords_ar": [
+   "الأكل ناسياً",
+   "الشرب ناسياً",
+   "النسيان",
+   "الإمساك"
+  ],
+  "related_ids": [],
+  "version": 1,
+  "review_status": "unreviewed"
+ },
+ {
+  "id": "qa-0022",
+  "category_path": [
+   "siyam",
+   "siyam-mufsidat"
+  ],
+  "question_ar": "ما حكم من أكل أو شرب متعمداً في نهار رمضان؟",
+  "question_en": "",
+  "answer_short_ar": "أفطر بإجماع العلماء، وعليه قضاء يوم فقط في بعض المذاهب وهو المفتى به، وقضاء يوم مع الكفارة في بعض المذاهب.",
+  "answer_short_en": "",
+  "answer_detail_ar": "",
+  "answer_detail_en": "",
+  "madhab": [
+   "general"
+  ],
+  "source_title": "دار الإفتاء المصرية: من مبطلات الصوم",
+  "source_reference": "فتوى بتاريخ 25 ديسمبر 2005 م، الرابط: https://www.dar-alifta.org/ar/fatwa/details/11045/%D9%85%D9%86-%D9%85%D8%A8%D8%B7%D9%84%D8%A7%D8%AA-%D8%A7%D9%84%D8%B5%D9%88%D9%85",
+  "reviewer": "",
+  "reviewed_date": "",
+  "keywords_ar": [
+   "الأكل عمداً",
+   "الإفطار المتعمد",
+   "الكفارة",
+   "القضاء"
+  ],
+  "related_ids": [],
+  "version": 1,
+  "review_status": "unreviewed"
+ },
+ {
+  "id": "qa-0023",
+  "category_path": [
+   "siyam",
+   "siyam-mufsidat"
+  ],
+  "question_ar": "هل يفسد الصوم بالقيء؟",
+  "question_en": "",
+  "answer_short_ar": "من غلبه القيء من غير تسبب صح صومه ولا قضاء عليه، ومن تعمد القيء وهو ذاكر لصومه فسد صومه وعليه قضاء يوم.",
+  "answer_short_en": "",
+  "answer_detail_ar": "",
+  "answer_detail_en": "",
+  "madhab": [
+   "general"
+  ],
+  "source_title": "دار الإفتاء المصرية: حكم من غلبه القيء وهو صائم ثم عاد شيء منه إلى جوفه",
+  "source_reference": "فتوى بتاريخ 28 يوليو 2023 م، الرابط: https://www.dar-alifta.org/ar/fatwa/details/20148/%D8%AD%D9%83%D9%85-%D9%85%D9%86-%D8%BA%D9%84%D8%A8%D9%87-%D8%A7%D9%84%D9%82%D9%8A%D8%A1-%D9%88%D9%87%D9%88-%D8%B5%D8%A7%D8%A6%D9%85-%D8%AB%D9%85-%D8%B9%D8%A7%D8%AF-%D8%B4%D9%8A%D8%A1-%D9%85%D9%86%D9%87-%D8%A5%D9%84%D9%89-%D8%AC%D9%88%D9%81%D9%87",
+  "reviewer": "",
+  "reviewed_date": "",
+  "keywords_ar": [
+   "القيء",
+   "تعمد القيء",
+   "الصائم",
+   "الاستقاءة"
+  ],
+  "related_ids": [],
+  "version": 1,
+  "review_status": "unreviewed"
+ },
+ {
+  "id": "qa-0024",
+  "category_path": [
+   "zakah",
+   "zakah-nisab"
+  ],
+  "question_ar": "ما نصاب زكاة المال ومقدارها؟",
+  "question_en": "",
+  "answer_short_ar": "بحسب فتوى الدار: النصاب خمسة وثمانون جراماً من الذهب عيار 21، وتخرج الزكاة إذا مر على المال حول قمري بواقع ربع العشر أي 2.5%.",
+  "answer_short_en": "",
+  "answer_detail_ar": "",
+  "answer_detail_en": "",
+  "madhab": [
+   "general"
+  ],
+  "source_title": "دار الإفتاء المصرية: مقدار نصاب زكاة المال",
+  "source_reference": "فتوى بتاريخ 19 أغسطس 2007 م، الرابط: https://www.dar-alifta.org/ar/Fatwa/Details/11653/%D9%85%D9%82%D8%AF%D8%A7%D8%B1-%D9%86%D8%B5%D8%A7%D8%A8-%D8%B2%D9%83%D8%A7%D8%A9-%D8%A7%D9%84%D9%85%D8%A7%D9%84",
+  "reviewer": "",
+  "reviewed_date": "",
+  "keywords_ar": [
+   "نصاب الزكاة",
+   "الذهب",
+   "ربع العشر",
+   "الحول"
+  ],
+  "related_ids": [],
+  "version": 1,
+  "review_status": "unreviewed"
+ },
+ {
+  "id": "qa-0025",
+  "category_path": [
+   "zakah",
+   "zakah-nisab"
+  ],
+  "question_ar": "هل تجب الزكاة في المال المودع في البنك؟",
+  "question_en": "",
+  "answer_short_ar": "إذا بلغ المال النصاب ومر عليه سنة قمرية كاملة وكان فائضاً عن الحاجة الضرورية وجبت فيه الزكاة بواقع 2.5% على أصل المبلغ وأرباحه، بحسب فتوى الدار.",
+  "answer_short_en": "",
+  "answer_detail_ar": "",
+  "answer_detail_en": "",
+  "madhab": [
+   "general"
+  ],
+  "source_title": "دار الإفتاء المصرية: حكم الزكاة على المال المودع في البنك",
+  "source_reference": "فتوى بتاريخ 10 سبتمبر 1984 م، الرابط: https://www.dar-alifta.org/ar/fatwa/details/16529/%d8%ad%d9%83%d9%85-%d8%a7%d9%84%d8%b2%d9%83%d8%a7%d8%a9-%d8%b9%d9%84%d9%89-%d8%a7%d9%84%d9%85%d8%a7%d9%84-%d8%a7%d9%84%d9%85%d9%88%d8%af%d8%b9-%d9%81%d9%8a-%d8%a7%d9%84%d8%a8%d9%86%d9%83",
+  "reviewer": "",
+  "reviewed_date": "",
+  "keywords_ar": [
+   "البنك",
+   "الوديعة",
+   "زكاة الأرباح",
+   "الحساب البنكي"
+  ],
+  "related_ids": [],
+  "version": 1,
+  "review_status": "unreviewed"
+ },
+ {
+  "id": "qa-0026",
+  "category_path": [
+   "zakah",
+   "zakah-masarif"
+  ],
+  "question_ar": "هل يجوز إخراج الزكاة لصنف واحد من الأصناف الثمانية؟",
+  "question_en": "",
+  "answer_short_ar": "يجوز إخراجها لصنف واحد ولشخص واحد من هذا الصنف عند جمهور الحنفية والمالكية والحنابلة، فلا يجب استيعاب جميع الأصناف.",
+  "answer_short_en": "",
+  "answer_detail_ar": "",
+  "answer_detail_en": "",
+  "madhab": [
+   "hanafi",
+   "maliki",
+   "hanbali"
+  ],
+  "source_title": "دار الإفتاء المصرية: حكم الاقتصار في إخراج الزكاة على صنفٍ واحد من المستحقين للزكاة",
+  "source_reference": "فتوى بتاريخ 10 نوفمبر 2021 م، الرابط: https://www.dar-alifta.org/ar/fatwa/details/16880/%D8%AD%D9%83%D9%85%C2%A0%D8%A7%D9%84%D8%A7%D9%82%D8%AA%D8%B5%D8%A7%D8%B1-%D9%81%D9%8A-%D8%A5%D8%AE%D8%B1%D8%A7%D8%AC-%D8%A7%D9%84%D8%B2%D9%83%D8%A7%D8%A9-%D8%B9%D9%84%D9%89-%D8%B5%D9%86%D9%81%D9%8D-%D9%88%D8%A7%D8%AD%D8%AF-%D9%85%D9%86-%D8%A7%D9%84%D9%85%D8%B3%D8%AA%D8%AD%D9%82%D9%8A%D9%86%C2%A0%D9%84%D9%84%D8%B2%D9%83%D8%A7%D8%A9",
+  "reviewer": "",
+  "reviewed_date": "",
+  "keywords_ar": [
+   "مصارف الزكاة",
+   "صنف واحد",
+   "الأصناف الثمانية",
+   "توزيع الزكاة"
+  ],
+  "related_ids": [],
+  "version": 1,
+  "review_status": "unreviewed"
+ },
+ {
+  "id": "qa-0027",
+  "category_path": [
+   "zakah",
+   "zakah-masarif"
+  ],
+  "question_ar": "هل تعطى الزكاة لغير المسلمين؟",
+  "question_en": "",
+  "answer_short_ar": "بحسب فتوى الدار: مصرف الزكاة خاص بالمسلمين، ومصرف الصدقة أعم منه.",
+  "answer_short_en": "",
+  "answer_detail_ar": "",
+  "answer_detail_en": "",
+  "madhab": [
+   "general"
+  ],
+  "source_title": "دار الإفتاء المصرية: الفرق بين مصارف الزكاة ومصارف الصدقات",
+  "source_reference": "فتوى بتاريخ 22 مارس 2009 م، الرابط: https://www.dar-alifta.org/ar/fatwa/details/13008/%D8%A7%D9%84%D9%81%D8%B1%D9%82-%D8%A8%D9%8A%D9%86-%D9%85%D8%B5%D8%A7%D8%B1%D9%81-%D8%A7%D9%84%D8%B2%D9%83%D8%A7%D8%A9-%D9%88%D9%85%D8%B5%D8%A7%D8%B1%D9%81-%D8%A7%D9%84%D8%B5%D8%AF%D9%82%D8%A7%D8%AA",
+  "reviewer": "",
+  "reviewed_date": "",
+  "keywords_ar": [
+   "الزكاة لغير المسلم",
+   "الصدقة",
+   "مصارف الصدقات",
+   "الفرق بين الزكاة والصدقة"
+  ],
+  "related_ids": [],
+  "version": 1,
+  "review_status": "unreviewed"
+ },
+ {
+  "id": "qa-0028",
+  "category_path": [
+   "zakah",
+   "zakah-fitr"
+  ],
+  "question_ar": "متى تجب زكاة الفطر وهل تخرج نقداً؟",
+  "question_en": "",
+  "answer_short_ar": "تجب بغروب شمس آخر يوم من رمضان، ويجوز إخراجها قبل ذلك بيومين، ويجوز إخراج قيمتها نقداً على مذهب الحنفية وهو المفتى به عند الدار.",
+  "answer_short_en": "",
+  "answer_detail_ar": "",
+  "answer_detail_en": "",
+  "madhab": [
+   "general",
+   "hanafi"
+  ],
+  "source_title": "دار الإفتاء المصرية: وقت زكاة الفطر وحكم إخراجها بالقيمة",
+  "source_reference": "فتوى بتاريخ 18 سبتمبر 2008 م، الرابط: https://www.dar-alifta.org/ar/fatwa/details/16944/%D9%88%D9%82%D8%AA-%D8%B2%D9%83%D8%A7%D8%A9-%D8%A7%D9%84%D9%81%D8%B7%D8%B1-%D9%88%D8%AD%D9%83%D9%85-%D8%A5%D8%AE%D8%B1%D8%A7%D8%AC%D9%87%D8%A7-%D8%A8%D8%A7%D9%84%D9%82%D9%8A%D9%85%D8%A9",
+  "reviewer": "",
+  "reviewed_date": "",
+  "keywords_ar": [
+   "زكاة الفطر",
+   "وقت الوجوب",
+   "القيمة",
+   "إخراج النقد"
+  ],
+  "related_ids": [],
+  "version": 1,
+  "review_status": "unreviewed"
+ },
+ {
+  "id": "qa-0029",
+  "category_path": [
+   "zakah",
+   "zakah-fitr"
+  ],
+  "question_ar": "كم مقدار زكاة الفطر عند الحنفية؟",
+  "question_en": "",
+  "answer_short_ar": "من البر أو الزبيب 1.625 كجم، ومن التمر أو الشعير 3.250 كجم، بحسب فتوى الدار.",
+  "answer_short_en": "",
+  "answer_detail_ar": "",
+  "answer_detail_en": "",
+  "madhab": [
+   "hanafi"
+  ],
+  "source_title": "دار الإفتاء المصرية: مقدار زكاة الفطر عند السادة الحنفية",
+  "source_reference": "فتوى بتاريخ 26 يوليو 2007 م، الرابط: https://www.dar-alifta.org/ar/fatwa/details/11208/%D9%85%D9%82%D8%AF%D8%A7%D8%B1-%D8%B2%D9%83%D8%A7%D8%A9-%D8%A7%D9%84%D9%81%D8%B7%D8%B1-%D8%B9%D9%86%D8%AF-%D8%A7%D9%84%D8%B3%D8%A7%D8%AF%D8%A9-%D8%A7%D9%84%D8%AD%D9%86%D9%81%D9%8A%D8%A9",
+  "reviewer": "",
+  "reviewed_date": "",
+  "keywords_ar": [
+   "مقدار زكاة الفطر",
+   "الصاع",
+   "نصف صاع",
+   "الحنفية"
+  ],
+  "related_ids": [],
+  "version": 1,
+  "review_status": "unreviewed"
+ },
+ {
+  "id": "qa-0030",
+  "category_path": [
+   "hajj",
+   "hajj-umrah"
+  ],
+  "question_ar": "ما أركان العمرة وواجباتها؟",
+  "question_en": "",
+  "answer_short_ar": "أركانها: الإحرام والطواف والسعي، والحلق أو التقصير عند الشافعية. وواجباتها: الإحرام من الميقات وترك محظورات الإحرام، والحلق أو التقصير عند الجمهور.",
+  "answer_short_en": "",
+  "answer_detail_ar": "",
+  "answer_detail_en": "",
+  "madhab": [
+   "general"
+  ],
+  "source_title": "دار الإفتاء المصرية: أركان العمرة وواجباتها",
+  "source_reference": "فتوى بتاريخ 04 يناير 2024 م، الرابط: https://www.dar-alifta.org/ar/Fatwa/Details/20047/%D8%A3%D8%B1%D9%83%D8%A7%D9%86-%D8%A7%D9%84%D8%B9%D9%85%D8%B1%D8%A9-%D9%88%D9%88%D8%A7%D8%AC%D8%A8%D8%A7%D8%AA%D9%87%D8%A7",
+  "reviewer": "",
+  "reviewed_date": "",
+  "keywords_ar": [
+   "أركان العمرة",
+   "واجبات العمرة",
+   "الطواف",
+   "السعي"
+  ],
+  "related_ids": [],
+  "version": 1,
+  "review_status": "unreviewed"
+ },
+ {
+  "id": "qa-0031",
+  "category_path": [
+   "salah",
+   "salah-safar"
+  ],
+  "question_ar": "هل يقصر الحاج الصلاة في منى ومشاعر الحج؟",
+  "question_en": "",
+  "answer_short_ar": "بحسب فتوى الدار: الحاج الذي بلغ سفره مسافة القصر ولم ينو الإقامة بمكة ولم تبلغ إقامته أربعة أيام قبل الخروج إلى منى له قصر الصلاة في أيام المناسك باتفاق الفقهاء.",
+  "answer_short_en": "",
+  "answer_detail_ar": "",
+  "answer_detail_en": "",
+  "madhab": [
+   "general"
+  ],
+  "source_title": "دار الإفتاء المصرية: حكم قصر الصلاة في الحج",
+  "source_reference": "فتوى بتاريخ 12 نوفمبر 2019 م، الرابط: https://www.dar-alifta.org/ar/fatwa/details/16078/%D8%AD%D9%83%D9%85-%D9%82%D8%B5%D8%B1-%D8%A7%D9%84%D8%B5%D9%84%D8%A7%D8%A9-%D9%81%D9%8A-%D8%A7%D9%84%D8%AD%D8%AC",
+  "reviewer": "",
+  "reviewed_date": "",
+  "keywords_ar": [
+   "قصر الصلاة",
+   "الحج",
+   "منى",
+   "المسافر"
+  ],
+  "related_ids": [],
+  "version": 1,
+  "review_status": "unreviewed"
+ }
+]

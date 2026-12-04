@@ -5,6 +5,9 @@ import json, sys
 REQUIRED = ["id", "category_path", "question_ar", "answer_short_ar", "answer_detail_ar", "madhab",
             "source_title", "source_reference", "reviewer", "reviewed_date"]
 MADHABS = {"general", "hanafi", "maliki", "shafii", "hanbali"}
+REVIEW_STATUSES = {"unreviewed", "reviewed"}
+# في وضع release تُقبل الحقول هذه فارغة عندما تكون الفتوى غير مراجَعة (قرار صاحب التطبيق)
+UNREVIEWED_OK_EMPTY = {"reviewer", "reviewed_date", "answer_detail_ar", "answer_detail_en"}
 
 def check(cats, qs, release=False):
     errors, warns = [], []
@@ -14,13 +17,19 @@ def check(cats, qs, release=False):
     for q in qs:
         i = q.get("id", "?")
         if ids.count(q.get("id")) > 1: errors.append(f"{i}: معرّف مكرر")
+        status = q.get("review_status") or "unreviewed"
+        if status not in REVIEW_STATUSES: errors.append(f"{i}: review_status غير معروف {status}")
         for f in REQUIRED:
             if f not in q: errors.append(f"{i}: الحقل {f} غير موجود"); continue
             v = q[f]
             if isinstance(v, str) and v != "" and not v.strip(): errors.append(f"{i}: {f} مسافات فقط")
             if v in ("", [], None):
                 if f == "answer_short_ar" and q.get("madhab_answers"): continue
+                if status == "unreviewed" and f in UNREVIEWED_OK_EMPTY:
+                    warns.append(f"{i}: {f} فارغ (غير مراجَع)"); continue
                 (errors if release else warns).append(f"{i}: {f} فارغ")
+        if status == "reviewed" and (not q.get("reviewer") or not q.get("reviewed_date")):
+            (errors if release else warns).append(f"{i}: مراجَع بلا اسم مراجع أو تاريخ")
         path = q.get("category_path") or []
         for n, c in enumerate(path):
             if c not in cat_ids: errors.append(f"{i}: تصنيف غير معروف {c}")

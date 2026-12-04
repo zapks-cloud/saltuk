@@ -51,7 +51,7 @@ fun AboutScreen(onBack: () -> Unit) {
     Scaffold(topBar = { SaltukTopBar(stringResource(R.string.about_title), onBack) }, containerColor = Surface) { pad ->
         Column(Modifier.padding(pad).verticalScroll(rememberScrollState()).padding(16.dp), horizontalAlignment = Alignment.CenterHorizontally) {
             Box(Modifier.size(96.dp).background(SecondaryContainer, RoundedCornerShape(28.dp)), contentAlignment = Alignment.Center) {
-                Icon(Icons.Filled.Mosque, null, tint = Primary, modifier = Modifier.size(56.dp))
+                androidx.compose.foundation.Image(androidx.compose.ui.res.painterResource(R.drawable.saltuk_logo), null, modifier = Modifier.size(72.dp))
             }
             Spacer(Modifier.height(12.dp))
             Text(stringResource(R.string.app_name), style = MaterialTheme.typography.headlineMedium, color = Primary)
