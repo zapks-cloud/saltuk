@@ -1,0 +1,73 @@
+package com.zapks.saltuk.data
+
+import android.content.Context
+import com.batoulapps.adhan.CalculationMethod
+import com.batoulapps.adhan.HighLatitudeRule
+import com.zapks.saltuk.domain.AlertType
+import com.zapks.saltuk.domain.AppSettings
+import com.zapks.saltuk.domain.Prayer
+import com.zapks.saltuk.domain.PrayerAlert
+import dagger.hilt.android.qualifiers.ApplicationContext
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.map
+import javax.inject.Inject
+import javax.inject.Singleton
+
+@Singleton
+class SettingsRepository @Inject constructor(
+    private val dao: UserDao,
+    @ApplicationContext private val context: Context
+) {
+    val settings: Flow<AppSettings> = dao.observePrefs().map { list ->
+        parse(list.associate { it.key to it.value })
+    }
+    val savedCity: Flow<SavedCity?> = dao.observeCity()
+
+    suspend fun currentCity(): SavedCity? = dao.getCity()
+
+    suspend fun set(key: String, value: String?) {
+        // القيمة الفارغة تعني الرجوع للوضع الافتراضي
+        dao.putPref(PrefEntity(key, value ?: ""))
+        if (key == KEY_LANG && value != null) {
+            // نسخة سريعة لاستخدامها قبل تحميل قاعدة البيانات عند بدء التشغيل
+            context.getSharedPreferences("boot", Context.MODE_PRIVATE).edit().putString(KEY_LANG, value).apply()
+        }
+    }
+
+    suspend fun saveCity(city: SavedCity) = dao.putCity(city)
+
+    suspend fun markCalculated() = set(KEY_LAST_CALC, System.currentTimeMillis().toString())
+
+    private fun parse(m: Map<String, String>): AppSettings {
+        fun str(k: String) = m[k]?.takeIf { it.isNotEmpty() }
+        val alerts = Prayer.values().associateWith { p ->
+            val d = PrayerAlert(p != Prayer.SUNRISE, AlertType.NOTIFICATION, 0)
+            PrayerAlert(
+                enabled = str("n_${p.name}_on")?.let { it == "1" } ?: d.enabled,
+                type = str("n_${p.name}_type")?.let { runCatching { AlertType.valueOf(it) }.getOrNull() } ?: d.type,
+                advanceMinutes = str("n_${p.name}_adv")?.toIntOrNull() ?: d.advanceMinutes
+            )
+        }
+        return AppSettings(
+            language = str(KEY_LANG) ?: "ar",
+            method = str(KEY_METHOD)?.let { runCatching { CalculationMethod.valueOf(it) }.getOrNull() },
+            fajrAngle = str(KEY_FAJR)?.toDoubleOrNull(),
+            ishaAngle = str(KEY_ISHA)?.toDoubleOrNull(),
+            highLatitudeRule = str(KEY_HL)?.let { runCatching { HighLatitudeRule.valueOf(it) }.getOrNull() }
+                ?: HighLatitudeRule.MIDDLE_OF_THE_NIGHT,
+            timezone = str(KEY_TZ),
+            alerts = alerts,
+            lastCalculation = str(KEY_LAST_CALC)?.toLongOrNull() ?: 0L
+        )
+    }
+
+    companion object {
+        const val KEY_LANG = "lang"
+        const val KEY_METHOD = "method"
+        const val KEY_FAJR = "fajr_angle"
+        const val KEY_ISHA = "isha_angle"
+        const val KEY_HL = "high_lat"
+        const val KEY_TZ = "timezone"
+        const val KEY_LAST_CALC = "last_calc"
+    }
+}

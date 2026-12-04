@@ -1,0 +1,17 @@
+SALTUK
+Copyright (c) 2026 ZA ID LH
+
+This product includes data from GeoNames (https://www.geonames.org),
+licensed under the Creative Commons Attribution 4.0 License (CC BY 4.0):
+https://creativecommons.org/licenses/by/4.0/
+The city database (app/src/main/assets/cities.db) is a derived work built
+from the GeoNames "cities15000" dump by tools/build_cities_db.py.
+
+Prayer times are calculated with the Adhan library (com.batoulapps.adhan),
+MIT License, https://github.com/batoulapps/adhan-java
+
+Font: Noto Sans Arabic, SIL Open Font License 1.1,
+https://github.com/notofonts/arabic
+
+Other libraries: AndroidX, Jetpack Compose, Room, Navigation (Apache 2.0),
+Dagger Hilt (Apache 2.0), Kotlin and kotlinx.coroutines (Apache 2.0).

@@ -1,0 +1,66 @@
+# SALTUK
+
+Arabic (RTL) Android app that shows Islamic prayer times. Phase 1: location or manual city selection, daily and weekly/monthly timetable, calculation settings, per-prayer alerts, permissions page, in-app update page. Works fully offline (the internet is used only by the update page).
+
+- Kotlin, Jetpack Compose, Material 3, Room, Hilt, Coroutines/Flow, Navigation Compose
+- minSdk 23, targetSdk 35
+- Prayer times: [Adhan](https://github.com/batoulapps/adhan-java) (calculated on the device)
+- Cities: GeoNames `cities15000` (CC BY 4.0), bundled as `app/src/main/assets/cities.db`
+
+## Setup
+
+1. Install JDK 17 and the Android SDK (platform 35, build-tools 35).
+2. Create `local.properties` with `sdk.dir=/path/to/android/sdk`.
+3. Debug build: `./gradlew :app:assembleDebug`
+4. Release build (signed): put the signing values in `local.properties` or in environment variables, never in code:
+   `SALTUK_KEYSTORE`, `SALTUK_STORE_PASSWORD`, `SALTUK_KEY_ALIAS`, optionally `SALTUK_KEY_PASSWORD`, then `./gradlew :app:assembleRelease`.
+5. Tests: `./gradlew :app:testDebugUnitTest`
+
+## Rebuilding the city database
+
+When GeoNames publishes a new dump:
+
+```bash
+python3 tools/build_cities_db.py                      # downloads cities15000.zip if missing
+# or with your own file:
+python3 tools/build_cities_db.py path/to/cities15000.zip app/src/main/assets/cities.db
+```
+
+The script reads the zip directly, keeps name, Arabic name (from alternatenames), country code, latitude, longitude, timezone and population, sorts by population (descending), removes duplicates, writes `cities.db` with indexes on `name` and `country_code`, and prints the number of cities, the number with an Arabic name, and the file size. The schema matches the Room entity `CityEntity` exactly because the app uses `createFromAsset`. If you change the schema, change `CityEntity` too.
+After replacing `cities.db`, bump the Room database name in `di/AppModule.kt` (for example `cities_room_v2.db`) or reinstall, so devices copy the new file.
+
+## Adding a city manually
+
+Open `cities.db` (for example with `sqlite3 app/src/main/assets/cities.db`) and insert a row:
+
+```sql
+INSERT INTO cities (name, name_ar, alt_ar, country_code, latitude, longitude, timezone, population)
+VALUES ('Example City', 'مدينة مثال', 'مدينة مثال', 'MA', 33.5731, -7.5898, 'Africa/Casablanca', 1000);
+```
+
+To make it permanent across rebuilds, add it to `OVERRIDES` or append a row in `tools/build_cities_db.py` after the insert step. Use a valid IANA timezone, latitude in [-90, 90] and longitude in [-180, 180]; the unit tests check this.
+
+## Permissions
+
+| Permission | Why |
+|---|---|
+| `ACCESS_FINE_LOCATION`, `ACCESS_COARSE_LOCATION` | Find the nearest city and calculate times for the current position. Optional: you can pick a city manually. |
+| `POST_NOTIFICATIONS` | Show prayer alerts (Android 13+). |
+| `SCHEDULE_EXACT_ALARM` | Fire alerts at the exact minute. The user grants it in system settings. |
+| `RECEIVE_BOOT_COMPLETED` | Re-schedule alerts after the phone restarts. |
+| `INTERNET` | Only the update page: HTTPS to the GitHub API and release download. |
+| `REQUEST_INSTALL_PACKAGES` | Install the update APK the user chose to download. |
+
+HTTPS only: cleartext traffic is disabled (`network_security_config.xml`). No analytics, ads or data-collection SDKs. No API keys in the code.
+
+## Updates
+
+Settings, then "App update", checks the latest GitHub release of `zapks-cloud/saltuk`, shows the notes, downloads the APK inside the app and opens the installer. Releases must contain one `.apk` asset and a tag like `v1.0.1`.
+
+## Later phases (not started)
+
+Adhan service with lock-screen alert, silent mode, Glance widgets, Fajr alarm with snooze, nearby mosques, daily dhikr.
+
+## License
+
+GPL-3.0, see `LICENSE`. Data and libraries: see `NOTICE`.

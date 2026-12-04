@@ -1,0 +1,91 @@
+package com.zapks.saltuk.ui
+
+import androidx.compose.foundation.layout.padding
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.CalendarMonth
+import androidx.compose.material.icons.filled.Schedule
+import androidx.compose.material.icons.filled.Settings
+import androidx.compose.material3.Icon
+import androidx.compose.material3.NavigationBar
+import androidx.compose.material3.NavigationBarItem
+import androidx.compose.material3.NavigationBarItemDefaults
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
+import androidx.navigation.NavHostController
+import androidx.navigation.compose.NavHost
+import androidx.navigation.compose.composable
+import androidx.navigation.compose.currentBackStackEntryAsState
+import androidx.navigation.compose.rememberNavController
+import com.zapks.saltuk.R
+import com.zapks.saltuk.ui.screens.*
+import com.zapks.saltuk.ui.theme.*
+
+private object Routes {
+    const val SPLASH = "splash"; const val ONBOARDING = "onboarding"; const val CITIES = "cities"
+    const val HOME = "home"; const val TIMETABLE = "timetable"; const val SETTINGS = "settings"
+    const val NOTIFICATIONS = "notifications"; const val ABOUT = "about"; const val PERMISSIONS = "permissions"
+    const val UPDATE = "update"; const val ERROR = "error"; const val REFRESH = "refresh"
+}
+
+private fun NavHostController.toHomeClearing() = navigate(Routes.HOME) { popUpTo(0) { inclusive = true } }
+
+/** الملاحة بين الشاشات الإحدى عشرة، مع شريط سفلي لثلاث شاشات رئيسية. */
+@Composable
+fun SaltukNav() {
+    val nav = rememberNavController()
+    val route by nav.currentBackStackEntryAsState()
+    val current = route?.destination?.route
+    val tabs = listOf(
+        Triple(Routes.HOME, R.string.nav_prayers, Icons.Filled.Schedule),
+        Triple(Routes.TIMETABLE, R.string.nav_timetable, Icons.Filled.CalendarMonth),
+        Triple(Routes.SETTINGS, R.string.nav_settings, Icons.Filled.Settings)
+    )
+    Scaffold(
+        containerColor = Surface,
+        bottomBar = {
+            if (tabs.any { it.first == current }) {
+                NavigationBar(containerColor = Surface) {
+                    tabs.forEach { (r, label, icon) ->
+                        NavigationBarItem(
+                            selected = current == r,
+                            onClick = { nav.navigate(r) { popUpTo(Routes.HOME); launchSingleTop = true } },
+                            icon = { Icon(icon, null) }, label = { Text(stringResource(label)) },
+                            colors = NavigationBarItemDefaults.colors(selectedIconColor = Primary, selectedTextColor = Primary, indicatorColor = SecondaryContainer)
+                        )
+                    }
+                }
+            }
+        }
+    ) { pad ->
+        NavHost(nav, startDestination = Routes.SPLASH, modifier = Modifier.padding(if (tabs.any { it.first == current }) pad else androidx.compose.foundation.layout.PaddingValues())) {
+            composable(Routes.SPLASH) {
+                SplashScreen(onDone = { has ->
+                    nav.navigate(if (has) Routes.HOME else Routes.ONBOARDING) { popUpTo(Routes.SPLASH) { inclusive = true } }
+                })
+            }
+            composable(Routes.ONBOARDING) {
+                OnboardingScreen(onFinished = { nav.toHomeClearing() }, onSearchCity = { nav.navigate(Routes.CITIES) })
+            }
+            composable(Routes.CITIES) { CityScreen(onBack = { nav.popBackStack() }, onSelected = { nav.toHomeClearing() }) }
+            composable(Routes.HOME) {
+                HomeScreen(onChangeCity = { nav.navigate(Routes.CITIES) }, onRefresh = { nav.navigate(Routes.REFRESH) },
+                    onNoCity = { nav.navigate(Routes.ERROR) { popUpTo(0) { inclusive = true } } })
+            }
+            composable(Routes.TIMETABLE) { TimetableScreen(onNoCity = { nav.navigate(Routes.ERROR) { popUpTo(0) { inclusive = true } } }) }
+            composable(Routes.SETTINGS) {
+                SettingsScreen(onNotifications = { nav.navigate(Routes.NOTIFICATIONS) }, onPermissions = { nav.navigate(Routes.PERMISSIONS) },
+                    onRefresh = { nav.navigate(Routes.REFRESH) }, onUpdate = { nav.navigate(Routes.UPDATE) }, onAbout = { nav.navigate(Routes.ABOUT) })
+            }
+            composable(Routes.NOTIFICATIONS) { NotificationSettingsScreen(onBack = { nav.popBackStack() }) }
+            composable(Routes.UPDATE) { UpdateScreen(onBack = { nav.popBackStack() }) }
+            composable(Routes.ABOUT) { AboutScreen(onBack = { nav.popBackStack() }) }
+            composable(Routes.PERMISSIONS) { PermissionsScreen(onBack = { nav.popBackStack() }) }
+            composable(Routes.REFRESH) { RefreshScreen(onBack = { nav.popBackStack() }) }
+            composable(Routes.ERROR) { ErrorScreen(onManual = { nav.navigate(Routes.CITIES) }, onDone = { nav.toHomeClearing() }) }
+        }
+    }
+}
