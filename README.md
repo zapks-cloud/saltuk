@@ -57,9 +57,6 @@ HTTPS only: cleartext traffic is disabled (`network_security_config.xml`). No an
 
 Settings, then "App update", checks the latest GitHub release of `zapks-cloud/saltuk`, shows the notes, downloads the APK inside the app and opens the installer. Releases must contain one `.apk` asset and a tag like `v1.0.1`.
 
-## Later phases (Phase 2 in progress)
-
-Adhan service with lock-screen alert, silent mode, Glance widgets, Fajr alarm with snooze, nearby mosques, daily dhikr.
 
 ## License
 
@@ -95,3 +92,51 @@ python3 tools/qa/test_validate_dataset.py
 
 ### الدمج
 `QaRoutes` و`NavGraphBuilder.qaGraph(nav)` في `SaltukNav.kt`، وتبويب رابع في الشريط السفلي. النصوص تُولَّد بـ `python3 tools/gen_qa_strings.py`.
+
+
+## Phase 2 (v1.2.0)
+
+Code: `app/src/main/java/com/zapks/saltuk/feature/`. Every feature has a flag in `FeatureFlags` (`Phase2Settings.kt`). Settings screen: More tab, then Feature settings.
+
+### Content policy
+SALTUK ships no religious text and no audio. Adhan audio, dhikr and articles are supplied by the owner as files. Until then the lists are empty and the app says so. Items without a source are hidden (debug builds log a warning).
+
+### 1. Adhan and lock screen
+`feature/adhan`. Files go in `res/raw/` (lowercase names, no extension in the manifest) and are listed in `assets/adhans.json`:
+`[{"id","title_ar","title_en","file_name","type":"regular|takbir"}]`. `AdhanPlayerService` is a foreground media service (audio focus, Stop action, skips while Do Not Disturb blocks). `AdhanActivity` shows over the lock screen with a full-screen intent; without the permission it falls back to a high-priority notification.
+Manual checklist: add one file, pick it for a prayer, preview it, lock the phone, wait for the time, check the screen and Stop; revoke the full-screen permission and check the notification.
+
+### 2. Silent mode during prayer
+`feature/silent`. Stores the previous ringer mode, applies silent or vibrate for the window (5 to 45 min, default 15), restores afterwards unless the user changed the mode by hand, and is cancelled when the feature is switched off. Needs Do Not Disturb access (button opens the system screen).
+Checklist: grant access, enable, trigger a prayer, check restore; change the ringer by hand mid-window and check it is not overwritten; disable mid-window.
+
+### 3. Fajr alarm
+`feature/fajr`. Offset 0 to 60 min before Fajr, snooze 5/10/15, max snooze count, rescheduled after reboot, time change, time zone change and app update. Ringtone is the system alarm sound or a chosen adhan file.
+Checklist: set offset 1 min, ring, snooze until the limit, Stop; reboot and check it is scheduled again.
+
+### 4. Widgets
+`feature/widgets`. Four Glance widgets (clock, next prayer countdown, all prayers, compact row). Updated by WorkManager only at the next prayer time and at midnight. The countdown is drawn by the system (live on Android 7+, static time below). Config screen shows the saved city. Tap opens the app. Light and dark.
+Checklist: add each widget, switch dark mode, change city, wait for a prayer time.
+
+### 5. Nearby mosques
+`feature/mosques`. OpenStreetMap Overpass over HTTPS, no key. Radius 1/3/10 km, list or map (osmdroid), cached in Room for 7 days, detail dialog, directions open an installed map app. Only your coordinates are sent. Uses the saved city when location is off.
+Checklist: search each radius, go offline and search again, open directions.
+
+### 6. Dhikr and articles
+`assets/dhikr.json`: `{"categories":[{"id","title_ar","title_en"}],"items":[{"id","category_id","text_ar","transliteration","translation_ar","translation_en","repeat","source"}]}`.
+`assets/content.json`: same categories, items `{"id","category_id","title_ar","title_en","body_ar","body_en","author","source"}`. Items missing source (or author for articles) are hidden. Counter: big tap target, haptic, reset, daily progress in Room. Morning and evening reminders.
+Checklist: add one item, count to the repeat value, reset, set a reminder 2 minutes ahead.
+
+### Changes to Phase 1 code
+- `SettingsRepository`: `rawPrefs` flow and `rawPrefsNow()`.
+- `PrayerAlarmReceiver`: calls Phase 2 hooks, skips its own notification when the adhan plays.
+- `SaltukApp`: reschedules Phase 2 alarms and widgets when city or settings change.
+- `SaltukNav`: fifth tab "More".
+- New `TimeChangeReceiver`; `BootReceiver` also handles `MY_PACKAGE_REPLACED`.
+- New app icon and in-app logo.
+
+### Q&A data (v1.2.0)
+`review_status` is `unreviewed` or `reviewed`. Unreviewed entries show the badge "غير مراجَع من أهل العلم". The validator accepts empty reviewer, review date and detailed answer in `--release` when the status is `unreviewed` (warnings only). `reviewed` entries still need reviewer and date.
+
+### Tests
+Unit: `./gradlew :app:testDebugUnitTest` (silent machine, snooze counter, widget scheduling, JSON loaders, mosque parsing). Instrumented: `app/src/androidTest` (adhan service start and stop), written but not run in CI.
