@@ -24,7 +24,7 @@ data class PrayerLine(val name: String, val time: String)
 data class WidgetSnapshot(
     val city: String,
     val nextName: String, val nextTime: String, val nextAtMs: Long,
-    val today: List<PrayerLine>, val allTimes: List<ZonedDateTime>
+    val today: List<PrayerLine>, val allTimes: List<ZonedDateTime>, val dateText: String
 )
 
 object WidgetData {
@@ -45,7 +45,9 @@ object WidgetData {
             city = city.nameAr.takeIf { s.language == "ar" } ?: city.name,
             nextName = NotificationHelper.prayerName(ctx, np), nextTime = nt.format(fmt), nextAtMs = nt.toInstant().toEpochMilli(),
             today = order.map { PrayerLine(NotificationHelper.prayerName(ctx, it), today.times.getValue(it).format(fmt)) },
-            allTimes = (today.times.values + tomorrow.times.values).toList()
+            allTimes = (today.times.values + tomorrow.times.values).toList(),
+            dateText = if (s.language == "ar") DateTimeFormatter.ofPattern("EEEE، d MMMM", Locale.forLanguageTag("ar-u-nu-latn")).format(now.withZoneSameInstant(z))
+                       else DateTimeFormatter.ofPattern("EEEE, d MMMM", Locale.ENGLISH).format(now.withZoneSameInstant(z))
         )
     }
 }

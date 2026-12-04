@@ -86,6 +86,7 @@
 
     <!-- Widgets -->
     <string name="widget_no_city">No city chosen yet</string>
+    <string name="widget_all_title">Prayer times</string>
     <string name="widget_config_title">Widget setup</string>
     <string name="widget_config_city">City: %1$s</string>
     <string name="widget_config_note">The widget shows prayer times for the city saved in the app.</string>

@@ -1,1 +1,16 @@
-[]
+[
+  {
+    "id": "beautiful_adhan",
+    "title_ar": "أذان (ويكيميديا كومنز)",
+    "title_en": "Beautiful adhan (Wikimedia Commons)",
+    "file_name": "beautiful_adhan",
+    "type": "regular"
+  },
+  {
+    "id": "allahuakbar_takbir",
+    "title_ar": "تكبير (ويكيميديا كومنز)",
+    "title_en": "Allahu Akbar takbir (Wikimedia Commons)",
+    "file_name": "allahuakbar",
+    "type": "takbir"
+  }
+]

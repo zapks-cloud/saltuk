@@ -86,6 +86,7 @@
 
     <!-- الودجات -->
     <string name="widget_no_city">لم تُختر مدينة بعد</string>
+    <string name="widget_all_title">أوقات الصلاة</string>
     <string name="widget_config_title">إعداد الودجت</string>
     <string name="widget_config_city">المدينة: %1$s</string>
     <string name="widget_config_note">يعرض الودجت أوقات الصلاة لمدينتك المحفوظة في التطبيق.</string>

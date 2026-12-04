@@ -67,6 +67,9 @@ fun AboutScreen(onBack: () -> Unit) {
                 HorizontalDivider(Modifier.padding(vertical = 10.dp), color = OutlineVariant.copy(alpha = 0.4f))
                 Text(stringResource(R.string.about_geonames_title), style = MaterialTheme.typography.titleMedium)
                 Text(stringResource(R.string.about_geonames_body), style = MaterialTheme.typography.bodyMedium, color = OnSurfaceVariant)
+                HorizontalDivider(Modifier.padding(vertical = 10.dp), color = OutlineVariant.copy(alpha = 0.4f))
+                Text(stringResource(R.string.about_audio_title), style = MaterialTheme.typography.titleMedium)
+                Text(stringResource(R.string.about_audio_body), style = MaterialTheme.typography.bodyMedium, color = OnSurfaceVariant)
             }
             Spacer(Modifier.height(10.dp))
             SoftCard(Modifier.clickable { runCatching { ctx.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(PRIVACY_URL))) } }) {

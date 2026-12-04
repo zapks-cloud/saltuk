@@ -103,6 +103,11 @@ SALTUK ships no religious text and no audio. Adhan audio, dhikr and articles are
 
 ### 1. Adhan and lock screen
 `feature/adhan`. Files go in `res/raw/` (lowercase names, no extension in the manifest) and are listed in `assets/adhans.json`:
+
+Bundled audio (v1.2.1), both CC0 from Wikimedia Commons:
+- `beautiful_adhan.ogg`: "Beautiful adhan.ogg" (https://commons.wikimedia.org/wiki/File:Beautiful_adhan.ogg), regular adhan, Ogg Vorbis.
+- `allahuakbar.ogg`: "Allahuakbar.opus" (https://commons.wikimedia.org/wiki/File:Allahuakbar.opus), takbir, transcoded from Opus to Ogg Vorbis for playback on all Android versions.
+There is no separate Fajr adhan recording. Note: the recordings ship as published on Commons; nobody on the team has listened to verify them end to end.
 `[{"id","title_ar","title_en","file_name","type":"regular|takbir"}]`. `AdhanPlayerService` is a foreground media service (audio focus, Stop action, skips while Do Not Disturb blocks). `AdhanActivity` shows over the lock screen with a full-screen intent; without the permission it falls back to a high-priority notification.
 Manual checklist: add one file, pick it for a prayer, preview it, lock the phone, wait for the time, check the screen and Stop; revoke the full-screen permission and check the notification.
 

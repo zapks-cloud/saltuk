@@ -166,4 +166,6 @@
     <string name="upd_allow_install">Allow this app to install apps in system settings, then tap install again.</string>
     <string name="upd_note_privacy">The internet is used only when you tap check, over HTTPS to GitHub.</string>
     <string name="hijri_suffix">AH</string>
+    <string name="about_audio_title">Audio recordings (Wikimedia Commons, CC0)</string>
+    <string name="about_audio_body">The adhan and takbir files come from Wikimedia Commons under the CC0 public domain license: "Beautiful adhan.ogg" and "Allahuakbar.opus" (commons.wikimedia.org). The takbir was converted to Ogg Vorbis so it plays on all devices.</string>
 </resources>

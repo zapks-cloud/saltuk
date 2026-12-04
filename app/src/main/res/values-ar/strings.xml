@@ -166,4 +166,6 @@
     <string name="upd_allow_install">اسمح للتطبيق بتثبيت التطبيقات من إعدادات النظام ثم اضغط تثبيت مرة أخرى.</string>
     <string name="upd_note_privacy">الاتصال بالإنترنت يتم فقط عند ضغطك على زر البحث، عبر HTTPS إلى GitHub.</string>
     <string name="hijri_suffix">هـ</string>
+    <string name="about_audio_title">التسجيلات الصوتية (ويكيميديا كومنز، CC0)</string>
+    <string name="about_audio_body">ملفا الأذان والتكبير من ويكيميديا كومنز برخصة الملك العام CC0: «Beautiful adhan.ogg» و«Allahuakbar.opus» (commons.wikimedia.org). التكبير حُوّل إلى صيغة Ogg Vorbis ليعمل على جميع الأجهزة.</string>
 </resources>

@@ -3,8 +3,9 @@
     android:id="@+id/widget_clock"
     android:layout_width="wrap_content"
     android:layout_height="wrap_content"
-    android:format12Hour="h:mm"
+    android:format12Hour="HH:mm"
     android:format24Hour="HH:mm"
-    android:textColor="@color/widget_text"
-    android:textSize="40sp"
+    android:includeFontPadding="false"
+    android:textColor="#FFF6F6F6"
+    android:textSize="38sp"
     android:textStyle="bold" />

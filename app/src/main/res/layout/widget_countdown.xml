@@ -3,6 +3,7 @@
     android:id="@+id/widget_countdown"
     android:layout_width="wrap_content"
     android:layout_height="wrap_content"
-    android:textColor="@color/widget_text"
-    android:textSize="24sp"
+    android:includeFontPadding="false"
+    android:textColor="#FFF6EED6"
+    android:textSize="16sp"
     android:textStyle="bold" />
