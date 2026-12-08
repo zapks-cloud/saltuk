@@ -22,3 +22,7 @@ licensed under CC BY 4.0: https://creativecommons.org/licenses/by/4.0/
 
 Fonts: Lora and Amiri, SIL Open Font License 1.1,
 https://github.com/google/fonts
+
+Quran text (Q&A quotations): Tanzil Quran Text (simple), obtained via api.alquran.cloud. Tanzil text is distributed under a license that requires it to be kept unchanged and attributed to tanzil.net.
+Hadith text (Sahih al-Bukhari, Q&A quotations): from the fawazahmed0/hadith-api editions (Unlicense / public domain dedication). Hadith numbering follows that edition (sunnah.com reference numbering).
+Explanations in the Q&A entries qa-1001 to qa-1027 are original plain-language paraphrases labelled as explanations, not rulings; they have not been reviewed by scholars.
