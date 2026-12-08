@@ -176,4 +176,19 @@
     <string name="hijri_suffix">هـ</string>
     <string name="about_audio_title">التسجيلات الصوتية (ويكيميديا كومنز، CC0)</string>
     <string name="about_audio_body">ملفا الأذان والتكبير من ويكيميديا كومنز برخصة الملك العام CC0: «Beautiful adhan.ogg» و«Allahuakbar.opus» (commons.wikimedia.org). التكبير حُوّل إلى صيغة Ogg Vorbis ليعمل على جميع الأجهزة.</string>
+    <string name="dlg_later">لاحقاً</string>
+    <string name="set_timezone_sub">حدد المنطقة الزمنية يدوياً عند الحاجة</string>
+    <string name="set_method_sub">الجهة المعتمدة في حساب مواقيت الصلاة</string>
+    <string name="set_angles_sub">للمتقدمين: ضبط زاويتي الفجر والعشاء بدقة</string>
+    <string name="set_notifications_sub">الأذان والتذكيرات لكل صلاة</string>
+    <string name="set_permissions_sub">الموقع والإشعارات والتنبيهات الدقيقة</string>
+    <string name="set_refresh_sub">إعادة حساب المواقيت وتحديث المدينة</string>
+    <string name="set_update_sub">الإصدار الحالي: %1$s</string>
+    <string name="set_about_sub">الإصدار والمصادر والخصوصية</string>
+    <string name="batt_title">أذان موثوق في وقته</string>
+    <string name="batt_body">قيود البطارية في بعض الهواتف قد تؤخر الأذان أو تمنعه. ليصلك الأذان في وقته دائماً، امنح SALATUK استثناء من تحسين البطارية في إعدادات النظام.</string>
+    <string name="batt_open">فتح إعدادات البطارية</string>
+    <string name="whatsnew_title">ما الجديد في %1$s</string>
+    <string name="whatsnew_body_generic">تم تحديث SALATUK بنجاح. تعمل المواقيت وكل الميزات دون اتصال كالعادة.</string>
+    <string name="whatsnew_ok">حسناً</string>
 </resources>

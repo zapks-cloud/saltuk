@@ -87,6 +87,9 @@ fun SaltukNav() {
             composable(Routes.HOME) {
                 HomeScreen(onChangeCity = { nav.navigate(Routes.CITIES) }, onRefresh = { nav.navigate(Routes.REFRESH) },
                     onNoCity = { nav.navigate(Routes.ERROR) { popUpTo(0) { inclusive = true } } })
+                // فحص التحديث عند دخول التطبيق، ونافذة «ما الجديد» بعد التحديث
+                StartupUpdateCheck()
+                WhatsNewCheck()
             }
             composable(Routes.TIMETABLE) { TimetableScreen(onNoCity = { nav.navigate(Routes.ERROR) { popUpTo(0) { inclusive = true } } }) }
             composable(Routes.SETTINGS) {

@@ -23,8 +23,8 @@ android {
         applicationId = "com.zapks.saltuk"
         minSdk = 26
         targetSdk = 35
-        versionCode = 5
-        versionName = "1.3.0"
+        versionCode = 6
+        versionName = "1.4.0"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
 
@@ -55,7 +55,7 @@ android {
     }
     kotlinOptions { jvmTarget = "17" }
     buildFeatures { compose = true; buildConfig = true }
-    androidResources { noCompress += "db" }
+    androidResources { noCompress += listOf("db", "gz") }
     lint { checkReleaseBuilds = false }
     packaging { resources.excludes += "/META-INF/{AL2.0,LGPL2.1}" }
 }

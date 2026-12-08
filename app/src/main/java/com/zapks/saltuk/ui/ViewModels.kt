@@ -138,4 +138,7 @@ class SettingsViewModel @Inject constructor(private val repo: SettingsRepository
     }
 
     fun recalculate() { viewModelScope.launch { repo.markCalculated() } }
+
+    /** قراءة الإعدادات الخام الحالية مرة واحدة (للنوافذ التي تظهر مرة) */
+    suspend fun rawPrefsNow(): Map<String, String> = repo.rawPrefsNow()
 }

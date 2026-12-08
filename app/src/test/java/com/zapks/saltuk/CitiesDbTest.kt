@@ -5,10 +5,17 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 import java.io.File
 import java.sql.DriverManager
+import java.util.zip.GZIPInputStream
 
 /** اختبارات قاعدة المدن المرفقة (app/src/main/assets/cities.db) عبر SQLite مباشرة. */
 class CitiesDbTest {
-    private val dbFile = listOf("src/main/assets/cities.db", "app/src/main/assets/cities.db").map(::File).first { it.exists() }
+    // القاعدة مضغوطة gzip في الأصول؛ تُفك إلى ملف مؤقت للاختبار
+    private val dbFile: File by lazy {
+        val gz = listOf("src/main/assets/cities.db.gz", "app/src/main/assets/cities.db.gz").map(::File).first { it.exists() }
+        val out = File.createTempFile("cities-test", ".db")
+        GZIPInputStream(gz.inputStream()).use { g -> out.outputStream().use { g.copyTo(it) } }
+        out
+    }
 
     private fun <T> query(sql: String, args: List<String> = emptyList(), read: (java.sql.ResultSet) -> T): T =
         DriverManager.getConnection("jdbc:sqlite:${dbFile.absolutePath}").use { c ->
@@ -37,6 +44,13 @@ class CitiesDbTest {
             val tz = query("SELECT timezone FROM cities WHERE name = ? ORDER BY population DESC LIMIT 1", listOf(name)) { it.next(); it.getString(1) }
             assertTrue("$name has no timezone", !tz.isNullOrBlank())
         }
+    }
+
+    @Test fun villageLookupArabic() {
+        // قرى وبلدات صغيرة في دول إسلامية يجب أن تكون موجودة
+        assertTrue("قرية مغربية", query("SELECT COUNT(*) FROM cities WHERE country_code = 'MA' AND population >= 0") { it.next(); it.getInt(1) } > 30000)
+        assertTrue("قرية إندونيسية", query("SELECT COUNT(*) FROM cities WHERE country_code = 'ID'") { it.next(); it.getInt(1) } > 100000)
+        assertTrue("قرية تركية", query("SELECT COUNT(*) FROM cities WHERE country_code = 'TR'") { it.next(); it.getInt(1) } > 30000)
     }
 
     @Test fun noEmptyTimezoneAnywhere() {

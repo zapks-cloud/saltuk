@@ -176,4 +176,19 @@
     <string name="hijri_suffix">AH</string>
     <string name="about_audio_title">Audio recordings (Wikimedia Commons, CC0)</string>
     <string name="about_audio_body">The adhan and takbir files come from Wikimedia Commons under the CC0 public domain license: "Beautiful adhan.ogg" and "Allahuakbar.opus" (commons.wikimedia.org). The takbir was converted to Ogg Vorbis so it plays on all devices.</string>
+    <string name="dlg_later">Later</string>
+    <string name="set_timezone_sub">Set the time zone manually if needed</string>
+    <string name="set_method_sub">The authority whose prayer-time calculation is used</string>
+    <string name="set_angles_sub">Advanced: fine-tune Fajr and Isha angles</string>
+    <string name="set_notifications_sub">Adhan and reminders for each prayer</string>
+    <string name="set_permissions_sub">Location, notifications and exact alarms</string>
+    <string name="set_refresh_sub">Recalculate times and refresh the city</string>
+    <string name="set_update_sub">Current version: %1$s</string>
+    <string name="set_about_sub">Version, sources and privacy</string>
+    <string name="batt_title">Reliable adhan at prayer time</string>
+    <string name="batt_body">Battery restrictions on some phones can delay or silence the adhan. For the adhan to always sound on time, exempt SALATUK from battery optimization in system settings.</string>
+    <string name="batt_open">Open battery settings</string>
+    <string name="whatsnew_title">What\'s new in %1$s</string>
+    <string name="whatsnew_body_generic">SALATUK was updated successfully. Prayer times and all features work offline as usual.</string>
+    <string name="whatsnew_ok">Got it</string>
 </resources>

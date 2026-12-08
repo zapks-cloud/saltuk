@@ -13,13 +13,18 @@ import sys
 import urllib.request
 import zipfile
 
-GEONAMES_URL = "https://download.geonames.org/export/dump/cities15000.zip"
-DEFAULT_ZIP = "cities15000.zip"
+GEONAMES_URL = "https://download.geonames.org/export/dump/cities500.zip"
+DEFAULT_ZIP = "cities500.zip"
+# الدول ذات الأغلبية المسلمة (منظمة التعاون الإسلامي): نضمّ كل أماكنها المأهولة مهما صغرت
+OIC = ("AF AL AZ BH BD BJ BN BF CM TD KM CI DJ EG GA GM GN GW GY ID IR IQ JO KZ KW KG LB LY MY MV ML "
+       "MR MA MZ NE NG OM PK PS QA SA SN SL SO SD SR SY TJ TG TN TR TM AE UZ YE").split()
+# أماكن تاريخية أو مهجورة لا تفيد المستخدم
+EXCLUDED_CODES = {"PPLH", "PPLQ"}
 DEFAULT_OUT = os.path.join("app", "src", "main", "assets", "cities.db")
 ARABIC_RE = re.compile(r"[\u0600-\u06FF]")
 # أعمدة ملف GeoNames: 1 الاسم، 3 الأسماء البديلة، 4 خط العرض، 5 خط الطول،
-# 8 رمز الدولة، 14 عدد السكان، 17 المنطقة الزمنية
-COL_NAME, COL_ALT, COL_LAT, COL_LON, COL_CC, COL_POP, COL_TZ = 1, 3, 4, 5, 8, 14, 17
+# 6 فئة المعرف، 7 رمز المعرف، 8 رمز الدولة، 14 عدد السكان، 17 المنطقة الزمنية
+COL_NAME, COL_ALT, COL_LAT, COL_LON, COL_FC, COL_FCODE, COL_CC, COL_POP, COL_TZ = 1, 3, 4, 5, 6, 7, 8, 14, 17
 
 # المخطط يجب أن يطابق كيان Room (CityEntity) تماماً لأن التطبيق يستخدم createFromAsset
 SCHEMA = """
@@ -53,15 +58,20 @@ def arabic_names(alternates: str):
     return out
 
 
-def read_rows(zip_path):
-    """يقرأ الملف مباشرة من zip دون فك الضغط يدوياً."""
+def read_rows(zip_path, only_places=False):
+    """يقرأ الملف مباشرة من zip دون فك الضغط يدوياً.
+    مع only_places يُكتفى بالأماكن المأهولة (فئة P) مع استبعاد التاريخية والمهجورة."""
     with zipfile.ZipFile(zip_path) as zf:
-        member = next(n for n in zf.namelist() if n.endswith(".txt"))
+        member = next(n for n in zf.namelist() if n.endswith(".txt") and n != "readme.txt")
         with zf.open(member) as fh:
             for raw in fh:
                 cols = raw.decode("utf-8").rstrip("\n").split("\t")
                 if len(cols) < 18:
                     continue
+                if only_places and (cols[COL_FC] != "P" or cols[COL_FCODE] in EXCLUDED_CODES):
+                    continue
+                if not cols[COL_TZ]:
+                    continue  # بلا منطقة زمنية لا يمكن حساب المواقيت
                 try:
                     names = arabic_names(cols[COL_ALT])
                     main_ar = OVERRIDES.get((cols[COL_NAME], cols[COL_CC])) or (names[0] if names else None)
@@ -79,8 +89,13 @@ def read_rows(zip_path):
                     continue
 
 
-def build(zip_path, out_path):
+def build(zip_path, out_path, oic_dir=None):
     rows = list(read_rows(zip_path))
+    if oic_dir:
+        for cc in OIC:
+            f = os.path.join(oic_dir, cc + ".zip")
+            if os.path.exists(f):
+                rows.extend(read_rows(f, only_places=True))
     rows.sort(key=lambda r: r["population"], reverse=True)
     # إزالة المكرر: نفس الاسم + الدولة + إحداثيات متقاربة (3 منازل عشرية)
     seen, unique = set(), []
@@ -116,12 +131,17 @@ def build(zip_path, out_path):
 
 
 def main():
-    zip_path = sys.argv[1] if len(sys.argv) > 1 else DEFAULT_ZIP
-    out_path = sys.argv[2] if len(sys.argv) > 2 else DEFAULT_OUT
+    args = [a for a in sys.argv[1:] if not a.startswith("--")]
+    oic_dir = None
+    for a in sys.argv[1:]:
+        if a.startswith("--oic-dir="):
+            oic_dir = a.split("=", 1)[1]
+    zip_path = args[0] if len(args) > 0 else DEFAULT_ZIP
+    out_path = args[1] if len(args) > 1 else DEFAULT_OUT
     if not os.path.exists(zip_path):
         print(f"Downloading {GEONAMES_URL} ...")
         urllib.request.urlretrieve(GEONAMES_URL, zip_path)
-    build(zip_path, out_path)
+    build(zip_path, out_path, oic_dir)
 
 
 if __name__ == "__main__":

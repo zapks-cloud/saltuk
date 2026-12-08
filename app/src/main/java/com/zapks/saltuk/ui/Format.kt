@@ -15,9 +15,8 @@ import java.util.Locale
 @Composable
 fun isArabic(): Boolean = LocalConfiguration.current.locales[0].language == "ar"
 
-/** يحوّل الأرقام اللاتينية إلى هندية (٠١٢٣) عند العرض بالعربية. */
-fun String.localDigits(ar: Boolean): String =
-    if (!ar) this else map { if (it in '0'..'9') '\u0660' + (it - '0') else it }.joinToString("")
+/** قاعدته (8 دجنبر): الأرقام لاتينية (123) في كل الواجهة حتى بالعربية، فلا تحويل. */
+fun String.localDigits(ar: Boolean): String = this
 
 fun formatTime(t: ZonedDateTime, ar: Boolean): String {
     val h = (t.hour % 12).let { if (it == 0) 12 else it }

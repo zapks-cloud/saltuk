@@ -37,6 +37,7 @@ import com.zapks.saltuk.feature.Phase2Settings
 import com.zapks.saltuk.feature.adhan.AdhanManifest
 import com.zapks.saltuk.feature.adhan.AdhanPlayerService
 import com.zapks.saltuk.domain.PrayerCalculator
+import kotlinx.coroutines.launch
 import com.zapks.saltuk.ui.*
 import com.zapks.saltuk.ui.theme.*
 import java.time.ZoneId
@@ -68,19 +69,29 @@ private val methods = listOf(
     CalculationMethod.SINGAPORE, CalculationMethod.MOON_SIGHTING_COMMITTEE
 )
 
-/** صف داخل بطاقة داكنة: أيقونة دائرية وعنوان وقيمة أو سهم. */
+/** صف داخل بطاقة داكنة: أيقونة دائرية، عنوان، سطر توضيحي اختياري، وقيمة أو سهم. */
 @Composable
-private fun DarkRow(icon: androidx.compose.ui.graphics.vector.ImageVector, title: String, value: String? = null, onClick: (() -> Unit)? = null, trailing: (@Composable () -> Unit)? = null) {
+private fun DarkRow(
+    icon: androidx.compose.ui.graphics.vector.ImageVector, title: String,
+    sub: String? = null, value: String? = null,
+    onClick: (() -> Unit)? = null, trailing: (@Composable () -> Unit)? = null
+) {
     Row(
         Modifier.fillMaxWidth().then(if (onClick != null) Modifier.clickable(onClick = onClick) else Modifier).padding(vertical = 10.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
         IconCircle(icon, bg = Color.White, size = 40.dp)
         Spacer(Modifier.width(12.dp))
-        Text(title, Modifier.weight(1f), style = MaterialTheme.typography.titleMedium, color = Color.White)
+        Column(Modifier.weight(1f)) {
+            Text(title, style = MaterialTheme.typography.titleMedium, color = Color.White)
+            if (sub != null) Text(sub, style = MaterialTheme.typography.bodySmall, color = OnDarkMuted)
+        }
         if (trailing != null) trailing()
         else {
-            if (value != null) Text(value, style = MaterialTheme.typography.bodyMedium, color = OnDarkMuted)
+            if (value != null) {
+                Spacer(Modifier.width(8.dp))
+                Text(value, style = MaterialTheme.typography.bodyMedium, color = GoldLight)
+            }
             if (onClick != null) {
                 Spacer(Modifier.width(4.dp))
                 Icon(Icons.AutoMirrored.Filled.KeyboardArrowLeft, null, tint = OnDarkMuted)
@@ -89,7 +100,10 @@ private fun DarkRow(icon: androidx.compose.ui.graphics.vector.ImageVector, title
     }
 }
 
-/** الشاشة 6: الإعدادات العامة ببطاقات داكنة مجمعة بنمط التصميم. */
+/**
+ * الشاشة 6: الإعدادات العامة، بوضوح أعلى: كل صف يشرح نفسه بسطر توضيحي،
+ * الاختيارات تفتح في نوافذ، والإعدادات المتقدمة (الزوايا) مطوية افتراضياً.
+ */
 @Composable
 fun SettingsScreen(
     onNotifications: () -> Unit, onPermissions: () -> Unit, onRefresh: () -> Unit, onUpdate: () -> Unit, onAbout: () -> Unit,
@@ -101,6 +115,9 @@ fun SettingsScreen(
     val ar = isArabic()
     var showMethods by remember { mutableStateOf(false) }
     var showTz by remember { mutableStateOf(false) }
+    var showLang by remember { mutableStateOf(false) }
+    var showHl by remember { mutableStateOf(false) }
+    var showAngles by remember { mutableStateOf(false) }
     val countryCode = city?.countryCode ?: ""
     val effective = s.method ?: PrayerCalculator.defaultMethod(countryCode)
     val defaults = remember(effective) { effective.parameters }
@@ -111,65 +128,106 @@ fun SettingsScreen(
         Column(Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(horizontal = 16.dp).padding(bottom = 24.dp)) {
             SectionLabel(stringResource(R.string.set_lang_section))
             DarkCard {
-                DarkRow(Icons.Filled.Language, stringResource(R.string.set_language), value = stringResource(if (s.language == "ar") R.string.set_lang_ar else R.string.set_lang_en)) {
-                    showTz = false
-                }
-                Row(Modifier.padding(bottom = 6.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    listOf("ar" to R.string.set_lang_ar, "en" to R.string.set_lang_en).forEach { (code, label) ->
-                    FilterChip(
-                        selected = s.language == code, label = { Text(stringResource(label)) }, onClick = {
-                            if (s.language != code) vm.set(SettingsRepository.KEY_LANG, code) { (ctx as? Activity)?.recreate() }
-                        },
-                        colors = FilterChipDefaults.filterChipColors(containerColor = Color.Transparent, labelColor = Color.White, selectedContainerColor = Teal, selectedLabelColor = Color.White),
-                        border = FilterChipDefaults.filterChipBorder(borderColor = Color.White.copy(alpha = 0.3f), selectedBorderColor = Teal, enabled = true, selected = s.language == code)
-                    )
-                    }
-                }
-                HorizontalDivider(color = Color.White.copy(alpha = 0.12f), modifier = Modifier.padding(vertical = 8.dp))
-                DarkRow(Icons.Filled.Schedule, stringResource(R.string.set_timezone), value = s.timezone ?: city?.timezone ?: stringResource(R.string.set_tz_auto)) { showTz = true }
+                DarkRow(Icons.Filled.Language, stringResource(R.string.set_language),
+                    sub = stringResource(R.string.set_language_sub),
+                    value = stringResource(if (s.language == "ar") R.string.set_lang_ar else R.string.set_lang_en)) { showLang = true }
+                HorizontalDivider(color = Color.White.copy(alpha = 0.12f))
+                DarkRow(Icons.Filled.Schedule, stringResource(R.string.set_timezone),
+                    sub = stringResource(R.string.set_timezone_sub),
+                    value = s.timezone ?: city?.timezone ?: stringResource(R.string.set_tz_auto)) { showTz = true }
             }
             SectionLabel(stringResource(R.string.set_calc_section))
             DarkCard {
                 DarkRow(Icons.Filled.Calculate, stringResource(R.string.set_method),
+                    sub = stringResource(R.string.set_method_sub),
                     value = stringResource(methodNameRes(effective)) + if (s.method == null) " (${stringResource(R.string.set_method_auto)})" else "") { showMethods = true }
-                HorizontalDivider(color = Color.White.copy(alpha = 0.12f), modifier = Modifier.padding(vertical = 4.dp))
-                DarkRow(Icons.Filled.Tune, stringResource(R.string.set_angles), value = "${"%.1f".format(Locale.ENGLISH, fajr)}° / ${"%.1f".format(Locale.ENGLISH, isha)}°".localDigits(ar))
-                Column(Modifier.padding(start = 52.dp, end = 4.dp)) {
-                    if (s.ishaAngle == null && defaults.ishaInterval > 0) {
-                        Text(stringResource(R.string.set_isha_interval, "${defaults.ishaInterval}".localDigits(ar)), style = MaterialTheme.typography.bodySmall, color = OnDarkMuted)
-                    }
-                    AngleRow(stringResource(R.string.set_fajr_angle), fajr) { vm.set(SettingsRepository.KEY_FAJR, it.toString()) }
-                    AngleRow(stringResource(R.string.set_isha_angle), isha) { vm.set(SettingsRepository.KEY_ISHA, it.toString()) }
-                    TextButton(onClick = { vm.set(SettingsRepository.KEY_FAJR, null); vm.set(SettingsRepository.KEY_ISHA, null) }) {
-                        Text(stringResource(R.string.set_angle_reset), color = GoldLight)
+                HorizontalDivider(color = Color.White.copy(alpha = 0.12f))
+                DarkRow(Icons.Filled.Tune, stringResource(R.string.set_angles),
+                    sub = stringResource(R.string.set_angles_sub),
+                    value = "${"%.1f".format(Locale.ENGLISH, fajr)}° / ${"%.1f".format(Locale.ENGLISH, isha)}°".localDigits(ar),
+                    onClick = { showAngles = !showAngles },
+                    trailing = {
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            Text("${"%.1f".format(Locale.ENGLISH, fajr)}° / ${"%.1f".format(Locale.ENGLISH, isha)}°".localDigits(ar),
+                                style = MaterialTheme.typography.bodyMedium, color = GoldLight)
+                            Icon(if (showAngles) Icons.Filled.ExpandLess else Icons.Filled.ExpandMore, null, tint = OnDarkMuted)
+                        }
+                    })
+                if (showAngles) {
+                    Column(Modifier.padding(start = 52.dp, end = 4.dp)) {
+                        if (s.ishaAngle == null && defaults.ishaInterval > 0) {
+                            Text(stringResource(R.string.set_isha_interval, "${defaults.ishaInterval}".localDigits(ar)), style = MaterialTheme.typography.bodySmall, color = OnDarkMuted)
+                        }
+                        AngleRow(stringResource(R.string.set_fajr_angle), fajr) { vm.set(SettingsRepository.KEY_FAJR, it.toString()) }
+                        AngleRow(stringResource(R.string.set_isha_angle), isha) { vm.set(SettingsRepository.KEY_ISHA, it.toString()) }
+                        TextButton(onClick = { vm.set(SettingsRepository.KEY_FAJR, null); vm.set(SettingsRepository.KEY_ISHA, null) }) {
+                            Text(stringResource(R.string.set_angle_reset), color = GoldLight)
+                        }
                     }
                 }
-                HorizontalDivider(color = Color.White.copy(alpha = 0.12f), modifier = Modifier.padding(vertical = 4.dp))
-                DarkRow(Icons.Filled.North, stringResource(R.string.set_high_lat), value = stringResource(hlNameRes(s.highLatitudeRule)))
-                Row(Modifier.padding(start = 52.dp).horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    listOf(HighLatitudeRule.MIDDLE_OF_THE_NIGHT, HighLatitudeRule.SEVENTH_OF_THE_NIGHT, HighLatitudeRule.TWILIGHT_ANGLE).forEach { r ->
-                        FilterChip(
-                            selected = s.highLatitudeRule == r, label = { Text(stringResource(hlNameRes(r))) },
-                            onClick = { vm.set(SettingsRepository.KEY_HL, r.name) },
-                            colors = FilterChipDefaults.filterChipColors(containerColor = Color.Transparent, labelColor = Color.White, selectedContainerColor = Teal, selectedLabelColor = Color.White),
-                            border = FilterChipDefaults.filterChipBorder(borderColor = Color.White.copy(alpha = 0.3f), selectedBorderColor = Teal, enabled = true, selected = s.highLatitudeRule == r)
-                        )
-                    }
-                }
+                HorizontalDivider(color = Color.White.copy(alpha = 0.12f))
+                DarkRow(Icons.Filled.North, stringResource(R.string.set_high_lat),
+                    sub = stringResource(R.string.set_high_lat_sub),
+                    value = stringResource(hlNameRes(s.highLatitudeRule))) { showHl = true }
             }
             SectionLabel(stringResource(R.string.set_more))
             DarkCard {
-                DarkRow(Icons.Filled.Notifications, stringResource(R.string.set_notifications), onClick = onNotifications)
+                DarkRow(Icons.Filled.Notifications, stringResource(R.string.set_notifications),
+                    sub = stringResource(R.string.set_notifications_sub), onClick = onNotifications)
                 HorizontalDivider(color = Color.White.copy(alpha = 0.12f))
-                DarkRow(Icons.Filled.Security, stringResource(R.string.set_permissions), onClick = onPermissions)
+                DarkRow(Icons.Filled.Security, stringResource(R.string.set_permissions),
+                    sub = stringResource(R.string.set_permissions_sub), onClick = onPermissions)
                 HorizontalDivider(color = Color.White.copy(alpha = 0.12f))
-                DarkRow(Icons.Filled.Refresh, stringResource(R.string.set_refresh), onClick = onRefresh)
+                DarkRow(Icons.Filled.Refresh, stringResource(R.string.set_refresh),
+                    sub = stringResource(R.string.set_refresh_sub), onClick = onRefresh)
                 HorizontalDivider(color = Color.White.copy(alpha = 0.12f))
-                DarkRow(Icons.Filled.SystemUpdate, stringResource(R.string.set_update), onClick = onUpdate)
+                DarkRow(Icons.Filled.SystemUpdate, stringResource(R.string.set_update),
+                    sub = stringResource(R.string.set_update_sub, com.zapks.saltuk.BuildConfig.VERSION_NAME.localDigits(ar)), onClick = onUpdate)
                 HorizontalDivider(color = Color.White.copy(alpha = 0.12f))
-                DarkRow(Icons.Filled.Info, stringResource(R.string.set_about), onClick = onAbout)
+                DarkRow(Icons.Filled.Info, stringResource(R.string.set_about),
+                    sub = stringResource(R.string.set_about_sub), onClick = onAbout)
             }
         }
+    }
+    if (showLang) {
+        AlertDialog(
+            onDismissRequest = { showLang = false }, confirmButton = {},
+            dismissButton = { TextButton(onClick = { showLang = false }) { Text(stringResource(R.string.common_cancel)) } },
+            title = { Text(stringResource(R.string.set_language)) },
+            text = {
+                Column {
+                    listOf("ar" to R.string.set_lang_ar, "en" to R.string.set_lang_en).forEach { (code, label) ->
+                        Row(Modifier.fillMaxWidth().clickable {
+                            if (s.language != code) vm.set(SettingsRepository.KEY_LANG, code) { (ctx as? Activity)?.recreate() }
+                            showLang = false
+                        }.padding(vertical = 10.dp), verticalAlignment = Alignment.CenterVertically) {
+                            RadioButton(selected = s.language == code, onClick = null, colors = RadioButtonDefaults.colors(selectedColor = Teal))
+                            Spacer(Modifier.width(8.dp))
+                            Text(stringResource(label))
+                        }
+                    }
+                }
+            }
+        )
+    }
+    if (showHl) {
+        AlertDialog(
+            onDismissRequest = { showHl = false }, confirmButton = {},
+            dismissButton = { TextButton(onClick = { showHl = false }) { Text(stringResource(R.string.common_cancel)) } },
+            title = { Text(stringResource(R.string.set_high_lat)) },
+            text = {
+                Column {
+                    listOf(HighLatitudeRule.MIDDLE_OF_THE_NIGHT, HighLatitudeRule.SEVENTH_OF_THE_NIGHT, HighLatitudeRule.TWILIGHT_ANGLE).forEach { r ->
+                        Row(Modifier.fillMaxWidth().clickable { vm.set(SettingsRepository.KEY_HL, r.name); showHl = false }
+                            .padding(vertical = 10.dp), verticalAlignment = Alignment.CenterVertically) {
+                            RadioButton(selected = s.highLatitudeRule == r, onClick = null, colors = RadioButtonDefaults.colors(selectedColor = Teal))
+                            Spacer(Modifier.width(8.dp))
+                            Text(stringResource(hlNameRes(r)))
+                        }
+                    }
+                }
+            }
+        )
     }
     if (showMethods) {
         AlertDialog(
@@ -307,6 +365,8 @@ private fun AdhanCard(vm: SettingsViewModel) {
     val ar = isArabic()
     val adhans = remember { AdhanManifest.available(ctx) }
     val playing by AdhanPlayerService.running.collectAsState()
+    val scope = rememberCoroutineScope()
+    var showBatt by remember { mutableStateOf(false) }
     val prayers = Prayer.values().filter { it != Prayer.SUNRISE }
     // المفتاح العام: مفعّل إن كان الأذان موصولا لكل الصلوات الخمس
     val allOn = prayers.all { p2.adhanIds.containsKey(it) }
@@ -322,7 +382,18 @@ private fun AdhanCard(vm: SettingsViewModel) {
             }
             Switch(
                 checked = allOn,
-                onCheckedChange = { on -> prayers.forEach { p -> vm.set(Phase2Settings.adhanKey(p), if (on) current else "") } },
+                onCheckedChange = { on ->
+                    prayers.forEach { p -> vm.set(Phase2Settings.adhanKey(p), if (on) current else "") }
+                    // عند تفعيل الأذان أول مرة نسأل عن استثناء البطارية لضمان وصوله في وقته
+                    if (on && !isIgnoringBatteryOptimizations(ctx)) {
+                        scope.launch {
+                            if (vm.rawPrefsNow()[SettingsRepository.KEY_BATT_ASKED] != "1") {
+                                vm.set(SettingsRepository.KEY_BATT_ASKED, "1")
+                                showBatt = true
+                            }
+                        }
+                    }
+                },
                 colors = SwitchDefaults.colors(checkedTrackColor = Teal, checkedThumbColor = Color.White, uncheckedTrackColor = Color.White.copy(alpha = 0.2f), uncheckedThumbColor = Color.White)
             )
         }
@@ -347,6 +418,7 @@ private fun AdhanCard(vm: SettingsViewModel) {
             )
         }
     }
+    if (showBatt) BatteryOptDialog(onDismiss = { showBatt = false })
 }
 
 /** يفتح إعدادات التنبيهات الدقيقة في النظام، أو تفاصيل التطبيق على الإصدارات الأقدم. */

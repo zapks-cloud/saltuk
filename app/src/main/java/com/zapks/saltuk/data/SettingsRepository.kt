@@ -73,5 +73,9 @@ class SettingsRepository @Inject constructor(
         const val KEY_HL = "high_lat"
         const val KEY_TZ = "timezone"
         const val KEY_LAST_CALC = "last_calc"
+        /** آخر إصدار ظهرت له نافذة «ما الجديد» */
+        const val KEY_SEEN_VERSION = "seen_version"
+        /** هل سُئل المستخدم عن استثناء البطارية من قبل */
+        const val KEY_BATT_ASKED = "batt_asked"
     }
 }
