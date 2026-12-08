@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">SALTUK</string>
+    <string name="app_name">SALATUK</string>
     <string name="prayer_fajr">الفجر</string>
     <string name="prayer_sunrise">الشروق</string>
     <string name="prayer_dhuhr">الظهر</string>
@@ -13,7 +13,7 @@
     <string name="splash_tagline">رفيقك اليومي للعبادة والسكينة</string>
     <string name="splash_loading">جارٍ التجهيز...</string>
     <string name="onb_step_fmt">خطوة %1$s من %2$s</string>
-    <string name="onb1_title">أهلاً بك في SALTUK</string>
+    <string name="onb1_title">أهلاً بك في SALATUK</string>
     <string name="onb1_body">مواقيت صلاة دقيقة تُحسب على جهازك، تعمل دون إنترنت، وبلا إعلانات ولا تتبّع.</string>
     <string name="onb2_title">تحديد الموقع التلقائي</string>
     <string name="onb2_body">نحتاج إلى الوصول لموقعك الجغرافي لحساب أوقات الصلاة الخمس بدقة متناهية أينما كنت.</string>
@@ -89,6 +89,12 @@
     <string name="method_TURKEY">رئاسة الشؤون الدينية التركية</string>
     <string name="method_TEHRAN">معهد الجيوفيزياء بطهران</string>
     <string name="method_MOON_SIGHTING_COMMITTEE">لجنة رؤية الهلال</string>
+    <string name="adhan_section">الأذان عند دخول الصلاة</string>
+    <string name="adhan_master">تشغيل الأذان لكل صلاة</string>
+    <string name="adhan_master_sub">يُرفع الأذان كاملاً عند دخول وقت كل صلاة، ويعمل دون اتصال</string>
+    <string name="adhan_sound">صوت الأذان</string>
+    <string name="adhan_preview">معاينة</string>
+    <string name="adhan_stop_preview">إيقاف</string>
     <string name="notif_title">إعدادات الإشعارات</string>
     <string name="notif_banner_title">دقة مواعيد الأذان والتنبيهات</string>
     <string name="notif_banner_body">لضمان وصول تنبيهات الصلاة في وقتها المحدد دون تأخير، يُرجى تفعيل إذن التنبيهات الدقيقة من النظام.</string>
@@ -116,7 +122,9 @@
     <string name="about_geonames_body">تعتمد بيانات المدن والإحداثيات على قاعدة بيانات GeoNames (geonames.org)، وهي مرخصة بموجب رخصة المشاع الإبداعي CC BY 4.0.</string>
     <string name="about_privacy">سياسة الخصوصية</string>
     <string name="about_privacy_sub">تعرف على كيفية حماية بياناتك وخصوصيتك</string>
-    <string name="about_footer">صُمم بعناية ليكون رفيقاً هادئاً في يومك</string>
+        <string name="about_design_title">التصميم</string>
+    <string name="about_design_body">تصميم الواجهة مبني على حزمة «Islamic Provider» لصاحبها LeoBoy 22 على مجتمع Figma، برخصة CC BY 4.0.</string>
+<string name="about_footer">صُمم بعناية ليكون رفيقاً هادئاً في يومك</string>
     <string name="perm_title">الأذونات</string>
     <string name="perm_why_title">لماذا نحتاج هذه الأذونات؟</string>
     <string name="perm_why_body">نطلب فقط الأذونات الضرورية لضمان دقة مواقيت الصلاة ووصول تنبيهات الأذان في وقتها دون تأخير، مع الحفاظ الكامل على خصوصيتك.</string>

@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">SALTUK</string>
+    <string name="app_name">SALATUK</string>
     <string name="prayer_fajr">Fajr</string>
     <string name="prayer_sunrise">Sunrise</string>
     <string name="prayer_dhuhr">Dhuhr</string>
@@ -13,7 +13,7 @@
     <string name="splash_tagline">Your daily companion for worship and calm</string>
     <string name="splash_loading">Getting ready...</string>
     <string name="onb_step_fmt">Step %1$s of %2$s</string>
-    <string name="onb1_title">Welcome to SALTUK</string>
+    <string name="onb1_title">Welcome to SALATUK</string>
     <string name="onb1_body">Accurate prayer times calculated on your device. Works offline, with no ads and no tracking.</string>
     <string name="onb2_title">Automatic location</string>
     <string name="onb2_body">We need your location to calculate the five daily prayer times accurately wherever you are.</string>
@@ -89,6 +89,12 @@
     <string name="method_TURKEY">Diyanet, Turkey</string>
     <string name="method_TEHRAN">Institute of Geophysics, Tehran</string>
     <string name="method_MOON_SIGHTING_COMMITTEE">Moonsighting Committee</string>
+    <string name="adhan_section">Adhan at prayer time</string>
+    <string name="adhan_master">Play adhan for every prayer</string>
+    <string name="adhan_master_sub">Full adhan aloud when each prayer begins, works offline</string>
+    <string name="adhan_sound">Adhan sound</string>
+    <string name="adhan_preview">Preview</string>
+    <string name="adhan_stop_preview">Stop</string>
     <string name="notif_title">Notification settings</string>
     <string name="notif_banner_title">Accurate adhan alerts</string>
     <string name="notif_banner_body">To get prayer alerts exactly on time, allow exact alarms in the system settings.</string>
@@ -116,7 +122,9 @@
     <string name="about_geonames_body">City names and coordinates come from the GeoNames database (geonames.org), licensed under Creative Commons CC BY 4.0.</string>
     <string name="about_privacy">Privacy policy</string>
     <string name="about_privacy_sub">Learn how your data and privacy are protected</string>
-    <string name="about_footer">Designed with care to be a calm companion in your day</string>
+        <string name="about_design_title">Design</string>
+    <string name="about_design_body">Interface design based on the "Islamic Provider" UI kit by LeoBoy 22 on Figma Community, licensed under CC BY 4.0.</string>
+<string name="about_footer">Designed with care to be a calm companion in your day</string>
     <string name="perm_title">Permissions</string>
     <string name="perm_why_title">Why do we need these permissions?</string>
     <string name="perm_why_body">We only ask for what is needed for accurate times and on-time alerts, while fully protecting your privacy.</string>

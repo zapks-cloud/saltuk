@@ -1,4 +1,4 @@
-# SALTUK
+# SALATUK
 
 Arabic (RTL) Android app that shows Islamic prayer times. Phase 1: location or manual city selection, daily and weekly/monthly timetable, calculation settings, per-prayer alerts, permissions page, in-app update page. Works fully offline (the internet is used only by the update page).
 
@@ -99,7 +99,7 @@ python3 tools/qa/test_validate_dataset.py
 Code: `app/src/main/java/com/zapks/saltuk/feature/`. Every feature has a flag in `FeatureFlags` (`Phase2Settings.kt`). Settings screen: More tab, then Feature settings.
 
 ### Content policy
-SALTUK ships no religious text and no audio. Adhan audio, dhikr and articles are supplied by the owner as files. Until then the lists are empty and the app says so. Items without a source are hidden (debug builds log a warning).
+SALATUK ships no religious text and no audio. Adhan audio, dhikr and articles are supplied by the owner as files. Until then the lists are empty and the app says so. Items without a source are hidden (debug builds log a warning).
 
 ### 1. Adhan and lock screen
 `feature/adhan`. Files go in `res/raw/` (lowercase names, no extension in the manifest) and are listed in `assets/adhans.json`:

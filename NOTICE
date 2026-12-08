@@ -1,4 +1,4 @@
-SALTUK
+SALATUK
 Copyright (c) 2026 ZA ID LH
 
 This product includes data from GeoNames (https://www.geonames.org),
@@ -15,3 +15,10 @@ https://github.com/notofonts/arabic
 
 Other libraries: AndroidX, Jetpack Compose, Room, Navigation (Apache 2.0),
 Dagger Hilt (Apache 2.0), Kotlin and kotlinx.coroutines (Apache 2.0).
+
+UI design based on the "Islamic Provider" UI kit by LeoBoy 22,
+Figma Community (https://www.figma.com/community/file/1701476943029774379),
+licensed under CC BY 4.0: https://creativecommons.org/licenses/by/4.0/
+
+Fonts: Lora and Amiri, SIL Open Font License 1.1,
+https://github.com/google/fonts

@@ -45,11 +45,21 @@ data class Phase2Settings(
         const val K_DK_E_ON = "dk_e_on"
         const val K_DK_E_TIME = "dk_e_time"
         fun adhanKey(p: Prayer) = "adhan_${p.name}"
+        /** الأذان الافتراضي المرفق مع التطبيق */
+        const val DEFAULT_ADHAN = "beautiful_adhan"
 
         fun parse(m: Map<String, String>): Phase2Settings {
             fun s(k: String) = m[k]?.takeIf { it.isNotEmpty() }
             return Phase2Settings(
-                adhanIds = Prayer.values().mapNotNull { p -> s(adhanKey(p))?.let { p to it } }.toMap(),
+                adhanIds = Prayer.values().mapNotNull { p ->
+                    // الافتراضي: الأذان الكامل عند كل صلاة (ما عدا الشروق). القيمة الفارغة المحفوظة تعني إيقافاً صريحاً
+                    val v = m[adhanKey(p)]
+                    when {
+                        v == null -> if (p != Prayer.SUNRISE) p to DEFAULT_ADHAN else null
+                        v.isEmpty() -> null
+                        else -> p to v
+                    }
+                }.toMap(),
                 silentEnabled = s(K_SILENT_ON) == "1",
                 silentWindowMin = s(K_SILENT_WINDOW)?.toIntOrNull()?.coerceIn(1, 120) ?: 15,
                 silentType = s(K_SILENT_TYPE)?.takeIf { it == "silent" || it == "vibrate" } ?: "vibrate",

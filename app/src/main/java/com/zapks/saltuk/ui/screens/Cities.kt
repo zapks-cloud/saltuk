@@ -7,6 +7,7 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.*
@@ -14,6 +15,7 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
@@ -22,7 +24,7 @@ import com.zapks.saltuk.data.CityEntity
 import com.zapks.saltuk.ui.*
 import com.zapks.saltuk.ui.theme.*
 
-/** الشاشة 3: اختيار المدينة (بحث بالعربية والإنجليزية + موقعي الحالي). */
+/** الشاشة 3: اختيار المدينة، حقل بحث داكن وصفوف مدن بنمط التصميم الجديد. */
 @Composable
 fun CityScreen(onBack: () -> Unit, onSelected: () -> Unit, vm: CityViewModel = hiltViewModel(), locVm: LocationViewModel = hiltViewModel()) {
     val query by vm.query.collectAsState()
@@ -35,24 +37,32 @@ fun CityScreen(onBack: () -> Unit, onSelected: () -> Unit, vm: CityViewModel = h
     }
     val searching = query.trim().length >= 2
     val list = if (searching) results else suggested
-    Scaffold(topBar = { SaltukTopBar(stringResource(R.string.city_title), onBack) }, containerColor = Surface) { pad ->
+    Scaffold(topBar = { SaltukTopBar(stringResource(R.string.city_title), onBack) }, containerColor = MintBg) { pad ->
         Column(Modifier.padding(pad).padding(horizontal = 16.dp)) {
+            // حقل البحث الداكن
+            Surface(shape = CircleShape, color = DarkCard, modifier = Modifier.fillMaxWidth()) {
+                TextField(
+                    value = query, onValueChange = { vm.query.value = it }, singleLine = true,
+                    placeholder = { Text(stringResource(R.string.city_search_hint), color = OnDarkMuted) },
+                    trailingIcon = { Icon(Icons.Filled.Search, null, tint = GoldLight) },
+                    colors = TextFieldDefaults.colors(
+                        focusedContainerColor = Color.Transparent, unfocusedContainerColor = Color.Transparent,
+                        focusedTextColor = Color.White, unfocusedTextColor = Color.White,
+                        cursorColor = Gold, focusedIndicatorColor = Color.Transparent, unfocusedIndicatorColor = Color.Transparent
+                    ),
+                    modifier = Modifier.fillMaxWidth()
+                )
+            }
+            Spacer(Modifier.height(12.dp))
             PrimaryButton(
                 if (loc == LocState.LOADING) stringResource(R.string.loc_detecting) else stringResource(R.string.city_use_current),
                 Icons.Filled.MyLocation, enabled = loc != LocState.LOADING,
                 onClick = { launcher.launch(arrayOf(Manifest.permission.ACCESS_FINE_LOCATION, Manifest.permission.ACCESS_COARSE_LOCATION)) }
             )
-            if (loc == LocState.FAILED) Text(stringResource(R.string.loc_failed), color = ErrorColor, style = MaterialTheme.typography.bodySmall, modifier = Modifier.padding(top = 6.dp))
-            Spacer(Modifier.height(12.dp))
-            OutlinedTextField(
-                value = query, onValueChange = { vm.query.value = it }, singleLine = true,
-                placeholder = { Text(stringResource(R.string.city_search_hint)) },
-                trailingIcon = { Icon(Icons.Filled.Search, null) },
-                shape = RoundedCornerShape(16.dp), modifier = Modifier.fillMaxWidth()
-            )
+            if (loc == LocState.FAILED) Text(stringResource(R.string.loc_failed), color = ErrorRed, style = MaterialTheme.typography.bodySmall, modifier = Modifier.padding(top = 6.dp))
             SectionLabel(if (searching) stringResource(R.string.city_results) else stringResource(R.string.city_suggested))
             if (searching && list.isEmpty()) {
-                Text(stringResource(R.string.city_none), color = Outline, modifier = Modifier.padding(16.dp))
+                Text(stringResource(R.string.city_none), color = MutedText, modifier = Modifier.padding(16.dp))
             }
             LazyColumn(verticalArrangement = Arrangement.spacedBy(8.dp), contentPadding = PaddingValues(bottom = 24.dp)) {
                 items(list, key = { it.id }) { c -> CityRow(c, ar) { vm.select(c, onSelected) } }
@@ -63,18 +73,19 @@ fun CityScreen(onBack: () -> Unit, onSelected: () -> Unit, vm: CityViewModel = h
 
 @Composable
 private fun CityRow(c: CityEntity, ar: Boolean, onClick: () -> Unit) {
-    SoftCard(Modifier.clickable(onClick = onClick)) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            IconBadge(Icons.Filled.LocationOn)
+    Surface(shape = RoundedCornerShape(20.dp), color = DarkCard, modifier = Modifier.fillMaxWidth().clickable(onClick = onClick)) {
+        Row(Modifier.padding(horizontal = 14.dp, vertical = 12.dp), verticalAlignment = Alignment.CenterVertically) {
+            IconCircle(Icons.Filled.LocationOn, bg = Color.White, size = 40.dp)
             Spacer(Modifier.width(12.dp))
             Column(Modifier.weight(1f)) {
-                Text(if (ar) (c.nameAr ?: c.name) else c.name, style = MaterialTheme.typography.titleMedium)
+                Text(if (ar) (c.nameAr ?: c.name) else c.name, style = MaterialTheme.typography.titleMedium, color = Color.White)
                 Text(
                     (if (ar) c.name else (c.nameAr ?: "")).let { if (it.isNotEmpty() && it != (if (ar) (c.nameAr ?: c.name) else c.name)) "$it - " else "" } +
                         countryName(c.countryCode, ar),
-                    style = MaterialTheme.typography.bodySmall, color = OnSurfaceVariant
+                    style = MaterialTheme.typography.bodySmall, color = OnDarkMuted
                 )
             }
+            Icon(Icons.Filled.NorthWest, null, tint = GoldLight, modifier = Modifier.size(18.dp))
         }
     }
 }

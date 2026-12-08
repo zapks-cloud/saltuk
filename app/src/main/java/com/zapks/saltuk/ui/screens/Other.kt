@@ -20,12 +20,14 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowLeft
 import androidx.compose.material.icons.filled.*
+import androidx.compose.foundation.Image
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
@@ -43,54 +45,57 @@ import java.time.ZoneId
 
 const val PRIVACY_URL = "https://github.com/zapks-cloud/saltuk/blob/main/PRIVACY.md"
 
-/** الشاشة 8: حول التطبيق، مصادر البيانات وإسناد GeoNames (CC BY 4.0). */
+/** الشاشة 8: حول التطبيق، مصادر البيانات وإسناد GeoNames والتصميم (CC BY 4.0). */
 @Composable
 fun AboutScreen(onBack: () -> Unit) {
     val ctx = LocalContext.current
     val ar = isArabic()
-    Scaffold(topBar = { SaltukTopBar(stringResource(R.string.about_title), onBack) }, containerColor = Surface) { pad ->
+    Scaffold(topBar = { SaltukTopBar(stringResource(R.string.about_title), onBack) }, containerColor = MintBg) { pad ->
         Column(Modifier.padding(pad).verticalScroll(rememberScrollState()).padding(16.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-            Box(Modifier.size(96.dp).background(SecondaryContainer, RoundedCornerShape(28.dp)), contentAlignment = Alignment.Center) {
+            Box(Modifier.size(96.dp).background(Teal, RoundedCornerShape(28.dp)), contentAlignment = Alignment.Center) {
                 androidx.compose.foundation.Image(androidx.compose.ui.res.painterResource(R.drawable.saltuk_logo), null, modifier = Modifier.size(72.dp))
             }
             Spacer(Modifier.height(12.dp))
-            Text(stringResource(R.string.app_name), style = MaterialTheme.typography.headlineMedium, color = Primary)
-            Surface(shape = CircleShape, color = SurfaceContainer) {
-                Text(stringResource(R.string.about_version, BuildConfig.VERSION_NAME.localDigits(ar)), Modifier.padding(horizontal = 12.dp, vertical = 2.dp), style = MaterialTheme.typography.labelMedium)
+            Text(stringResource(R.string.app_name), style = MaterialTheme.typography.headlineMedium, color = InkText)
+            Surface(shape = CircleShape, color = Gold) {
+                Text(stringResource(R.string.about_version, BuildConfig.VERSION_NAME.localDigits(ar)), Modifier.padding(horizontal = 12.dp, vertical = 3.dp), style = MaterialTheme.typography.labelMedium, color = DarkCard)
             }
-            Text(stringResource(R.string.about_desc), Modifier.padding(vertical = 12.dp), textAlign = TextAlign.Center, style = MaterialTheme.typography.bodyMedium, color = OnSurfaceVariant)
+            Text(stringResource(R.string.about_desc), Modifier.padding(vertical = 12.dp), textAlign = TextAlign.Center, style = MaterialTheme.typography.bodyMedium, color = MutedText)
             SoftCard {
-                Text(stringResource(R.string.about_sources), style = MaterialTheme.typography.titleLarge)
+                Text(stringResource(R.string.about_sources), style = MaterialTheme.typography.titleLarge, color = InkText)
                 Spacer(Modifier.height(8.dp))
-                Text(stringResource(R.string.about_adhan_title), style = MaterialTheme.typography.titleMedium)
-                Text(stringResource(R.string.about_adhan_body), style = MaterialTheme.typography.bodyMedium, color = OnSurfaceVariant)
-                HorizontalDivider(Modifier.padding(vertical = 10.dp), color = OutlineVariant.copy(alpha = 0.4f))
-                Text(stringResource(R.string.about_geonames_title), style = MaterialTheme.typography.titleMedium)
-                Text(stringResource(R.string.about_geonames_body), style = MaterialTheme.typography.bodyMedium, color = OnSurfaceVariant)
-                HorizontalDivider(Modifier.padding(vertical = 10.dp), color = OutlineVariant.copy(alpha = 0.4f))
-                Text(stringResource(R.string.about_audio_title), style = MaterialTheme.typography.titleMedium)
-                Text(stringResource(R.string.about_audio_body), style = MaterialTheme.typography.bodyMedium, color = OnSurfaceVariant)
+                Text(stringResource(R.string.about_adhan_title), style = MaterialTheme.typography.titleMedium, color = InkText)
+                Text(stringResource(R.string.about_adhan_body), style = MaterialTheme.typography.bodyMedium, color = MutedText)
+                HorizontalDivider(Modifier.padding(vertical = 10.dp), color = MintLine)
+                Text(stringResource(R.string.about_geonames_title), style = MaterialTheme.typography.titleMedium, color = InkText)
+                Text(stringResource(R.string.about_geonames_body), style = MaterialTheme.typography.bodyMedium, color = MutedText)
+                HorizontalDivider(Modifier.padding(vertical = 10.dp), color = MintLine)
+                Text(stringResource(R.string.about_audio_title), style = MaterialTheme.typography.titleMedium, color = InkText)
+                Text(stringResource(R.string.about_audio_body), style = MaterialTheme.typography.bodyMedium, color = MutedText)
+                HorizontalDivider(Modifier.padding(vertical = 10.dp), color = MintLine)
+                Text(stringResource(R.string.about_design_title), style = MaterialTheme.typography.titleMedium, color = InkText)
+                Text(stringResource(R.string.about_design_body), style = MaterialTheme.typography.bodyMedium, color = MutedText)
             }
             Spacer(Modifier.height(10.dp))
             SoftCard(Modifier.clickable { runCatching { ctx.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(PRIVACY_URL))) } }) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    IconBadge(Icons.Filled.PrivacyTip)
+                    IconCircle(Icons.Filled.PrivacyTip)
                     Spacer(Modifier.width(12.dp))
                     Column(Modifier.weight(1f)) {
-                        Text(stringResource(R.string.about_privacy), style = MaterialTheme.typography.titleMedium)
-                        Text(stringResource(R.string.about_privacy_sub), style = MaterialTheme.typography.bodySmall, color = OnSurfaceVariant)
+                        Text(stringResource(R.string.about_privacy), style = MaterialTheme.typography.titleMedium, color = InkText)
+                        Text(stringResource(R.string.about_privacy_sub), style = MaterialTheme.typography.bodySmall, color = MutedText)
                     }
-                    Icon(Icons.AutoMirrored.Filled.KeyboardArrowLeft, null, tint = Outline)
+                    Icon(Icons.AutoMirrored.Filled.KeyboardArrowLeft, null, tint = MutedText)
                 }
             }
-            Text(stringResource(R.string.about_footer), Modifier.padding(top = 20.dp), style = MaterialTheme.typography.bodySmall, color = Outline, textAlign = TextAlign.Center)
+            Text(stringResource(R.string.about_footer), Modifier.padding(top = 20.dp), style = MaterialTheme.typography.bodySmall, color = MutedText, textAlign = TextAlign.Center)
         }
     }
 }
 
 private fun hasPerm(ctx: android.content.Context, p: String) = ContextCompat.checkSelfPermission(ctx, p) == PackageManager.PERMISSION_GRANTED
 
-/** الشاشة 9: الأذونات، سبب كل إذن وحالته وزر لفتح الإعدادات. */
+/** الشاشة 9: الأذونات بنمط بطاقات داكنة مع حالة كل إذن. */
 @Composable
 fun PermissionsScreen(onBack: () -> Unit) {
     val ctx = LocalContext.current
@@ -104,15 +109,15 @@ fun PermissionsScreen(onBack: () -> Unit) {
     val locOk = tick >= 0 && (hasPerm(ctx, Manifest.permission.ACCESS_FINE_LOCATION) || hasPerm(ctx, Manifest.permission.ACCESS_COARSE_LOCATION))
     val notifOk = tick >= 0 && NotificationManagerCompat.from(ctx).areNotificationsEnabled()
     val exactOk = tick >= 0 && (Build.VERSION.SDK_INT < 31 || (ctx.getSystemService(android.content.Context.ALARM_SERVICE) as AlarmManager).canScheduleExactAlarms())
-    Scaffold(topBar = { SaltukTopBar(stringResource(R.string.perm_title), onBack) }, containerColor = Surface) { pad ->
+    Scaffold(topBar = { SaltukTopBar(stringResource(R.string.perm_title), onBack) }, containerColor = MintBg) { pad ->
         Column(Modifier.padding(pad).verticalScroll(rememberScrollState()).padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-            SoftCard(container = SecondaryContainer) {
-                Row {
-                    IconBadge(Icons.Filled.Shield, bg = Color.White)
+            Card(shape = RoundedCornerShape(22.dp), colors = CardDefaults.cardColors(containerColor = Cream), modifier = Modifier.fillMaxWidth()) {
+                Row(Modifier.padding(18.dp)) {
+                    IconCircle(Icons.Filled.Shield, tint = GoldDark, bg = Color.White)
                     Spacer(Modifier.width(12.dp))
                     Column {
-                        Text(stringResource(R.string.perm_why_title), style = MaterialTheme.typography.titleMedium, color = Primary)
-                        Text(stringResource(R.string.perm_why_body), style = MaterialTheme.typography.bodySmall, color = OnSurfaceVariant)
+                        Text(stringResource(R.string.perm_why_title), style = MaterialTheme.typography.titleMedium, color = InkText)
+                        Text(stringResource(R.string.perm_why_body), style = MaterialTheme.typography.bodySmall, color = MutedText)
                     }
                 }
             }
@@ -133,20 +138,20 @@ fun PermissionsScreen(onBack: () -> Unit) {
 
 @Composable
 private fun PermCard(icon: androidx.compose.ui.graphics.vector.ImageVector, title: Int, code: String, body: Int, granted: Boolean, button: Int, onClick: () -> Unit) {
-    SoftCard {
+    DarkCard {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            IconBadge(icon)
+            IconCircle(icon, bg = Color.White)
             Spacer(Modifier.width(12.dp))
             Column(Modifier.weight(1f)) {
-                Text(stringResource(title), style = MaterialTheme.typography.titleMedium)
-                Text(code, style = MaterialTheme.typography.labelSmall, color = Outline)
+                Text(stringResource(title), style = MaterialTheme.typography.titleMedium, color = Color.White)
+                Text(code, style = MaterialTheme.typography.labelSmall, color = OnDarkMuted)
             }
-            Surface(shape = CircleShape, color = if (granted) SecondaryContainer else ErrorContainer) {
-                Text(stringResource(if (granted) R.string.perm_granted else R.string.perm_denied), Modifier.padding(horizontal = 10.dp, vertical = 2.dp),
-                    style = MaterialTheme.typography.labelSmall, color = if (granted) Primary else ErrorColor)
+            Surface(shape = CircleShape, color = if (granted) Teal else ErrorRed) {
+                Text(stringResource(if (granted) R.string.perm_granted else R.string.perm_denied), Modifier.padding(horizontal = 10.dp, vertical = 3.dp),
+                    style = MaterialTheme.typography.labelSmall, color = Color.White)
             }
         }
-        Text(stringResource(body), Modifier.padding(vertical = 8.dp), style = MaterialTheme.typography.bodyMedium, color = OnSurfaceVariant)
+        Text(stringResource(body), Modifier.padding(vertical = 8.dp), style = MaterialTheme.typography.bodyMedium, color = OnDarkMuted)
         SecondaryButton(stringResource(button), Icons.Filled.Settings, onClick)
     }
 }
@@ -158,23 +163,30 @@ fun ErrorScreen(onManual: () -> Unit, onDone: () -> Unit, locVm: LocationViewMod
     val launcher = rememberLauncherForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) { res ->
         if (res.values.any { it }) locVm.detect { ok -> if (ok) onDone() }
     }
-    Column(Modifier.fillMaxSize().systemBarsPadding().padding(24.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
-        Box(Modifier.size(120.dp).background(SecondaryContainer, CircleShape), contentAlignment = Alignment.Center) {
-            Icon(Icons.Filled.LocationOff, null, tint = Primary, modifier = Modifier.size(56.dp))
+    Box(Modifier.fillMaxSize().background(MintBg)) {
+        StarPattern(Modifier.fillMaxSize(), color = Teal.copy(alpha = 0.04f))
+        Column(Modifier.fillMaxSize().systemBarsPadding().padding(24.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
+            Box(Modifier.size(170.dp).background(MintCard, CircleShape), contentAlignment = Alignment.Center) {
+                Box(Modifier.size(120.dp).background(Color.White, CircleShape), contentAlignment = Alignment.Center) {
+                    Icon(Icons.Filled.LocationOff, null, tint = Teal, modifier = Modifier.size(52.dp))
+                }
+            }
+            Spacer(Modifier.height(24.dp))
+            Text(stringResource(R.string.err_title), style = MaterialTheme.typography.headlineSmall, color = InkText, textAlign = TextAlign.Center)
+            Spacer(Modifier.height(8.dp))
+            Text(stringResource(R.string.err_body), style = MaterialTheme.typography.bodyLarge, color = MutedText, textAlign = TextAlign.Center)
+            Spacer(Modifier.height(28.dp))
+            PrimaryButton(stringResource(R.string.err_retry), Icons.Filled.Refresh, enabled = loc != LocState.LOADING, onClick = {
+                launcher.launch(arrayOf(Manifest.permission.ACCESS_FINE_LOCATION, Manifest.permission.ACCESS_COARSE_LOCATION))
+            })
+            Spacer(Modifier.height(12.dp))
+            SecondaryButton(stringResource(R.string.err_manual), Icons.Filled.Checklist, onManual)
+            if (loc == LocState.LOADING) { Spacer(Modifier.height(12.dp)); CircularProgressIndicator(color = Teal) }
+            Spacer(Modifier.height(24.dp))
+            Card(shape = RoundedCornerShape(22.dp), colors = CardDefaults.cardColors(containerColor = Cream), modifier = Modifier.fillMaxWidth()) {
+                Text(stringResource(R.string.err_tip), Modifier.padding(18.dp), style = MaterialTheme.typography.bodySmall, color = MutedText)
+            }
         }
-        Spacer(Modifier.height(20.dp))
-        Text(stringResource(R.string.err_title), style = MaterialTheme.typography.headlineSmall, textAlign = TextAlign.Center)
-        Spacer(Modifier.height(8.dp))
-        Text(stringResource(R.string.err_body), style = MaterialTheme.typography.bodyLarge, color = OnSurfaceVariant, textAlign = TextAlign.Center)
-        Spacer(Modifier.height(24.dp))
-        PrimaryButton(stringResource(R.string.err_retry), Icons.Filled.Refresh, enabled = loc != LocState.LOADING, onClick = {
-            launcher.launch(arrayOf(Manifest.permission.ACCESS_FINE_LOCATION, Manifest.permission.ACCESS_COARSE_LOCATION))
-        })
-        Spacer(Modifier.height(10.dp))
-        SecondaryButton(stringResource(R.string.err_manual), Icons.Filled.Checklist, onManual)
-        if (loc == LocState.LOADING) { Spacer(Modifier.height(12.dp)); CircularProgressIndicator(color = Primary) }
-        Spacer(Modifier.height(20.dp))
-        SoftCard(container = SurfaceLow) { Text(stringResource(R.string.err_tip), style = MaterialTheme.typography.bodySmall, color = OnSurfaceVariant) }
     }
 }
 
@@ -186,14 +198,14 @@ fun RefreshScreen(onBack: () -> Unit, vm: SettingsViewModel = hiltViewModel()) {
     val ctx = LocalContext.current
     val ar = isArabic()
     val doneText = stringResource(R.string.refresh_done)
-    Scaffold(topBar = { SaltukTopBar(stringResource(R.string.refresh_title), onBack) }, containerColor = Surface) { pad ->
+    Scaffold(topBar = { SaltukTopBar(stringResource(R.string.refresh_title), onBack) }, containerColor = MintBg) { pad ->
         Column(Modifier.padding(pad).verticalScroll(rememberScrollState()).padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-            SoftCard {
-                Surface(shape = CircleShape, color = SecondaryContainer) {
+            DarkCard {
+                Surface(shape = CircleShape, color = Gold) {
                     Row(Modifier.padding(horizontal = 12.dp, vertical = 6.dp), verticalAlignment = Alignment.CenterVertically) {
-                        Icon(Icons.Filled.CloudOff, null, Modifier.size(18.dp), tint = Primary)
+                        Icon(Icons.Filled.CloudOff, null, Modifier.size(18.dp), tint = DarkCard)
                         Spacer(Modifier.width(6.dp))
-                        Text(stringResource(R.string.refresh_offline), style = MaterialTheme.typography.labelMedium, color = Primary)
+                        Text(stringResource(R.string.refresh_offline), style = MaterialTheme.typography.labelMedium, color = DarkCard)
                     }
                 }
                 val c = city
@@ -210,15 +222,15 @@ fun RefreshScreen(onBack: () -> Unit, vm: SettingsViewModel = hiltViewModel()) {
             PrimaryButton(stringResource(R.string.refresh_now), Icons.Filled.Refresh, enabled = city != null, onClick = {
                 vm.recalculate(); Toast.makeText(ctx, doneText, Toast.LENGTH_SHORT).show()
             })
-            Text(stringResource(R.string.refresh_note), Modifier.fillMaxWidth(), style = MaterialTheme.typography.bodySmall, color = OnSurfaceVariant, textAlign = TextAlign.Center)
+            Text(stringResource(R.string.refresh_note), Modifier.fillMaxWidth(), style = MaterialTheme.typography.bodySmall, color = MutedText, textAlign = TextAlign.Center)
             // سيُفعّل لاحقاً لتحديث قاعدة المدن من إصدار GeoNames جديد
-            SoftCard(container = SurfaceLow) {
+            SoftCard(container = MintSoft) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    IconBadge(Icons.Filled.Public, tint = Outline, bg = SurfaceContainer)
+                    IconCircle(Icons.Filled.Public, tint = MutedText, bg = Color.White)
                     Spacer(Modifier.width(12.dp))
                     Column {
-                        Text(stringResource(R.string.refresh_db), style = MaterialTheme.typography.titleMedium, color = Outline)
-                        Text(stringResource(R.string.refresh_db_soon), style = MaterialTheme.typography.bodySmall, color = Tertiary)
+                        Text(stringResource(R.string.refresh_db), style = MaterialTheme.typography.titleMedium, color = MutedText)
+                        Text(stringResource(R.string.refresh_db_soon), style = MaterialTheme.typography.bodySmall, color = GoldDark)
                     }
                 }
             }
@@ -229,11 +241,11 @@ fun RefreshScreen(onBack: () -> Unit, vm: SettingsViewModel = hiltViewModel()) {
 @Composable
 private fun InfoLine(icon: androidx.compose.ui.graphics.vector.ImageVector, label: String, value: String) {
     Row(Modifier.fillMaxWidth().padding(top = 14.dp), verticalAlignment = Alignment.CenterVertically) {
-        IconBadge(icon)
+        IconCircle(icon, bg = Color.White)
         Spacer(Modifier.width(12.dp))
         Column {
-            Text(label, style = MaterialTheme.typography.bodySmall, color = Outline)
-            Text(value, style = MaterialTheme.typography.titleMedium)
+            Text(label, style = MaterialTheme.typography.bodySmall, color = OnDarkMuted)
+            Text(value, style = MaterialTheme.typography.titleMedium, color = Color.White)
         }
     }
 }

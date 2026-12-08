@@ -16,6 +16,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
@@ -56,13 +57,17 @@ fun SaltukNav() {
         containerColor = Surface,
         bottomBar = {
             if (tabs.any { it.first == current }) {
-                NavigationBar(containerColor = Surface) {
+                // شريط سفلي داكن، العنصر النشط بلون فيروزي كما في التصميم الجديد
+                NavigationBar(containerColor = DarkCard) {
                     tabs.forEach { (r, label, icon) ->
                         NavigationBarItem(
                             selected = current == r,
                             onClick = { nav.navigate(r) { popUpTo(Routes.HOME); launchSingleTop = true } },
                             icon = { Icon(icon, null) }, label = { Text(stringResource(label)) },
-                            colors = NavigationBarItemDefaults.colors(selectedIconColor = Primary, selectedTextColor = Primary, indicatorColor = SecondaryContainer)
+                            colors = NavigationBarItemDefaults.colors(
+                                selectedIconColor = DarkCard, selectedTextColor = Color.White,
+                                indicatorColor = Gold, unselectedIconColor = OnDarkMuted, unselectedTextColor = OnDarkMuted
+                            )
                         )
                     }
                 }

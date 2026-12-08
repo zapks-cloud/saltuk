@@ -73,7 +73,7 @@ fun UpdateScreen(onBack: () -> Unit) {
             .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_ACTIVITY_NEW_TASK))
     }
 
-    Scaffold(topBar = { SaltukTopBar(stringResource(R.string.upd_title), onBack) }, containerColor = Surface) { pad ->
+    Scaffold(topBar = { SaltukTopBar(stringResource(R.string.upd_title), onBack) }, containerColor = MintBg) { pad ->
         Column(Modifier.padding(pad).verticalScroll(rememberScrollState()).padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp), horizontalAlignment = Alignment.CenterHorizontally) {
             Icon(Icons.Filled.SystemUpdate, null, tint = Primary, modifier = Modifier.size(72.dp))
             Text(stringResource(R.string.upd_current, BuildConfig.VERSION_NAME.localDigits(ar)), style = MaterialTheme.typography.titleMedium)

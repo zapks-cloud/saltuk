@@ -11,7 +11,6 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
@@ -32,59 +31,58 @@ fun prayerIcon(p: Prayer): ImageVector = when (p) {
     Prayer.ISHA -> Icons.Filled.DarkMode
 }
 
-/** الشاشة 4: الرئيسية، مواقيت اليوم والصلاة القادمة مع العد التنازلي. */
+/** الشاشة 4: الرئيسية، بطاقة داكنة للصلاة القادمة وقائمة مواقيت اليوم بنمط التصميم الجديد. */
 @Composable
 fun HomeScreen(onChangeCity: () -> Unit, onRefresh: () -> Unit, onNoCity: () -> Unit, vm: HomeViewModel = hiltViewModel()) {
     val ui by vm.ui.collectAsState()
     val ar = isArabic()
     LaunchedEffect(ui) { if (ui is HomeUi.NoCity) onNoCity() }
-    Column(Modifier.fillMaxSize()) {
+    Column(Modifier.fillMaxSize().background(MintBg)) {
         SaltukTopBar(stringResource(R.string.nav_prayers), actions = {
-            IconButton(onClick = onRefresh) { Icon(Icons.Filled.Refresh, stringResource(R.string.common_refresh), tint = Primary) }
+            Surface(shape = CircleShape, color = Color.White, border = androidx.compose.foundation.BorderStroke(1.dp, MintLine), modifier = Modifier.padding(end = 12.dp).size(40.dp)) {
+                IconButton(onClick = onRefresh) { Icon(Icons.Filled.Refresh, stringResource(R.string.common_refresh), tint = InkText) }
+            }
         })
         val r = ui as? HomeUi.Ready
         if (r == null) {
-            Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) { CircularProgressIndicator(color = Primary) }
+            Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) { CircularProgressIndicator(color = Teal) }
             return@Column
         }
         LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            // البطاقة الداكنة الرئيسية: المدينة والتاريخ والصلاة القادمة
             item {
-                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        Icon(Icons.Filled.LocationOn, null, tint = Primary, modifier = Modifier.size(20.dp))
-                        Spacer(Modifier.width(4.dp))
-                        Text("${cityName(r.city, ar)}، ${countryName(r.city.countryCode, ar)}", style = MaterialTheme.typography.titleMedium)
-                    }
-                    AssistChip(onClick = onChangeCity, label = { Text(stringResource(R.string.home_change_city)) },
-                        leadingIcon = { Icon(Icons.Filled.EditLocationAlt, null, Modifier.size(18.dp)) })
-                }
-                Spacer(Modifier.height(4.dp))
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Icon(Icons.Filled.CalendarMonth, null, tint = Outline, modifier = Modifier.size(18.dp))
-                    Spacer(Modifier.width(6.dp))
-                    Text("${hijriString(r.day.date, ar)}  |  ${gregorianString(r.day.date, ar)}", style = MaterialTheme.typography.bodySmall, color = OnSurfaceVariant)
-                }
-            }
-            item {
-                Column(
-                    Modifier.fillMaxWidth().background(Brush.linearGradient(listOf(Primary, PrimaryContainer)), RoundedCornerShape(24.dp)).padding(20.dp)
-                ) {
+                DarkCard {
                     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
-                        Text(formatTime(r.nextAt, ar), color = OnPrimaryContainer, style = MaterialTheme.typography.titleMedium)
-                        Surface(shape = CircleShape, color = Color.White.copy(alpha = 0.15f)) {
-                            Text(stringResource(R.string.home_next_prayer), Modifier.padding(horizontal = 12.dp, vertical = 4.dp), color = Color.White, style = MaterialTheme.typography.labelSmall)
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            Icon(Icons.Filled.LocationOn, null, tint = GoldLight, modifier = Modifier.size(18.dp))
+                            Spacer(Modifier.width(4.dp))
+                            Text("${cityName(r.city, ar)}، ${countryName(r.city.countryCode, ar)}", style = MaterialTheme.typography.titleSmall, color = Color.White)
+                        }
+                        Surface(shape = CircleShape, color = Color.White.copy(alpha = 0.12f), onClick = onChangeCity) {
+                            Text(stringResource(R.string.home_change_city), Modifier.padding(horizontal = 12.dp, vertical = 5.dp), color = GoldLight, style = MaterialTheme.typography.labelSmall)
                         }
                     }
-                    Spacer(Modifier.height(8.dp))
-                    Text(stringResource(prayerNameRes(r.next)), color = Color.White, style = MaterialTheme.typography.headlineMedium)
-                    Text(formatCountdown(r.remainingSeconds, ar), color = Color.White, style = MaterialTheme.typography.displayLarge)
-                    Text(stringResource(R.string.home_remaining), color = OnPrimaryContainer, style = MaterialTheme.typography.bodySmall)
+                    Spacer(Modifier.height(10.dp))
+                    Text("${gregorianString(r.day.date, ar)}  ·  ${hijriString(r.day.date, ar)}", style = MaterialTheme.typography.bodySmall, color = OnDarkMuted)
+                    Spacer(Modifier.height(18.dp))
+                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
+                        Column {
+                            Text(stringResource(prayerNameRes(r.next)), color = Color.White, style = MaterialTheme.typography.displayLarge)
+                            Spacer(Modifier.height(2.dp))
+                            Text(formatTime(r.nextAt, ar), color = Gold, style = MaterialTheme.typography.headlineMedium)
+                        }
+                        Column(horizontalAlignment = Alignment.End) {
+                            Text(formatCountdown(r.remainingSeconds, ar), color = Color.White, style = MaterialTheme.typography.headlineMedium)
+                            Text(stringResource(R.string.home_remaining), color = OnDarkMuted, style = MaterialTheme.typography.bodySmall)
+                        }
+                    }
                 }
             }
+            // ترويسة مواقيت اليوم
             item {
-                Row(Modifier.fillMaxWidth().padding(top = 6.dp), horizontalArrangement = Arrangement.SpaceBetween) {
-                    Text(stringResource(R.string.home_today), style = MaterialTheme.typography.titleLarge)
-                    Text(stringResource(R.string.home_local_tz), style = MaterialTheme.typography.bodySmall, color = Outline)
+                Row(Modifier.fillMaxWidth().padding(top = 8.dp), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
+                    Text(stringResource(R.string.home_today), style = MaterialTheme.typography.titleLarge, color = InkText)
+                    Text(stringResource(R.string.home_local_tz), style = MaterialTheme.typography.bodySmall, color = MutedText)
                 }
             }
             val order = listOf(Prayer.FAJR, Prayer.SUNRISE, Prayer.DHUHR, Prayer.ASR, Prayer.MAGHRIB, Prayer.ISHA)
@@ -92,20 +90,28 @@ fun HomeScreen(onChangeCity: () -> Unit, onRefresh: () -> Unit, onNoCity: () -> 
                 val p = order[i]
                 val isNext = p == r.next
                 val alert = r.settings.alerts.getValue(p)
-                Surface(shape = RoundedCornerShape(18.dp), color = if (isNext) SecondaryContainer else Color.White, border = androidx.compose.foundation.BorderStroke(1.dp, OutlineVariant.copy(alpha = 0.5f))) {
-                    Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 14.dp), verticalAlignment = Alignment.CenterVertically) {
-                        Icon(prayerIcon(p), null, tint = Primary)
+                val bg = if (isNext) Teal else DarkCard
+                val nameColor = Color.White
+                val timeColor = if (isNext) Color.White else GoldLight
+                val bellOn = alert.enabled
+                Surface(shape = RoundedCornerShape(20.dp), color = bg) {
+                    Row(Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 12.dp), verticalAlignment = Alignment.CenterVertically) {
+                        IconCircle(prayerIcon(p), tint = if (isNext) Teal else DeepTeal, bg = Color.White, size = 40.dp)
                         Spacer(Modifier.width(12.dp))
-                        Text(stringResource(prayerNameRes(p)), style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f))
+                        Text(stringResource(prayerNameRes(p)), style = MaterialTheme.typography.titleMedium, color = nameColor, modifier = Modifier.weight(1f))
                         if (isNext) {
-                            Surface(shape = CircleShape, color = Primary) {
-                                Text(stringResource(R.string.home_next_badge), Modifier.padding(horizontal = 10.dp, vertical = 2.dp), color = Color.White, style = MaterialTheme.typography.labelSmall)
+                            Surface(shape = CircleShape, color = Gold) {
+                                Text(stringResource(R.string.home_next_badge), Modifier.padding(horizontal = 10.dp, vertical = 3.dp), color = DarkCard, style = MaterialTheme.typography.labelSmall)
                             }
                             Spacer(Modifier.width(8.dp))
                         }
-                        Text(formatTime(r.day.times.getValue(p), ar), style = MaterialTheme.typography.titleMedium, color = if (isNext) Primary else OnSurface)
+                        Text(formatTime(r.day.times.getValue(p), ar), style = MaterialTheme.typography.titleMedium, color = timeColor)
                         Spacer(Modifier.width(10.dp))
-                        Icon(if (alert.enabled && alert.type != AlertType.SILENT || alert.enabled) Icons.Filled.NotificationsActive else Icons.Filled.NotificationsOff, null, tint = Outline, modifier = Modifier.size(20.dp))
+                        Icon(
+                            if (bellOn) Icons.Filled.NotificationsActive else Icons.Filled.NotificationsOff, null,
+                            tint = if (bellOn) (if (isNext) Color.White else GoldLight) else OnDarkMuted,
+                            modifier = Modifier.size(20.dp)
+                        )
                     }
                 }
             }

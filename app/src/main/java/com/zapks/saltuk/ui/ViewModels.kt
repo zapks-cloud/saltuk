@@ -21,6 +21,7 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.debounce
 import kotlinx.coroutines.flow.flow
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.mapLatest
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
@@ -126,6 +127,10 @@ class HomeViewModel @Inject constructor(repo: SettingsRepository) : ViewModel() 
 @HiltViewModel
 class SettingsViewModel @Inject constructor(private val repo: SettingsRepository) : ViewModel() {
     val settings: StateFlow<AppSettings> = repo.settings.stateIn(viewModelScope, SharingStarted.Eagerly, AppSettings())
+    /** إعدادات الأذان وميزات المرحلة الثانية من التخزين الخام نفسه */
+    val p2: StateFlow<com.zapks.saltuk.feature.Phase2Settings> = repo.rawPrefs
+        .map { com.zapks.saltuk.feature.Phase2Settings.parse(it) }
+        .stateIn(viewModelScope, SharingStarted.Eagerly, com.zapks.saltuk.feature.Phase2Settings())
     val city: StateFlow<SavedCity?> = repo.savedCity.stateIn(viewModelScope, SharingStarted.Eagerly, null)
 
     fun set(key: String, value: String?, then: () -> Unit = {}) {

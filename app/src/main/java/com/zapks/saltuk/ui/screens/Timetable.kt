@@ -6,10 +6,10 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowLeft
@@ -39,7 +39,7 @@ import java.time.temporal.TemporalAdjusters
 
 private val cols = listOf(Prayer.FAJR, Prayer.SUNRISE, Prayer.DHUHR, Prayer.ASR, Prayer.MAGHRIB, Prayer.ISHA)
 
-/** الشاشة 5: جدول أسبوعي أو شهري مع تفاصيل اليوم بالتمرير بين الأيام. */
+/** الشاشة 5: جدول أسبوعي أو شهري بصفوف داكنة وتمييز فيروزي لليوم الحالي. */
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
 fun TimetableScreen(onNoCity: () -> Unit, vm: SettingsViewModel = hiltViewModel()) {
@@ -51,7 +51,7 @@ fun TimetableScreen(onNoCity: () -> Unit, vm: SettingsViewModel = hiltViewModel(
     var monthly by rememberSaveable { mutableStateOf(false) }
     var anchor by rememberSaveable { mutableStateOf<LocalDate?>(null) }
     var detailIndex by remember { mutableStateOf<Int?>(null) }
-    Column(Modifier.fillMaxSize()) {
+    Column(Modifier.fillMaxSize().background(MintBg)) {
         SaltukTopBar(stringResource(R.string.tt_title))
         if (c == null) return@Column
         val zone = PrayerCalculator.zone(s, c)
@@ -60,50 +60,64 @@ fun TimetableScreen(onNoCity: () -> Unit, vm: SettingsViewModel = hiltViewModel(
         val start = if (monthly) base.withDayOfMonth(1) else base.with(TemporalAdjusters.previousOrSame(DayOfWeek.SATURDAY))
         val length = if (monthly) start.lengthOfMonth() else 7
         val days: List<DayTimes> = remember(c, s, start, length) { (0 until length).map { PrayerCalculator.compute(c, s, start.plusDays(it.toLong())) } }
-        Column(Modifier.padding(horizontal = 16.dp)) {
+        // بطاقة التحكم العلوية الداكنة
+        DarkCard(Modifier.padding(horizontal = 16.dp)) {
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.Center) {
-                FilterChip(selected = !monthly, onClick = { monthly = false }, label = { Text(stringResource(R.string.tt_week)) })
+                FilterChip(
+                    selected = !monthly, onClick = { monthly = false }, label = { Text(stringResource(R.string.tt_week)) },
+                    colors = FilterChipDefaults.filterChipColors(containerColor = Color.Transparent, labelColor = Color.White, selectedContainerColor = Teal, selectedLabelColor = Color.White),
+                    border = FilterChipDefaults.filterChipBorder(borderColor = Color.White.copy(alpha = 0.3f), selectedBorderColor = Teal, enabled = true, selected = !monthly)
+                )
                 Spacer(Modifier.width(8.dp))
-                FilterChip(selected = monthly, onClick = { monthly = true }, label = { Text(stringResource(R.string.tt_month)) })
+                FilterChip(
+                    selected = monthly, onClick = { monthly = true }, label = { Text(stringResource(R.string.tt_month)) },
+                    colors = FilterChipDefaults.filterChipColors(containerColor = Color.Transparent, labelColor = Color.White, selectedContainerColor = Teal, selectedLabelColor = Color.White),
+                    border = FilterChipDefaults.filterChipBorder(borderColor = Color.White.copy(alpha = 0.3f), selectedBorderColor = Teal, enabled = true, selected = monthly)
+                )
             }
-            Row(Modifier.fillMaxWidth().padding(vertical = 8.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween) {
+            Row(Modifier.fillMaxWidth().padding(top = 8.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween) {
                 IconButton(onClick = { anchor = if (monthly) start.minusMonths(1) else start.minusDays(7) }) {
-                    Icon(Icons.AutoMirrored.Filled.KeyboardArrowLeft, stringResource(R.string.tt_prev))
+                    Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, stringResource(R.string.tt_prev), tint = Color.White)
                 }
                 Column(horizontalAlignment = Alignment.CenterHorizontally) {
                     Text(
                         if (monthly) gregorianString(start, ar, "MMMM yyyy") else "${gregorianString(start, ar, "d MMM")} - ${gregorianString(start.plusDays(6), ar, "d MMM yyyy")}",
-                        style = MaterialTheme.typography.titleMedium
+                        style = MaterialTheme.typography.titleMedium, color = Color.White
                     )
-                    Text(hijriString(start, ar), style = MaterialTheme.typography.bodySmall, color = OnSurfaceVariant)
+                    Text(hijriString(start, ar), style = MaterialTheme.typography.bodySmall, color = GoldLight)
                 }
                 IconButton(onClick = { anchor = if (monthly) start.plusMonths(1) else start.plusDays(7) }) {
-                    Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, stringResource(R.string.tt_next))
+                    Icon(Icons.AutoMirrored.Filled.KeyboardArrowLeft, stringResource(R.string.tt_next), tint = Color.White)
                 }
             }
-            Text(stringResource(R.string.tt_tap_hint), style = MaterialTheme.typography.bodySmall, color = Outline)
-            Spacer(Modifier.height(8.dp))
         }
+        Text(stringResource(R.string.tt_tap_hint), style = MaterialTheme.typography.bodySmall, color = MutedText, modifier = Modifier.padding(16.dp))
         // رأس الجدول
-        Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp).background(SurfaceContainer, RoundedCornerShape(12.dp)).padding(vertical = 8.dp)) {
-            Text(stringResource(R.string.tt_day), Modifier.weight(1.3f), style = MaterialTheme.typography.labelMedium, textAlign = TextAlign.Center)
-            cols.forEach { Text(stringResource(prayerNameRes(it)), Modifier.weight(1f), style = MaterialTheme.typography.labelSmall, textAlign = TextAlign.Center, maxLines = 1) }
+        Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp).background(MintCard, RoundedCornerShape(14.dp)).padding(vertical = 8.dp)) {
+            Text(stringResource(R.string.tt_day), Modifier.weight(1.3f), style = MaterialTheme.typography.labelMedium, color = DeepTeal, textAlign = TextAlign.Center)
+            cols.forEach { Text(stringResource(prayerNameRes(it)), Modifier.weight(1f), style = MaterialTheme.typography.labelSmall, color = DeepTeal, textAlign = TextAlign.Center, maxLines = 1) }
         }
-        LazyColumn(contentPadding = PaddingValues(horizontal = 16.dp, vertical = 8.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+        Spacer(Modifier.height(6.dp))
+        LazyColumn(contentPadding = PaddingValues(horizontal = 16.dp, vertical = 4.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
             items(days.size) { i ->
                 val d = days[i]
                 val isToday = d.date == today
                 Row(
-                    Modifier.fillMaxWidth().background(if (isToday) SecondaryContainer else Color.White, RoundedCornerShape(12.dp))
+                    Modifier.fillMaxWidth().background(if (isToday) Teal else DarkCard, RoundedCornerShape(14.dp))
                         .clickable { detailIndex = i }.padding(vertical = 10.dp),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     Column(Modifier.weight(1.3f), horizontalAlignment = Alignment.CenterHorizontally) {
-                        Text(gregorianString(d.date, ar, "EEE"), style = MaterialTheme.typography.labelMedium, color = if (isToday) Primary else OnSurface)
-                        Text(gregorianString(d.date, ar, "d/M"), style = MaterialTheme.typography.bodySmall, color = OnSurfaceVariant)
+                        Text(gregorianString(d.date, ar, "EEE"), style = MaterialTheme.typography.labelMedium, color = Color.White)
+                        Text(gregorianString(d.date, ar, "d/M"), style = MaterialTheme.typography.bodySmall, color = if (isToday) Color.White.copy(alpha = 0.8f) else OnDarkMuted)
                     }
-                    cols.forEach {
-                        Text(formatTime(d.times.getValue(it), ar).substringBefore(' '), Modifier.weight(1f), style = MaterialTheme.typography.bodySmall, textAlign = TextAlign.Center, maxLines = 1)
+                    cols.forEach { p ->
+                        Text(
+                            formatTime(d.times.getValue(p), ar).substringBefore(' '), Modifier.weight(1f),
+                            style = MaterialTheme.typography.bodySmall,
+                            color = if (p == Prayer.MAGHRIB && !isToday) GoldLight else Color.White,
+                            textAlign = TextAlign.Center, maxLines = 1
+                        )
                     }
                 }
             }
@@ -121,32 +135,34 @@ private fun DayDetailDialog(days: List<DayTimes>, startIndex: Int, ar: Boolean, 
     val pager = rememberPagerState(initialPage = startIndex) { days.size }
     val scope = rememberCoroutineScope()
     Dialog(onDismissRequest = onClose) {
-        Surface(shape = RoundedCornerShape(24.dp), color = Surface) {
+        Surface(shape = RoundedCornerShape(24.dp), color = MintBg) {
             Column(Modifier.padding(16.dp)) {
                 HorizontalPager(pager) { page ->
                     val d = days[page]
                     Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
-                        Text(gregorianString(d.date, ar), style = MaterialTheme.typography.titleLarge, color = Primary)
-                        Text(hijriString(d.date, ar), style = MaterialTheme.typography.bodyMedium, color = OnSurfaceVariant)
-                        if (d.date == today) Text(stringResource(R.string.tt_today), style = MaterialTheme.typography.labelMedium, color = Tertiary)
+                        Text(gregorianString(d.date, ar), style = MaterialTheme.typography.titleLarge, color = InkText)
+                        Text(hijriString(d.date, ar), style = MaterialTheme.typography.bodyMedium, color = MutedText)
+                        if (d.date == today) GoldChip(stringResource(R.string.tt_today), Modifier.padding(top = 6.dp))
                         Spacer(Modifier.height(12.dp))
                         cols.forEach { p ->
-                            Row(Modifier.fillMaxWidth().padding(vertical = 6.dp), horizontalArrangement = Arrangement.SpaceBetween) {
-                                Text(stringResource(prayerNameRes(p)), style = MaterialTheme.typography.titleMedium)
-                                Text(formatTime(d.times.getValue(p), ar), style = MaterialTheme.typography.titleMedium, color = Primary)
+                            Row(Modifier.fillMaxWidth().padding(vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
+                                IconCircle(prayerIcon(p), size = 34.dp)
+                                Spacer(Modifier.width(10.dp))
+                                Text(stringResource(prayerNameRes(p)), Modifier.weight(1f), style = MaterialTheme.typography.titleMedium, color = InkText)
+                                Text(formatTime(d.times.getValue(p), ar), style = MaterialTheme.typography.titleMedium, color = DeepTeal)
                             }
-                            HorizontalDivider(color = OutlineVariant.copy(alpha = 0.4f))
+                            HorizontalDivider(color = MintLine)
                         }
                     }
                 }
                 Spacer(Modifier.height(8.dp))
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
                     IconButton(enabled = pager.currentPage > 0, onClick = { scope.launch { pager.animateScrollToPage(pager.currentPage - 1) } }) {
-                        Icon(Icons.AutoMirrored.Filled.KeyboardArrowLeft, stringResource(R.string.tt_prev))
+                        Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, stringResource(R.string.tt_prev), tint = Teal)
                     }
-                    TextButton(onClick = onClose) { Text(stringResource(R.string.tt_close), color = Primary) }
+                    TextButton(onClick = onClose) { Text(stringResource(R.string.tt_close), color = Teal) }
                     IconButton(enabled = pager.currentPage < days.size - 1, onClick = { scope.launch { pager.animateScrollToPage(pager.currentPage + 1) } }) {
-                        Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, stringResource(R.string.tt_next))
+                        Icon(Icons.AutoMirrored.Filled.KeyboardArrowLeft, stringResource(R.string.tt_next), tint = Teal)
                     }
                 }
             }
