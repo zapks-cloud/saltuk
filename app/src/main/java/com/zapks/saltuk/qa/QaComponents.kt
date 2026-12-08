@@ -95,7 +95,7 @@ fun MadhabFilterRow(selected: String?, onSelect: (String?) -> Unit) {
 @Composable
 fun CountChip(n: Int) {
     Surface(shape = CircleShape, color = PrimaryFixed) {
-        Text(n.toString(), Modifier.padding(horizontal = 10.dp, vertical = 2.dp), style = MaterialTheme.typography.labelMedium, color = Primary)
+        Text(com.zapks.saltuk.ui.digits(n), Modifier.padding(horizontal = 10.dp, vertical = 2.dp), style = MaterialTheme.typography.labelMedium, color = Primary)
     }
 }
 

@@ -210,4 +210,14 @@
     <string name="rem_pick_time">اختر وقت التنبيه</string>
     <string name="adhan_section_fmt">صلاة %1$s</string>
     <string name="adhan_alert_enable">تنبيه عند دخول الوقت</string>
+    <string name="set_digits">نظام الأرقام</string>
+    <string name="set_digits_sub">اختر شكل الأرقام في كل التطبيق</string>
+    <string name="set_digits_western">لاتينية (0-9)</string>
+    <string name="set_digits_eastern">عربية شرقية (٠-٩)</string>
+    <string name="nav_tab_prayer">الصلاة</string>
+    <string name="nav_tab_timetable">الجدول</string>
+    <string name="nav_tab_questions">الأسئلة</string>
+    <string name="nav_tab_more">المزيد</string>
+    <string name="nav_tab_settings">الإعدادات</string>
+    <string name="home_alert_for">تنبيه %1$s</string>
 </resources>

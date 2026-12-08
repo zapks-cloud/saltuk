@@ -2,6 +2,10 @@ package com.zapks.saltuk.ui.screens
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.selection.toggleable
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -48,7 +52,7 @@ fun HomeScreen(onChangeCity: () -> Unit, onRefresh: () -> Unit, onNoCity: () -> 
             Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) { CircularProgressIndicator(color = Teal) }
             return@Column
         }
-        LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+        LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(Spacing.page), verticalArrangement = Arrangement.spacedBy(Spacing.cardGap)) {
             // البطاقة الداكنة الرئيسية: المدينة والتاريخ والصلاة القادمة
             item {
                 DarkCard {
@@ -65,16 +69,16 @@ fun HomeScreen(onChangeCity: () -> Unit, onRefresh: () -> Unit, onNoCity: () -> 
                     Spacer(Modifier.height(10.dp))
                     Text("${gregorianString(r.day.date, ar)}  ·  ${hijriString(r.day.date, ar)}", style = MaterialTheme.typography.bodySmall, color = OnDarkMuted)
                     Spacer(Modifier.height(18.dp))
-                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
-                        Column {
-                            Text(stringResource(prayerNameRes(r.next)), color = Color.White, style = MaterialTheme.typography.displayLarge)
-                            Spacer(Modifier.height(2.dp))
-                            Text(formatTime(r.nextAt, ar), color = Gold, style = MaterialTheme.typography.headlineMedium)
-                        }
-                        Column(horizontalAlignment = Alignment.End) {
+                    // التسلسل: اسم الصلاة الأكبر، ثم العدّ التنازلي، ثم الوقت
+                    Column(Modifier.fillMaxWidth()) {
+                        Text(stringResource(prayerNameRes(r.next)), color = Color.White, style = MaterialTheme.typography.displayLarge)
+                        Spacer(Modifier.height(Spacing.xs))
+                        Row(verticalAlignment = Alignment.Bottom, horizontalArrangement = Arrangement.spacedBy(Spacing.s)) {
                             Text(formatCountdown(r.remainingSeconds, ar), color = Color.White, style = MaterialTheme.typography.headlineMedium)
-                            Text(stringResource(R.string.home_remaining), color = OnDarkMuted, style = MaterialTheme.typography.bodySmall)
+                            Text(stringResource(R.string.home_remaining), color = OnDarkMuted, style = MaterialTheme.typography.bodySmall, modifier = Modifier.padding(bottom = 4.dp))
                         }
+                        Spacer(Modifier.height(Spacing.xs))
+                        Text(formatTime(r.nextAt, ar), color = Gold, style = MaterialTheme.typography.titleLarge)
                     }
                 }
             }
@@ -94,8 +98,21 @@ fun HomeScreen(onChangeCity: () -> Unit, onRefresh: () -> Unit, onNoCity: () -> 
                 val nameColor = Color.White
                 val timeColor = if (isNext) Color.White else GoldLight
                 val bellOn = alert.enabled
+                val alertLabel = stringResource(R.string.home_alert_for, stringResource(prayerNameRes(p)))
                 Surface(shape = RoundedCornerShape(20.dp), color = bg) {
-                    Row(Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 12.dp), verticalAlignment = Alignment.CenterVertically) {
+                    Row(
+                        Modifier.fillMaxWidth().heightIn(min = 56.dp)
+                            // الصف كله هدف لمس (48dp على الأقل) يبدّل التنبيه
+                            .toggleable(value = bellOn, role = Role.Switch, onValueChange = { vm.setAlert(p, it) })
+                            .semantics { contentDescription = alertLabel }
+                            .padding(horizontal = 14.dp, vertical = 8.dp),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        if (isNext) {
+                            // شريط لون يميّز الصلاة القادمة
+                            Box(Modifier.width(4.dp).height(32.dp).background(Gold, CircleShape))
+                            Spacer(Modifier.width(Spacing.s))
+                        }
                         IconCircle(prayerIcon(p), tint = if (isNext) Teal else DeepTeal, bg = Color.White, size = 40.dp)
                         Spacer(Modifier.width(12.dp))
                         Text(stringResource(prayerNameRes(p)), style = MaterialTheme.typography.titleMedium, color = nameColor, modifier = Modifier.weight(1f))
@@ -107,10 +124,12 @@ fun HomeScreen(onChangeCity: () -> Unit, onRefresh: () -> Unit, onNoCity: () -> 
                         }
                         Text(formatTime(r.day.times.getValue(p), ar), style = MaterialTheme.typography.titleMedium, color = timeColor)
                         Spacer(Modifier.width(10.dp))
-                        Icon(
-                            if (bellOn) Icons.Filled.NotificationsActive else Icons.Filled.NotificationsOff, null,
-                            tint = if (bellOn) (if (isNext) Color.White else GoldLight) else OnDarkMuted,
-                            modifier = Modifier.size(20.dp)
+                        Switch(
+                            checked = bellOn, onCheckedChange = null,
+                            colors = SwitchDefaults.colors(
+                                checkedThumbColor = DarkCard, checkedTrackColor = Gold,
+                                uncheckedThumbColor = OnDarkMuted, uncheckedTrackColor = Color.Transparent, uncheckedBorderColor = OnDarkMuted
+                            )
                         )
                     }
                 }

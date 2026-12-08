@@ -67,7 +67,7 @@ class FajrAlarmActivity : ComponentActivity() {
                                 counter = counter.snooze(); prefs.edit().putInt("count", counter.count).apply()
                                 scheduler.scheduleSnooze(p2.fajrSnoozeMin); FajrAlarmService.stop(this@FajrAlarmActivity); finish()
                             }, colors = ButtonDefaults.outlinedButtonColors(contentColor = Color.White), modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp)) {
-                                Text(stringResource(R.string.fajr_snooze, p2.fajrSnoozeMin, counter.max - counter.count))
+                                Text(com.zapks.saltuk.ui.digits(stringResource(R.string.fajr_snooze, p2.fajrSnoozeMin, counter.max - counter.count)))
                             }
                         }
                     }

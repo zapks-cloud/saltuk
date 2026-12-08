@@ -78,10 +78,9 @@ private fun CityRow(c: CityEntity, ar: Boolean, onClick: () -> Unit) {
             IconCircle(Icons.Filled.LocationOn, bg = Color.White, size = 40.dp)
             Spacer(Modifier.width(12.dp))
             Column(Modifier.weight(1f)) {
-                Text(if (ar) (c.nameAr ?: c.name) else c.name, style = MaterialTheme.typography.titleMedium, color = Color.White)
+                Text(cityDisplayName(c.nameAr, c.name, ar), style = MaterialTheme.typography.titleMedium, color = Color.White)
                 Text(
-                    (if (ar) c.name else (c.nameAr ?: "")).let { if (it.isNotEmpty() && it != (if (ar) (c.nameAr ?: c.name) else c.name)) "$it - " else "" } +
-                        countryName(c.countryCode, ar),
+                    cityAltName(c.nameAr, c.name, ar).let { if (it.isNotEmpty()) "$it - " else "" } + countryName(c.countryCode, ar),
                     style = MaterialTheme.typography.bodySmall, color = OnDarkMuted
                 )
             }

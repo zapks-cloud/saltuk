@@ -107,7 +107,10 @@ sealed interface HomeUi {
 }
 
 @HiltViewModel
-class HomeViewModel @Inject constructor(repo: SettingsRepository) : ViewModel() {
+class HomeViewModel @Inject constructor(private val repo: SettingsRepository) : ViewModel() {
+    /** تفعيل تنبيه صلاة من الرئيسية، عبر نفس مفتاح إعدادات الإشعارات دون تغيير منطق الجدولة */
+    fun setAlert(p: Prayer, on: Boolean) { viewModelScope.launch { repo.set("n_${p.name}_on", if (on) "1" else "0") } }
+
     private val ticker = flow { while (true) { emit(ZonedDateTime.now()); delay(1000) } }
     private var cache: Triple<Pair<SavedCity, AppSettings>, LocalDate, DayTimes>? = null
 

@@ -7,15 +7,30 @@ import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import com.zapks.saltuk.ui.SaltukNav
 import com.zapks.saltuk.ui.theme.SaltukTheme
+import androidx.compose.runtime.SideEffect
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import com.zapks.saltuk.data.SettingsRepository
+import com.zapks.saltuk.ui.DigitState
+import com.zapks.saltuk.ui.DigitSystem
 import dagger.hilt.android.AndroidEntryPoint
+import javax.inject.Inject
 
 @AndroidEntryPoint
 class MainActivity : ComponentActivity() {
+    @Inject lateinit var settingsRepo: SettingsRepository
+
     override fun attachBaseContext(newBase: Context) = super.attachBaseContext(localized(newBase))
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
-        setContent { SaltukTheme { SaltukNav() } }
+        setContent {
+            // نظام الأرقام من الإعدادات، افتراضياً لاتيني
+            val raw by settingsRepo.rawPrefs.collectAsState(initial = emptyMap())
+            val system = DigitSystem.parse(raw[DigitSystem.PREF_KEY])
+            SideEffect { DigitState.system = system }
+            SaltukTheme { SaltukNav() }
+        }
     }
 }

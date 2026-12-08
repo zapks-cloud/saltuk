@@ -210,4 +210,14 @@
     <string name="rem_pick_time">Choose reminder time</string>
     <string name="adhan_section_fmt">%1$s prayer</string>
     <string name="adhan_alert_enable">Alert at prayer time</string>
+    <string name="set_digits">Numerals</string>
+    <string name="set_digits_sub">Choose the digit style used everywhere</string>
+    <string name="set_digits_western">Western (0-9)</string>
+    <string name="set_digits_eastern">Eastern Arabic (٠-٩)</string>
+    <string name="nav_tab_prayer">Prayer</string>
+    <string name="nav_tab_timetable">Timetable</string>
+    <string name="nav_tab_questions">Questions</string>
+    <string name="nav_tab_more">More</string>
+    <string name="nav_tab_settings">Settings</string>
+    <string name="home_alert_for">Alert for %1$s</string>
 </resources>

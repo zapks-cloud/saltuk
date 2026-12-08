@@ -30,6 +30,7 @@ val InkText = Color(0xFF12302D)       // نص داكن
 val MutedText = Color(0xFF5E7673)     // نص ثانوي
 val Cream = Color(0xFFFDF6E3)         // بطاقات كريمية
 val ErrorRed = Color(0xFFE2573E)      // أحمر الأخطاء
+val AccessibleTeal = Color(0xFF0B6E64) // فيروزي أغمق للنص على الأبيض (تباين أعلى من 4.5)
 val OnDarkMuted = Color(0xFF9DBDB6)   // نص ثانوي على الداكن
 
 // أسماء قديمة تُبقى للتوافق مع الشاشات الأخرى أثناء الترحيل
@@ -91,8 +92,8 @@ private fun buildTypography() = Typography(
     displayLarge = staticHeadingTs(44), headlineLarge = staticHeadingTs(30),
     headlineMedium = staticHeadingTs(26), headlineSmall = staticHeadingTs(22),
     titleLarge = staticHeadingTs(20), titleMedium = ts(17, FontWeight.Medium), titleSmall = ts(15, FontWeight.Medium),
-    bodyLarge = ts(16), bodyMedium = ts(14), bodySmall = ts(12),
-    labelLarge = ts(15, FontWeight.Medium), labelMedium = ts(13, FontWeight.Medium), labelSmall = ts(11, FontWeight.Medium)
+    bodyLarge = ts(16), bodyMedium = ts(14), bodySmall = ts(14),
+    labelLarge = ts(15, FontWeight.Medium), labelMedium = ts(14, FontWeight.Medium), labelSmall = ts(12, FontWeight.Medium)
 )
 
 @Composable

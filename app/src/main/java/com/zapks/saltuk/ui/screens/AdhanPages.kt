@@ -209,7 +209,7 @@ fun AdhanSettingsScreen(onBack: () -> Unit, vm: SettingsViewModel = hiltViewMode
                 Cap(stringResource(R.string.p2_silent_type))
                 DarkChips(listOf("vibrate" to stringResource(R.string.p2_vibrate), "silent" to stringResource(R.string.p2_silent)), p2.silentType) { vm.set(Phase2Settings.K_SILENT_TYPE, it) }
                 Cap(stringResource(R.string.p2_silent_window))
-                DarkChips(listOf(5, 10, 15, 20, 30, 45).map { it.toString() to stringResource(R.string.p2_minutes, it) }, p2.silentWindowMin.toString()) { vm.set(Phase2Settings.K_SILENT_WINDOW, it) }
+                DarkChips(listOf(5, 10, 15, 20, 30, 45).map { it.toString() to com.zapks.saltuk.ui.digits(stringResource(R.string.p2_minutes, it)) }, p2.silentWindowMin.toString()) { vm.set(Phase2Settings.K_SILENT_WINDOW, it) }
                 Spacer(Modifier.height(10.dp))
                 if (!policy) {
                     Text(stringResource(R.string.p2_policy_why), style = MaterialTheme.typography.bodySmall, color = Color(0xFFFF8A80))
@@ -267,9 +267,9 @@ fun ReminderSettingsScreen(onBack: () -> Unit, vm: SettingsViewModel = hiltViewM
                 ToggleRow(stringResource(R.string.p2_fajr_enable), null, p2.fajrEnabled) { vm.set(Phase2Settings.K_FAJR_ON, if (it) "1" else "0") }
                 if (p2.fajrEnabled) {
                     Cap(stringResource(R.string.p2_fajr_offset))
-                    DarkChips(listOf(0, 10, 20, 30, 45, 60).map { it.toString() to stringResource(R.string.p2_minutes, it) }, p2.fajrOffsetMin.toString()) { vm.set(Phase2Settings.K_FAJR_OFFSET, it) }
+                    DarkChips(listOf(0, 10, 20, 30, 45, 60).map { it.toString() to com.zapks.saltuk.ui.digits(stringResource(R.string.p2_minutes, it)) }, p2.fajrOffsetMin.toString()) { vm.set(Phase2Settings.K_FAJR_OFFSET, it) }
                     Cap(stringResource(R.string.p2_fajr_snooze))
-                    DarkChips(listOf(5, 10, 15).map { it.toString() to stringResource(R.string.p2_minutes, it) }, p2.fajrSnoozeMin.toString()) { vm.set(Phase2Settings.K_FAJR_SNOOZE, it) }
+                    DarkChips(listOf(5, 10, 15).map { it.toString() to com.zapks.saltuk.ui.digits(stringResource(R.string.p2_minutes, it)) }, p2.fajrSnoozeMin.toString()) { vm.set(Phase2Settings.K_FAJR_SNOOZE, it) }
                     Cap(stringResource(R.string.p2_fajr_max))
                     DarkChips(listOf(0, 1, 2, 3, 5).map { it.toString() to it.toString() }, p2.fajrMaxSnooze.toString()) { vm.set(Phase2Settings.K_FAJR_MAX, it) }
                     Cap(stringResource(R.string.p2_fajr_sound))

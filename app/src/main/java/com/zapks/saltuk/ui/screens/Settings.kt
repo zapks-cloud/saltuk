@@ -117,6 +117,7 @@ fun SettingsScreen(
     var showMethods by remember { mutableStateOf(false) }
     var showTz by remember { mutableStateOf(false) }
     var showLang by remember { mutableStateOf(false) }
+    var showDigits by remember { mutableStateOf(false) }
     var showHl by remember { mutableStateOf(false) }
     var showAngles by remember { mutableStateOf(false) }
     val countryCode = city?.countryCode ?: ""
@@ -132,6 +133,11 @@ fun SettingsScreen(
                 DarkRow(Icons.Filled.Language, stringResource(R.string.set_language),
                     sub = stringResource(R.string.set_language_sub),
                     value = stringResource(if (s.language == "ar") R.string.set_lang_ar else R.string.set_lang_en), onClick = { showLang = true })
+                HorizontalDivider(color = Color.White.copy(alpha = 0.12f))
+                DarkRow(Icons.Filled.Pin, stringResource(R.string.set_digits),
+                    sub = stringResource(R.string.set_digits_sub),
+                    value = stringResource(if (DigitState.system == DigitSystem.EASTERN) R.string.set_digits_eastern else R.string.set_digits_western),
+                    onClick = { showDigits = true })
                 HorizontalDivider(color = Color.White.copy(alpha = 0.12f))
                 DarkRow(Icons.Filled.Schedule, stringResource(R.string.set_timezone),
                     sub = stringResource(R.string.set_timezone_sub),
@@ -157,7 +163,7 @@ fun SettingsScreen(
                 if (showAngles) {
                     Column(Modifier.padding(start = 52.dp, end = 4.dp)) {
                         if (s.ishaAngle == null && defaults.ishaInterval > 0) {
-                            Text(stringResource(R.string.set_isha_interval, "${defaults.ishaInterval}".localDigits(ar)), style = MaterialTheme.typography.bodySmall, color = OnDarkMuted)
+                            Text(com.zapks.saltuk.ui.digits(stringResource(R.string.set_isha_interval, "${defaults.ishaInterval}".localDigits(ar))), style = MaterialTheme.typography.bodySmall, color = OnDarkMuted)
                         }
                         AngleRow(stringResource(R.string.set_fajr_angle), fajr) { vm.set(SettingsRepository.KEY_FAJR, it.toString()) }
                         AngleRow(stringResource(R.string.set_isha_angle), isha) { vm.set(SettingsRepository.KEY_ISHA, it.toString()) }
@@ -186,7 +192,7 @@ fun SettingsScreen(
                     sub = stringResource(R.string.set_refresh_sub), onClick = onRefresh)
                 HorizontalDivider(color = Color.White.copy(alpha = 0.12f))
                 DarkRow(Icons.Filled.SystemUpdate, stringResource(R.string.set_update),
-                    sub = stringResource(R.string.set_update_sub, com.zapks.saltuk.BuildConfig.VERSION_NAME.localDigits(ar)), onClick = onUpdate)
+                    sub = com.zapks.saltuk.ui.digits(stringResource(R.string.set_update_sub, com.zapks.saltuk.BuildConfig.VERSION_NAME.localDigits(ar))), onClick = onUpdate)
                 HorizontalDivider(color = Color.White.copy(alpha = 0.12f))
                 DarkRow(Icons.Filled.Info, stringResource(R.string.set_about),
                     sub = stringResource(R.string.set_about_sub), onClick = onAbout)
@@ -203,6 +209,16 @@ fun SettingsScreen(
                 if (s.language != code) vm.set(SettingsRepository.KEY_LANG, code) { (ctx as? Activity)?.recreate() }
             },
             onDismiss = { showLang = false }
+        )
+    }
+    if (showDigits) {
+        ChoiceDialog(
+            Icons.Filled.Pin, stringResource(R.string.set_digits),
+            listOf(DigitSystem.WESTERN, DigitSystem.EASTERN),
+            { ctx.getString(if (it == DigitSystem.EASTERN) R.string.set_digits_eastern else R.string.set_digits_western) },
+            { DigitState.system == it },
+            onPick = { d -> showDigits = false; vm.set(DigitSystem.PREF_KEY, d.key) },
+            onDismiss = { showDigits = false }
         )
     }
     if (showHl) {

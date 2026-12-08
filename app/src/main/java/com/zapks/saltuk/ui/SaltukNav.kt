@@ -3,10 +3,17 @@ package com.zapks.saltuk.ui
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.CalendarMonth
+import androidx.compose.material.icons.outlined.CalendarMonth
+import androidx.compose.material.icons.outlined.MoreHoriz
+import androidx.compose.material.icons.outlined.QuestionAnswer
+import androidx.compose.material.icons.outlined.Schedule
+import androidx.compose.material.icons.outlined.Settings
 import androidx.compose.material.icons.filled.MoreHoriz
 import androidx.compose.material.icons.filled.QuestionAnswer
 import androidx.compose.material.icons.filled.Schedule
 import androidx.compose.material.icons.filled.Settings
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.material3.Icon
 import androidx.compose.material3.NavigationBar
 import androidx.compose.material3.NavigationBarItem
@@ -31,7 +38,7 @@ import com.zapks.saltuk.qa.qaGraph
 import com.zapks.saltuk.ui.screens.*
 import com.zapks.saltuk.ui.theme.*
 
-private object Routes {
+internal object Routes {
     const val SPLASH = "splash"; const val ONBOARDING = "onboarding"; const val CITIES = "cities"
     const val HOME = "home"; const val TIMETABLE = "timetable"; const val SETTINGS = "settings"
     const val NOTIFICATIONS = "notifications"; const val ABOUT = "about"; const val PERMISSIONS = "permissions"
@@ -40,30 +47,35 @@ private object Routes {
 
 private fun NavHostController.toHomeClearing() = navigate(Routes.HOME) { popUpTo(0) { inclusive = true } }
 
+/** التبويبات الخمسة بالترتيب (من اليمين لليسار في الواجهة العربية)، أيقونة ممتلئة للمحدد ومحدّدة لغيره. */
+internal fun mainTabs(): List<Triple<String, Int, Pair<ImageVector, ImageVector>>> = listOf(
+    Triple(Routes.HOME, R.string.nav_tab_prayer, Icons.Filled.Schedule to Icons.Outlined.Schedule),
+    Triple(Routes.TIMETABLE, R.string.nav_tab_timetable, Icons.Filled.CalendarMonth to Icons.Outlined.CalendarMonth),
+    Triple(QaRoutes.HOME, R.string.nav_tab_questions, Icons.Filled.QuestionAnswer to Icons.Outlined.QuestionAnswer),
+    Triple(P2Routes.MORE, R.string.nav_tab_more, Icons.Filled.MoreHoriz to Icons.Outlined.MoreHoriz),
+    Triple(Routes.SETTINGS, R.string.nav_tab_settings, Icons.Filled.Settings to Icons.Outlined.Settings)
+)
+
 /** الملاحة بين الشاشات الإحدى عشرة، مع شريط سفلي لثلاث شاشات رئيسية. */
 @Composable
 fun SaltukNav() {
     val nav = rememberNavController()
     val route by nav.currentBackStackEntryAsState()
     val current = route?.destination?.route
-    val tabs = listOf(
-        Triple(Routes.HOME, R.string.nav_prayers, Icons.Filled.Schedule),
-        Triple(Routes.TIMETABLE, R.string.nav_timetable, Icons.Filled.CalendarMonth),
-        Triple(QaRoutes.HOME, R.string.nav_qa, Icons.Filled.QuestionAnswer),
-        Triple(P2Routes.MORE, R.string.nav_more, Icons.Filled.MoreHoriz),
-        Triple(Routes.SETTINGS, R.string.nav_settings, Icons.Filled.Settings)
-    )
+    val tabs = mainTabs()
     Scaffold(
         containerColor = Surface,
         bottomBar = {
             if (tabs.any { it.first == current }) {
                 // شريط سفلي داكن، العنصر النشط بلون فيروزي كما في التصميم الجديد
                 NavigationBar(containerColor = DarkCard) {
-                    tabs.forEach { (r, label, icon) ->
+                    tabs.forEach { (r, label, icons) ->
                         NavigationBarItem(
                             selected = current == r,
                             onClick = { nav.navigate(r) { popUpTo(Routes.HOME); launchSingleTop = true } },
-                            icon = { Icon(icon, null) }, label = { Text(stringResource(label)) },
+                            icon = { Icon(if (current == r) icons.first else icons.second, null) },
+                            // تسمية من كلمة واحدة، سطر واحد دائماً، والحذف بنقاط هو الحل الأخير فقط
+                            label = { Text(stringResource(label), maxLines = 1, softWrap = false, overflow = TextOverflow.Ellipsis) },
                             colors = NavigationBarItemDefaults.colors(
                                 selectedIconColor = DarkCard, selectedTextColor = Color.White,
                                 indicatorColor = Gold, unselectedIconColor = OnDarkMuted, unselectedTextColor = OnDarkMuted

@@ -15,8 +15,8 @@ import java.util.Locale
 @Composable
 fun isArabic(): Boolean = LocalConfiguration.current.locales[0].language == "ar"
 
-/** قاعدته (8 دجنبر): الأرقام لاتينية (123) في كل الواجهة حتى بالعربية، فلا تحويل. */
-fun String.localDigits(ar: Boolean): String = this
+/** يطبّق نظام الأرقام المختار (لاتيني افتراضياً) عبر المنسّق الموحد DigitFormatter. */
+fun String.localDigits(@Suppress("UNUSED_PARAMETER") ar: Boolean): String = digits(this)
 
 fun formatTime(t: ZonedDateTime, ar: Boolean): String {
     val h = (t.hour % 12).let { if (it == 0) 12 else it }
@@ -54,7 +54,7 @@ fun prayerNameRes(p: Prayer): Int = when (p) {
     Prayer.ISHA -> R.string.prayer_isha
 }
 
-fun cityName(c: SavedCity, ar: Boolean) = if (ar) (c.nameAr ?: c.name) else c.name
+fun cityName(c: SavedCity, ar: Boolean) = cityDisplayName(c.nameAr, c.name, ar)
 
 fun countryName(cc: String, ar: Boolean): String =
     Locale("", cc).getDisplayCountry(if (ar) Locale("ar") else Locale.ENGLISH)

@@ -76,7 +76,7 @@ fun DhikrCategoriesScreen(onBack: () -> Unit, onCategory: (String) -> Unit, vm: 
                 val cats = d.categories.filter { c -> d.items.any { it.categoryId == c.id } }
                 items(cats, key = { it.id }) { c ->
                     val n = d.items.count { it.categoryId == c.id }
-                    Row2(catTitle(c, ar), stringResource(R.string.dhikr_count_items, n)) { onCategory(c.id) }
+                    Row2(catTitle(c, ar), com.zapks.saltuk.ui.digits(stringResource(R.string.dhikr_count_items, n))) { onCategory(c.id) }
                 }
             }
         }
@@ -91,7 +91,7 @@ fun DhikrListScreen(onBack: () -> Unit, onItem: (String) -> Unit, categoryId: St
         LazyColumn(Modifier.padding(pad).fillMaxSize()) {
             items(d?.items?.filter { it.categoryId == categoryId } ?: emptyList(), key = { it.id }) { it2 ->
                 val done = st.today[it2.id] ?: 0
-                Row2(it2.textAr, stringResource(R.string.dhikr_progress_today, done, it2.repeat)) { onItem(it2.id) }
+                Row2(it2.textAr, com.zapks.saltuk.ui.digits(stringResource(R.string.dhikr_progress_today, done, it2.repeat))) { onItem(it2.id) }
             }
         }
     }
@@ -121,8 +121,8 @@ fun DhikrCounterScreen(onBack: () -> Unit, vm: DhikrViewModel = hiltViewModel())
                 }, shape = CircleShape, color = if (count >= item.repeat) PrimaryContainer else Primary
             ) {
                 Column(Modifier.fillMaxSize(), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
-                    Text("%d".format(count), style = MaterialTheme.typography.displayLarge, color = Color.White)
-                    Text("/ %d".format(item.repeat), style = MaterialTheme.typography.titleLarge, color = OnPrimaryContainer)
+                    Text(com.zapks.saltuk.ui.digits(count), style = MaterialTheme.typography.displayLarge, color = Color.White)
+                    Text("/ " + com.zapks.saltuk.ui.digits(item.repeat), style = MaterialTheme.typography.titleLarge, color = OnPrimaryContainer)
                 }
             }
             Text(stringResource(R.string.dhikr_tap_hint), style = MaterialTheme.typography.bodySmall, color = OnSurfaceVariant)

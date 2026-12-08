@@ -75,8 +75,8 @@ fun QaCategoriesScreen(onSearch: () -> Unit, onBookmarks: () -> Unit, onCategory
             }
             item {
                 Row(Modifier.padding(horizontal = 16.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                    StatCard(stringResource(R.string.qa_stat_questions), st.total.toString(), Modifier.weight(1f))
-                    StatCard(stringResource(R.string.qa_stat_categories), st.tree.size.toString(), Modifier.weight(1f))
+                    StatCard(stringResource(R.string.qa_stat_questions), digits(st.total), Modifier.weight(1f))
+                    StatCard(stringResource(R.string.qa_stat_categories), digits(st.tree.size), Modifier.weight(1f))
                 }
             }
             if (!st.loading && st.tree.isEmpty()) item { EmptyState(stringResource(R.string.qa_empty_data)) }
@@ -136,7 +136,7 @@ fun QaSearchScreen(onBack: () -> Unit, onQuestion: (String) -> Unit, onCategory:
             } else if (st.results.isEmpty()) {
                 item { EmptyState(stringResource(R.string.qa_no_results), stringResource(R.string.qa_browse)) { vm.setQuery("") } }
             } else {
-                item { Text(stringResource(R.string.qa_results_count, st.results.size), Modifier.padding(horizontal = 16.dp, vertical = 4.dp), style = MaterialTheme.typography.labelMedium, color = OnSurfaceVariant) }
+                item { Text(com.zapks.saltuk.ui.digits(stringResource(R.string.qa_results_count, st.results.size)), Modifier.padding(horizontal = 16.dp, vertical = 4.dp), style = MaterialTheme.typography.labelMedium, color = OnSurfaceVariant) }
                 items(st.results, key = { it.id }) { r -> QuestionCard(r, st.titles, ar, null, null, { onQuestion(r.id) }) }
             }
         }
@@ -160,13 +160,13 @@ fun QaCategoryScreen(onBack: () -> Unit, onSearch: () -> Unit, onQuestion: (Stri
                 Row(Modifier.horizontalScroll(rememberScrollState()).padding(horizontal = 16.dp, vertical = 8.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     FilterChip(sel == null, { vm.choose(null) }, label = { Text(stringResource(R.string.qa_filter_all)) })
                     st.children.forEach { c ->
-                        FilterChip(sel == c.cat.id, { vm.choose(c.cat.id) }, label = { Text(categoryTitle(c.cat, ar) + " (" + c.count + ")") })
+                        FilterChip(sel == c.cat.id, { vm.choose(c.cat.id) }, label = { Text(categoryTitle(c.cat, ar) + " (" + digits(c.count) + ")") })
                     }
                 }
             }
             item {
                 val shown = categoryTitle(st.titles[sel ?: ""] ?: st.category, ar)
-                Text(stringResource(R.string.qa_showing, st.questions.size, shown), Modifier.padding(horizontal = 16.dp, vertical = 4.dp), style = MaterialTheme.typography.labelMedium, color = OnSurfaceVariant)
+                Text(com.zapks.saltuk.ui.digits(stringResource(R.string.qa_showing, st.questions.size, shown)), Modifier.padding(horizontal = 16.dp, vertical = 4.dp), style = MaterialTheme.typography.labelMedium, color = OnSurfaceVariant)
             }
             if (st.questions.isEmpty()) item { EmptyState(stringResource(R.string.qa_empty_category)) }
             items(st.questions, key = { it.id }) { q ->
@@ -315,7 +315,7 @@ fun QaBookmarksScreen(onBack: () -> Unit, onSearch: () -> Unit, onQuestion: (Str
             if (rows.isEmpty()) item { EmptyState(stringResource(R.string.qa_bookmarks_empty), stringResource(R.string.qa_search_title), onSearch) }
             items(rows, key = { it.q.id }) { r ->
                 QuestionCard(r.q, st.titles, ar, true, { vm.remove(r.q.id) }, { onQuestion(r.q.id) },
-                    footer = stringResource(R.string.qa_saved_ago, relativeSaved(r.savedAt)))
+                    footer = com.zapks.saltuk.ui.digits(stringResource(R.string.qa_saved_ago, relativeSaved(r.savedAt))))
             }
         }
     }
