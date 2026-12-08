@@ -56,6 +56,26 @@ internal fun mainTabs(): List<Triple<String, Int, Pair<ImageVector, ImageVector>
     Triple(Routes.SETTINGS, R.string.nav_tab_settings, Icons.Filled.Settings to Icons.Outlined.Settings)
 )
 
+/** الشريط السفلي: خمس تبويبات بتسميات من سطر واحد (مستخرج ليُختبر مستقلاً). */
+@Composable
+fun MainNavigationBar(current: String?, onNavigate: (String) -> Unit) {
+    NavigationBar(containerColor = DarkCard) {
+        mainTabs().forEach { (r, label, icons) ->
+            NavigationBarItem(
+                selected = current == r,
+                onClick = { onNavigate(r) },
+                icon = { Icon(if (current == r) icons.first else icons.second, null) },
+                // تسمية من كلمة واحدة، سطر واحد دائماً، والحذف بنقاط هو الحل الأخير فقط
+                label = { Text(stringResource(label), maxLines = 1, softWrap = false, overflow = TextOverflow.Ellipsis) },
+                colors = NavigationBarItemDefaults.colors(
+                    selectedIconColor = DarkCard, selectedTextColor = Color.White,
+                    indicatorColor = Gold, unselectedIconColor = OnDarkMuted, unselectedTextColor = OnDarkMuted
+                )
+            )
+        }
+    }
+}
+
 /** الملاحة بين الشاشات الإحدى عشرة، مع شريط سفلي لثلاث شاشات رئيسية. */
 @Composable
 fun SaltukNav() {
@@ -67,22 +87,7 @@ fun SaltukNav() {
         containerColor = Surface,
         bottomBar = {
             if (tabs.any { it.first == current }) {
-                // شريط سفلي داكن، العنصر النشط بلون فيروزي كما في التصميم الجديد
-                NavigationBar(containerColor = DarkCard) {
-                    tabs.forEach { (r, label, icons) ->
-                        NavigationBarItem(
-                            selected = current == r,
-                            onClick = { nav.navigate(r) { popUpTo(Routes.HOME); launchSingleTop = true } },
-                            icon = { Icon(if (current == r) icons.first else icons.second, null) },
-                            // تسمية من كلمة واحدة، سطر واحد دائماً، والحذف بنقاط هو الحل الأخير فقط
-                            label = { Text(stringResource(label), maxLines = 1, softWrap = false, overflow = TextOverflow.Ellipsis) },
-                            colors = NavigationBarItemDefaults.colors(
-                                selectedIconColor = DarkCard, selectedTextColor = Color.White,
-                                indicatorColor = Gold, unselectedIconColor = OnDarkMuted, unselectedTextColor = OnDarkMuted
-                            )
-                        )
-                    }
-                }
+                MainNavigationBar(current) { r -> nav.navigate(r) { popUpTo(Routes.HOME); launchSingleTop = true } }
             }
         }
     ) { pad ->
