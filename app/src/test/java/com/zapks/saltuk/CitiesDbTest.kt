@@ -11,7 +11,7 @@ import java.util.zip.GZIPInputStream
 class CitiesDbTest {
     // القاعدة مضغوطة gzip في الأصول؛ تُفك إلى ملف مؤقت للاختبار
     private val dbFile: File by lazy {
-        val gz = listOf("src/main/assets/cities.db.gz", "app/src/main/assets/cities.db.gz").map(::File).first { it.exists() }
+        val gz = listOf("src/main/assets/citiesdb.bin", "app/src/main/assets/citiesdb.bin").map(::File).first { it.exists() }
         val out = File.createTempFile("cities-test", ".db")
         GZIPInputStream(gz.inputStream()).use { g -> out.outputStream().use { g.copyTo(it) } }
         out

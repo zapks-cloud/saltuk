@@ -55,7 +55,7 @@ android {
     }
     kotlinOptions { jvmTarget = "17" }
     buildFeatures { compose = true; buildConfig = true }
-    androidResources { noCompress += listOf("db", "gz") }
+    androidResources { noCompress += listOf("db", "bin") }
     lint { checkReleaseBuilds = false }
     packaging { resources.excludes += "/META-INF/{AL2.0,LGPL2.1}" }
 }

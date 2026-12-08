@@ -32,7 +32,7 @@ object AppModule {
         if (!upToDate) {
             out.parentFile?.mkdirs()
             val tmp = File(out.absolutePath + ".tmp")
-            c.assets.open("cities.db.gz").use { ins ->
+            c.assets.open("citiesdb.bin").use { ins ->
                 GZIPInputStream(ins).use { gz -> tmp.outputStream().use { gz.copyTo(it) } }
             }
             if (out.exists()) out.delete()
