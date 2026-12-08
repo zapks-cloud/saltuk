@@ -209,4 +209,5 @@
     <string name="rem_sound">Reminder alert type</string>
     <string name="rem_pick_time">Choose reminder time</string>
     <string name="adhan_section_fmt">%1$s prayer</string>
+    <string name="adhan_alert_enable">Alert at prayer time</string>
 </resources>

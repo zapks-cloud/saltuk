@@ -50,7 +50,7 @@ class SettingsRepository @Inject constructor(
             PrayerAlert(
                 enabled = str("n_${p.name}_on")?.let { it == "1" } ?: d.enabled,
                 type = str("n_${p.name}_type")?.let { runCatching { AlertType.valueOf(it) }.getOrNull() } ?: d.type,
-                advanceMinutes = str("n_${p.name}_adv")?.toIntOrNull() ?: d.advanceMinutes
+                advanceMinutes = 0 // التقديم صار في صفحة «التنبيه قبل الأذان»
             )
         }
         val reminders = Prayer.values().associateWith { p ->

@@ -106,7 +106,7 @@ internal fun DarkRow(
  */
 @Composable
 fun SettingsScreen(
-    onNotifications: () -> Unit, onPermissions: () -> Unit, onRefresh: () -> Unit, onUpdate: () -> Unit, onAbout: () -> Unit,
+    onPermissions: () -> Unit, onRefresh: () -> Unit, onUpdate: () -> Unit, onAbout: () -> Unit,
     onAdhan: () -> Unit = {}, onReminder: () -> Unit = {},
     vm: SettingsViewModel = hiltViewModel()
 ) {
@@ -179,9 +179,6 @@ fun SettingsScreen(
                 DarkRow(Icons.Filled.NotificationsActive, stringResource(R.string.rem_page_title),
                     sub = stringResource(R.string.rem_page_sub), onClick = onReminder)
                 HorizontalDivider(color = Color.White.copy(alpha = 0.12f))
-                DarkRow(Icons.Filled.Notifications, stringResource(R.string.set_notifications),
-                    sub = stringResource(R.string.set_notifications_sub), onClick = onNotifications)
-                HorizontalDivider(color = Color.White.copy(alpha = 0.12f))
                 DarkRow(Icons.Filled.Security, stringResource(R.string.set_permissions),
                     sub = stringResource(R.string.set_permissions_sub), onClick = onPermissions)
                 HorizontalDivider(color = Color.White.copy(alpha = 0.12f))
@@ -248,141 +245,6 @@ private fun AngleRow(label: String, value: Double, onChange: (Double) -> Unit) {
         Slider(value = value.toFloat(), onValueChange = { onChange(Math.round(it * 2) / 2.0) }, valueRange = 10f..22f, steps = 23,
             colors = SliderDefaults.colors(thumbColor = Gold, activeTrackColor = Teal, inactiveTrackColor = Color.White.copy(alpha = 0.2f)))
     }
-}
-
-/** الشاشة 7: إعدادات الإشعارات لكل صلاة بنمط «الأذان والتذكيرات». */
-@Composable
-fun NotificationSettingsScreen(onBack: () -> Unit, vm: SettingsViewModel = hiltViewModel()) {
-    val s by vm.settings.collectAsState()
-    val ctx = LocalContext.current
-    val ar = isArabic()
-    Scaffold(topBar = { SaltukTopBar(stringResource(R.string.notif_title), onBack) }, containerColor = MintBg) { pad ->
-        Column(Modifier.padding(pad).verticalScroll(rememberScrollState()).padding(horizontal = 16.dp).padding(bottom = 24.dp)) {
-            // البطاقة الذهبية العلوية للتنبيهات الدقيقة
-            Card(shape = RoundedCornerShape(22.dp), colors = CardDefaults.cardColors(containerColor = Cream), modifier = Modifier.fillMaxWidth()) {
-                Column(Modifier.padding(18.dp)) {
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        IconCircle(Icons.Filled.Alarm, tint = GoldDark, bg = Color.White)
-                        Spacer(Modifier.width(12.dp))
-                        Column {
-                            Text(stringResource(R.string.notif_banner_title), style = MaterialTheme.typography.titleMedium, color = InkText)
-                            Text(stringResource(R.string.notif_banner_body), style = MaterialTheme.typography.bodySmall, color = MutedText)
-                        }
-                    }
-                    Spacer(Modifier.height(12.dp))
-                    PrimaryButton(stringResource(R.string.notif_open_exact), Icons.Filled.Alarm, onClick = { openExactAlarmSettings(ctx) })
-                }
-            }
-            SectionLabel(stringResource(R.string.adhan_section))
-            AdhanCard(vm)
-            SectionLabel(stringResource(R.string.notif_daily))
-            DarkCard {
-                Prayer.values().forEachIndexed { idx, p ->
-                    val a = s.alerts.getValue(p)
-                    Row(Modifier.fillMaxWidth().padding(vertical = 10.dp), verticalAlignment = Alignment.CenterVertically) {
-                        IconCircle(prayerIcon(p), bg = Color.White, size = 40.dp)
-                        Spacer(Modifier.width(12.dp))
-                        Text(stringResource(prayerNameRes(p)), Modifier.weight(1f), style = MaterialTheme.typography.titleMedium, color = Color.White)
-                        Switch(
-                            checked = a.enabled, onCheckedChange = { vm.set("n_${p.name}_on", if (it) "1" else "0") },
-                            colors = SwitchDefaults.colors(checkedTrackColor = Teal, checkedThumbColor = Color.White, uncheckedTrackColor = Color.White.copy(alpha = 0.2f), uncheckedThumbColor = Color.White)
-                        )
-                    }
-                    if (a.enabled) {
-                        Column(Modifier.padding(start = 52.dp, bottom = 8.dp)) {
-                            Text(stringResource(R.string.notif_type), style = MaterialTheme.typography.labelMedium, color = OnDarkMuted)
-                            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                                listOf(AlertType.NOTIFICATION to R.string.type_notification, AlertType.SOUND to R.string.type_sound, AlertType.SILENT to R.string.type_silent).forEach { (t, l) ->
-                                    FilterChip(
-                                        selected = a.type == t, label = { Text(stringResource(l)) }, onClick = { vm.set("n_${p.name}_type", t.name) },
-                                        colors = FilterChipDefaults.filterChipColors(containerColor = Color.Transparent, labelColor = Color.White, selectedContainerColor = Teal, selectedLabelColor = Color.White),
-                                        border = FilterChipDefaults.filterChipBorder(borderColor = Color.White.copy(alpha = 0.3f), selectedBorderColor = Teal, enabled = true, selected = a.type == t)
-                                    )
-                                }
-                            }
-                            Text(stringResource(R.string.notif_advance), style = MaterialTheme.typography.labelMedium, color = OnDarkMuted)
-                            Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                                listOf(0, 5, 10, 15, 30).forEach { m ->
-                                    FilterChip(
-                                        selected = a.advanceMinutes == m,
-                                        label = { Text(if (m == 0) stringResource(R.string.adv_exact) else stringResource(R.string.adv_fmt, "$m".localDigits(ar))) },
-                                        onClick = { vm.set("n_${p.name}_adv", m.toString()) },
-                                        colors = FilterChipDefaults.filterChipColors(containerColor = Color.Transparent, labelColor = Color.White, selectedContainerColor = Teal, selectedLabelColor = Color.White),
-                                        border = FilterChipDefaults.filterChipBorder(borderColor = Color.White.copy(alpha = 0.3f), selectedBorderColor = Teal, enabled = true, selected = a.advanceMinutes == m)
-                                    )
-                                }
-                            }
-                        }
-                    }
-                    if (idx < Prayer.values().size - 1) HorizontalDivider(color = Color.White.copy(alpha = 0.12f))
-                }
-            }
-        }
-    }
-}
-
-/** بطاقة الأذان عند دخول الصلاة: مفتاح عام، اختيار الصوت، ومعاينة. */
-@Composable
-private fun AdhanCard(vm: SettingsViewModel) {
-    val p2 by vm.p2.collectAsState()
-    val ctx = LocalContext.current
-    val ar = isArabic()
-    val adhans = remember { AdhanManifest.available(ctx) }
-    val playing by AdhanPlayerService.running.collectAsState()
-    val scope = rememberCoroutineScope()
-    var showBatt by remember { mutableStateOf(false) }
-    val prayers = Prayer.values().filter { it != Prayer.SUNRISE }
-    // المفتاح العام: مفعّل إن كان الأذان موصولا لكل الصلوات الخمس
-    val allOn = prayers.all { p2.adhanIds.containsKey(it) }
-    val current = prayers.firstNotNullOfOrNull { p2.adhanIds[it] } ?: Phase2Settings.DEFAULT_ADHAN
-    fun title(id: String) = adhans.firstOrNull { it.id == id }?.let { if (ar) it.titleAr.ifBlank { it.titleEn } else it.titleEn.ifBlank { it.titleAr } } ?: id
-    DarkCard {
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            IconCircle(Icons.Filled.Campaign, bg = Color.White, size = 40.dp)
-            Spacer(Modifier.width(12.dp))
-            Column(Modifier.weight(1f)) {
-                Text(stringResource(R.string.adhan_master), style = MaterialTheme.typography.titleMedium, color = Color.White)
-                Text(stringResource(R.string.adhan_master_sub), style = MaterialTheme.typography.bodySmall, color = OnDarkMuted)
-            }
-            Switch(
-                checked = allOn,
-                onCheckedChange = { on ->
-                    prayers.forEach { p -> vm.set(Phase2Settings.adhanKey(p), if (on) current else "") }
-                    // عند تفعيل الأذان أول مرة نسأل عن استثناء البطارية لضمان وصوله في وقته
-                    if (on && !isIgnoringBatteryOptimizations(ctx)) {
-                        scope.launch {
-                            if (vm.rawPrefsNow()[SettingsRepository.KEY_BATT_ASKED] != "1") {
-                                vm.set(SettingsRepository.KEY_BATT_ASKED, "1")
-                                showBatt = true
-                            }
-                        }
-                    }
-                },
-                colors = SwitchDefaults.colors(checkedTrackColor = Teal, checkedThumbColor = Color.White, uncheckedTrackColor = Color.White.copy(alpha = 0.2f), uncheckedThumbColor = Color.White)
-            )
-        }
-        if (allOn && adhans.isNotEmpty()) {
-            Spacer(Modifier.height(10.dp))
-            Text(stringResource(R.string.adhan_sound), style = MaterialTheme.typography.labelMedium, color = OnDarkMuted)
-            Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                adhans.forEach { a ->
-                    FilterChip(
-                        selected = current == a.id, label = { Text(title(a.id)) },
-                        onClick = { prayers.forEach { p -> vm.set(Phase2Settings.adhanKey(p), a.id) } },
-                        colors = FilterChipDefaults.filterChipColors(containerColor = Color.Transparent, labelColor = Color.White, selectedContainerColor = Teal, selectedLabelColor = Color.White),
-                        border = FilterChipDefaults.filterChipBorder(borderColor = Color.White.copy(alpha = 0.3f), selectedBorderColor = Teal, enabled = true, selected = current == a.id)
-                    )
-                }
-            }
-            Spacer(Modifier.height(8.dp))
-            SecondaryButton(
-                stringResource(if (playing) R.string.adhan_stop_preview else R.string.adhan_preview),
-                if (playing) Icons.Filled.Stop else Icons.Filled.PlayArrow,
-                onClick = { if (playing) AdhanPlayerService.stop(ctx) else AdhanPlayerService.play(ctx, current, null, true) }
-            )
-        }
-    }
-    if (showBatt) BatteryOptDialog(onDismiss = { showBatt = false })
 }
 
 /** يفتح إعدادات التنبيهات الدقيقة في النظام، أو تفاصيل التطبيق على الإصدارات الأقدم. */

@@ -209,4 +209,5 @@
     <string name="rem_sound">صوت التنبيه</string>
     <string name="rem_pick_time">اختر وقت التنبيه</string>
     <string name="adhan_section_fmt">صلاة %1$s</string>
+    <string name="adhan_alert_enable">تنبيه عند دخول الوقت</string>
 </resources>

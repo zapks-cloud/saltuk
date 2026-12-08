@@ -41,18 +41,6 @@
     <!-- Navigation -->
     <string name="nav_more">More</string>
 
-    <!-- Nearby mosques -->
-    <string name="mosques_title">Nearby mosques</string>
-    <string name="mosque_unnamed">Unnamed mosque</string>
-    <string name="mosques_list">List</string>
-    <string name="mosques_map">Map</string>
-    <string name="mosques_using_city">Showing around your saved city</string>
-    <string name="mosques_offline_cache">Results are cached on your device for 7 days to work offline</string>
-    <string name="mosques_privacy">When searching, only your location coordinates are sent to the OpenStreetMap (Overpass) service to fetch nearby mosques. No other data is collected or sent anywhere else.</string>
-    <string name="mosques_error">Could not load mosques. Check your internet and try again.</string>
-    <string name="mosques_none">No mosques within this radius</string>
-    <string name="mosque_distance">Distance: %1$s</string>
-    <string name="mosque_directions">Directions</string>
 
     <!-- Phase 2 settings -->
     <string name="p2_settings_title">Feature settings</string>

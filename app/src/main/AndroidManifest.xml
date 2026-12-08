@@ -25,7 +25,7 @@
     <uses-permission android:name="android.permission.ACCESS_NOTIFICATION_POLICY" />
     <!-- اهتزاز خفيف في عدّاد الأذكار -->
     <uses-permission android:name="android.permission.VIBRATE" />
-    <!-- osmdroid يطلب أذونات التخزين، ولا نحتاجها لأن الكاش في مجلد التطبيق -->
+    <!-- لا نحتاج أذونات التخزين -->
     <uses-permission android:name="android.permission.WRITE_EXTERNAL_STORAGE" tools:node="remove" />
     <uses-permission android:name="android.permission.READ_EXTERNAL_STORAGE" tools:node="remove" />
 

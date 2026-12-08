@@ -41,18 +41,6 @@
     <!-- التنقل -->
     <string name="nav_more">المزيد</string>
 
-    <!-- المساجد القريبة -->
-    <string name="mosques_title">المساجد القريبة</string>
-    <string name="mosque_unnamed">مسجد بدون اسم</string>
-    <string name="mosques_list">قائمة</string>
-    <string name="mosques_map">خريطة</string>
-    <string name="mosques_using_city">يُعرض حول مدينتك المحفوظة</string>
-    <string name="mosques_offline_cache">تُحفظ النتائج على جهازك لمدة 7 أيام للعمل دون إنترنت</string>
-    <string name="mosques_privacy">عند البحث تُرسل إحداثيات موقعك فقط إلى خدمة OpenStreetMap (Overpass) لجلب المساجد القريبة. لا تُجمع بيانات أخرى ولا تُرسل إلى أي جهة أخرى.</string>
-    <string name="mosques_error">تعذر جلب المساجد. تحقق من الإنترنت وحاول مجدداً.</string>
-    <string name="mosques_none">لا توجد مساجد ضمن هذا النطاق</string>
-    <string name="mosque_distance">المسافة: %1$s</string>
-    <string name="mosque_directions">الاتجاهات</string>
 
     <!-- إعدادات المرحلة الثانية -->
     <string name="p2_settings_title">إعدادات المزايا</string>

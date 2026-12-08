@@ -1,6 +1,12 @@
 package com.zapks.saltuk.ui.screens
 
+import android.app.TimePickerDialog
+import android.content.Intent
+import android.net.Uri
+import android.os.Build
+import android.provider.Settings
 import androidx.compose.foundation.background
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
@@ -20,7 +26,10 @@ import androidx.hilt.navigation.compose.hiltViewModel
 import com.zapks.saltuk.R
 import com.zapks.saltuk.domain.AlertType
 import com.zapks.saltuk.domain.Prayer
+import com.zapks.saltuk.data.SettingsRepository
 import com.zapks.saltuk.feature.Phase2Settings
+import com.zapks.saltuk.feature.silent.SilentModeController
+import kotlinx.coroutines.launch
 import com.zapks.saltuk.feature.adhan.AdhanManifest
 import com.zapks.saltuk.feature.adhan.AdhanPlayerService
 import com.zapks.saltuk.notify.NotificationHelper
@@ -56,12 +65,54 @@ private fun PickRow(title: String, value: String, onClick: () -> Unit) {
     }
 }
 
+
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun DarkChips(options: List<Pair<String, String>>, selected: String, onSelect: (String) -> Unit) {
+    FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        options.forEach { (v, label) ->
+            FilterChip(
+                selected = selected == v, onClick = { onSelect(v) }, label = { Text(label) },
+                colors = FilterChipDefaults.filterChipColors(containerColor = Color.Transparent, labelColor = Color.White, selectedContainerColor = Teal, selectedLabelColor = Color.White),
+                border = FilterChipDefaults.filterChipBorder(borderColor = Color.White.copy(alpha = 0.3f), selectedBorderColor = Teal, enabled = true, selected = selected == v)
+            )
+        }
+    }
+}
+
+@Composable
+private fun Cap(text: String) = Text(text, Modifier.padding(top = 8.dp, bottom = 4.dp), style = MaterialTheme.typography.labelMedium, color = OnDarkMuted)
+
+private fun openSys(ctx: android.content.Context, action: String, pkg: Boolean = true) {
+    val i = Intent(action).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+    if (pkg) i.data = Uri.parse("package:${ctx.packageName}")
+    runCatching { ctx.startActivity(i) }.onFailure {
+        runCatching { ctx.startActivity(Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.parse("package:${ctx.packageName}")).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) }
+    }
+}
+
+private fun alertTypes(ctx: android.content.Context) = listOf(
+    AlertType.NOTIFICATION.name to ctx.getString(R.string.type_notification),
+    AlertType.SOUND.name to ctx.getString(R.string.type_sound),
+    AlertType.SILENT.name to ctx.getString(R.string.type_silent)
+)
+
 /** صفحة «إعدادات الأذان»: مستوى الصوت، التشغيل في الوضع الصامت، ثم أقسام الصلوات الخمس. */
 @Composable
 fun AdhanSettingsScreen(onBack: () -> Unit, vm: SettingsViewModel = hiltViewModel()) {
     val p2 by vm.p2.collectAsState()
+    val st by vm.settings.collectAsState()
     val ctx = LocalContext.current
     val ar = isArabic()
+    val scope = rememberCoroutineScope()
+    var showBatt by remember { mutableStateOf(false) }
+    val silent = remember { SilentModeController(ctx) }
+    var policy by remember { mutableStateOf(silent.hasPolicyAccess()) }
+    val lifecycle = androidx.lifecycle.compose.LocalLifecycleOwner.current.lifecycle
+    DisposableEffect(lifecycle) {
+        val obs = androidx.lifecycle.LifecycleEventObserver { _, e -> if (e == androidx.lifecycle.Lifecycle.Event.ON_RESUME) policy = silent.hasPolicyAccess() }
+        lifecycle.addObserver(obs); onDispose { lifecycle.removeObserver(obs) }
+    }
     val adhans = remember { AdhanManifest.available(ctx) }
     val playing by AdhanPlayerService.running.collectAsState()
     var pick by remember { mutableStateOf<Prayer?>(null) }
@@ -74,6 +125,21 @@ fun AdhanSettingsScreen(onBack: () -> Unit, vm: SettingsViewModel = hiltViewMode
         SaltukTopBar(stringResource(R.string.adhan_page_title), onBack)
         Column(Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(horizontal = 16.dp).padding(bottom = 24.dp)) {
             Spacer(Modifier.height(8.dp))
+            Card(shape = RoundedCornerShape(22.dp), colors = CardDefaults.cardColors(containerColor = Cream), modifier = Modifier.fillMaxWidth()) {
+                Column(Modifier.padding(18.dp)) {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        IconCircle(Icons.Filled.Alarm, tint = GoldDark, bg = Color.White)
+                        Spacer(Modifier.width(12.dp))
+                        Column {
+                            Text(stringResource(R.string.notif_banner_title), style = MaterialTheme.typography.titleMedium, color = InkText)
+                            Text(stringResource(R.string.notif_banner_body), style = MaterialTheme.typography.bodySmall, color = MutedText)
+                        }
+                    }
+                    Spacer(Modifier.height(12.dp))
+                    PrimaryButton(stringResource(R.string.notif_open_exact), Icons.Filled.Alarm, onClick = { openExactAlarmSettings(ctx) })
+                }
+            }
+            Spacer(Modifier.height(12.dp))
             DarkCard {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Text(stringResource(R.string.adhan_volume), Modifier.weight(1f), style = MaterialTheme.typography.titleMedium, color = Color.White)
@@ -96,28 +162,64 @@ fun AdhanSettingsScreen(onBack: () -> Unit, vm: SettingsViewModel = hiltViewMode
                     vm.set(Phase2Settings.K_ADHAN_SILENT, if (it) "1" else "0")
                 }
             }
-            FIVE.forEach { p ->
+            Prayer.values().forEach { p ->
                 val name = NotificationHelper.prayerName(ctx, p)
-                val on = p2.adhanIds.containsKey(p)
+                val a = st.alerts.getValue(p)
+                val adhanOn = p2.adhanIds.containsKey(p)
                 SectionLabel(stringResource(R.string.adhan_section_fmt, name))
                 DarkCard {
-                    ToggleRow(stringResource(R.string.adhan_enable), null, on) { v ->
-                        vm.set(Phase2Settings.adhanKey(p), if (v) current else "")
-                    }
-                    if (on) {
-                        HorizontalDivider(color = Color.White.copy(alpha = 0.12f))
-                        PickRow(stringResource(R.string.adhan_sound_for, name), title(p2.adhanIds[p] ?: current)) { pick = p }
-                    }
-                    if (p == Prayer.DHUHR) {
-                        HorizontalDivider(color = Color.White.copy(alpha = 0.12f))
-                        ToggleRow(stringResource(R.string.adhan_friday), stringResource(R.string.adhan_friday_sub), p2.adhanFriday) {
-                            vm.set(Phase2Settings.K_ADHAN_FRIDAY, if (it) "1" else "0")
+                    ToggleRow(stringResource(R.string.adhan_alert_enable), null, a.enabled) { vm.set("n_${p.name}_on", if (it) "1" else "0") }
+                    if (a.enabled) {
+                        Cap(stringResource(R.string.notif_type))
+                        DarkChips(alertTypes(ctx), a.type.name) { vm.set("n_${p.name}_type", it) }
+                        if (p != Prayer.SUNRISE) {
+                            HorizontalDivider(Modifier.padding(top = 8.dp), color = Color.White.copy(alpha = 0.12f))
+                            ToggleRow(stringResource(R.string.adhan_enable), null, adhanOn) { v ->
+                                vm.set(Phase2Settings.adhanKey(p), if (v) current else "")
+                                if (v && !isIgnoringBatteryOptimizations(ctx)) scope.launch {
+                                    if (vm.rawPrefsNow()[SettingsRepository.KEY_BATT_ASKED] != "1") { vm.set(SettingsRepository.KEY_BATT_ASKED, "1"); showBatt = true }
+                                }
+                            }
+                            if (adhanOn) {
+                                HorizontalDivider(color = Color.White.copy(alpha = 0.12f))
+                                PickRow(stringResource(R.string.adhan_sound_for, name), title(p2.adhanIds[p] ?: current)) { pick = p }
+                            }
+                            if (p == Prayer.DHUHR) {
+                                HorizontalDivider(color = Color.White.copy(alpha = 0.12f))
+                                ToggleRow(stringResource(R.string.adhan_friday), stringResource(R.string.adhan_friday_sub), p2.adhanFriday) {
+                                    vm.set(Phase2Settings.K_ADHAN_FRIDAY, if (it) "1" else "0")
+                                }
+                            }
                         }
                     }
                 }
             }
+            SectionLabel(stringResource(R.string.p2_fullscreen_open))
+            DarkCard {
+                Text(stringResource(R.string.p2_fullscreen_why), style = MaterialTheme.typography.bodySmall, color = OnDarkMuted)
+                Spacer(Modifier.height(8.dp))
+                SecondaryButton(stringResource(R.string.p2_fullscreen_open), onClick = {
+                    if (Build.VERSION.SDK_INT >= 34) openSys(ctx, Settings.ACTION_MANAGE_APP_USE_FULL_SCREEN_INTENT)
+                    else openSys(ctx, Settings.ACTION_APP_NOTIFICATION_SETTINGS, false)
+                })
+            }
+            SectionLabel(stringResource(R.string.p2_silent_section))
+            DarkCard {
+                ToggleRow(stringResource(R.string.p2_silent_enable), null, p2.silentEnabled) { vm.set(Phase2Settings.K_SILENT_ON, if (it) "1" else "0") }
+                Cap(stringResource(R.string.p2_silent_type))
+                DarkChips(listOf("vibrate" to stringResource(R.string.p2_vibrate), "silent" to stringResource(R.string.p2_silent)), p2.silentType) { vm.set(Phase2Settings.K_SILENT_TYPE, it) }
+                Cap(stringResource(R.string.p2_silent_window))
+                DarkChips(listOf(5, 10, 15, 20, 30, 45).map { it.toString() to stringResource(R.string.p2_minutes, it) }, p2.silentWindowMin.toString()) { vm.set(Phase2Settings.K_SILENT_WINDOW, it) }
+                Spacer(Modifier.height(10.dp))
+                if (!policy) {
+                    Text(stringResource(R.string.p2_policy_why), style = MaterialTheme.typography.bodySmall, color = Color(0xFFFF8A80))
+                    Spacer(Modifier.height(8.dp))
+                    PrimaryButton(stringResource(R.string.p2_policy_open), onClick = { openSys(ctx, Settings.ACTION_NOTIFICATION_POLICY_ACCESS_SETTINGS, false) })
+                } else Text(stringResource(R.string.p2_policy_ok), style = MaterialTheme.typography.bodySmall, color = GoldLight)
+            }
         }
     }
+    if (showBatt) BatteryOptDialog(onDismiss = { showBatt = false })
     pick?.let { p ->
         ChoiceDialog(
             Icons.Filled.Campaign, stringResource(R.string.adhan_pick_sound), adhans, { title(it.id) }, { p2.adhanIds[p] == it.id },
@@ -135,6 +237,13 @@ fun ReminderSettingsScreen(onBack: () -> Unit, vm: SettingsViewModel = hiltViewM
     val ar = isArabic()
     var pickTime by remember { mutableStateOf<Prayer?>(null) }
     var pickType by remember { mutableStateOf(false) }
+    val p2 by vm.p2.collectAsState()
+    val adhans = remember { AdhanManifest.available(ctx) }
+    fun aTitle(id: String) = adhans.firstOrNull { it.id == id }?.let { if (ar) it.titleAr.ifBlank { it.titleEn } else it.titleEn.ifBlank { it.titleAr } } ?: id
+    fun pickHm(initial: String, key: String) {
+        val hm = Phase2Settings.parseHm(initial) ?: (6 to 0)
+        TimePickerDialog(ctx, { _, h, m -> vm.set(key, "%02d:%02d".format(h, m)) }, hm.first, hm.second, true).show()
+    }
     fun typeName(t: AlertType) = ctx.getString(when (t) { AlertType.NOTIFICATION -> R.string.type_notification; AlertType.SOUND -> R.string.type_sound; AlertType.SILENT -> R.string.type_silent })
 
     Column(Modifier.fillMaxSize().background(MintBg)) {
@@ -152,6 +261,28 @@ fun ReminderSettingsScreen(onBack: () -> Unit, vm: SettingsViewModel = hiltViewM
                         PickRow(stringResource(R.string.rem_time), stringResource(R.string.rem_before_fmt, "${r.minutes}".localDigits(ar))) { pickTime = p }
                     }
                 }
+            }
+            SectionLabel(stringResource(R.string.p2_fajr_section))
+            DarkCard {
+                ToggleRow(stringResource(R.string.p2_fajr_enable), null, p2.fajrEnabled) { vm.set(Phase2Settings.K_FAJR_ON, if (it) "1" else "0") }
+                if (p2.fajrEnabled) {
+                    Cap(stringResource(R.string.p2_fajr_offset))
+                    DarkChips(listOf(0, 10, 20, 30, 45, 60).map { it.toString() to stringResource(R.string.p2_minutes, it) }, p2.fajrOffsetMin.toString()) { vm.set(Phase2Settings.K_FAJR_OFFSET, it) }
+                    Cap(stringResource(R.string.p2_fajr_snooze))
+                    DarkChips(listOf(5, 10, 15).map { it.toString() to stringResource(R.string.p2_minutes, it) }, p2.fajrSnoozeMin.toString()) { vm.set(Phase2Settings.K_FAJR_SNOOZE, it) }
+                    Cap(stringResource(R.string.p2_fajr_max))
+                    DarkChips(listOf(0, 1, 2, 3, 5).map { it.toString() to it.toString() }, p2.fajrMaxSnooze.toString()) { vm.set(Phase2Settings.K_FAJR_MAX, it) }
+                    Cap(stringResource(R.string.p2_fajr_sound))
+                    DarkChips(listOf("" to stringResource(R.string.p2_system_alarm)) + adhans.map { it.id to aTitle(it.id) }, p2.fajrSound) { vm.set(Phase2Settings.K_FAJR_SOUND, it) }
+                }
+            }
+            SectionLabel(stringResource(R.string.p2_dhikr_section))
+            DarkCard {
+                ToggleRow(stringResource(R.string.p2_dhikr_morning), null, p2.dhikrMorningOn) { vm.set(Phase2Settings.K_DK_M_ON, if (it) "1" else "0") }
+                if (p2.dhikrMorningOn) SecondaryButton(p2.dhikrMorningTime, onClick = { pickHm(p2.dhikrMorningTime, Phase2Settings.K_DK_M_TIME) })
+                HorizontalDivider(Modifier.padding(top = 6.dp), color = Color.White.copy(alpha = 0.12f))
+                ToggleRow(stringResource(R.string.p2_dhikr_evening), null, p2.dhikrEveningOn) { vm.set(Phase2Settings.K_DK_E_ON, if (it) "1" else "0") }
+                if (p2.dhikrEveningOn) SecondaryButton(p2.dhikrEveningTime, onClick = { pickHm(p2.dhikrEveningTime, Phase2Settings.K_DK_E_TIME) })
             }
         }
     }

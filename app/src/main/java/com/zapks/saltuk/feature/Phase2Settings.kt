@@ -8,7 +8,6 @@ object FeatureFlags {
     const val SILENT_MODE = true
     const val FAJR_ALARM = true
     const val DHIKR = true
-    const val MOSQUES = true
     const val WIDGETS = true
 }
 

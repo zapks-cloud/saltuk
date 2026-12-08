@@ -123,9 +123,6 @@ Checklist: set offset 1 min, ring, snooze until the limit, Stop; reboot and chec
 `feature/widgets`. Four Glance widgets (clock, next prayer countdown, all prayers, compact row). Updated by WorkManager only at the next prayer time and at midnight. The countdown is drawn by the system (live on Android 7+, static time below). Config screen shows the saved city. Tap opens the app. Light and dark.
 Checklist: add each widget, switch dark mode, change city, wait for a prayer time.
 
-### 5. Nearby mosques
-`feature/mosques`. OpenStreetMap Overpass over HTTPS, no key. Radius 1/3/10 km, list or map (osmdroid), cached in Room for 7 days, detail dialog, directions open an installed map app. Only your coordinates are sent. Uses the saved city when location is off.
-Checklist: search each radius, go offline and search again, open directions.
 
 ### 6. Dhikr and articles
 `assets/dhikr.json`: `{"categories":[{"id","title_ar","title_en"}],"items":[{"id","category_id","text_ar","transliteration","translation_ar","translation_en","repeat","source"}]}`.
@@ -144,4 +141,4 @@ Checklist: add one item, count to the repeat value, reset, set a reminder 2 minu
 `review_status` is `unreviewed` or `reviewed`. Unreviewed entries show the badge "غير مراجَع من أهل العلم". The validator accepts empty reviewer, review date and detailed answer in `--release` when the status is `unreviewed` (warnings only). `reviewed` entries still need reviewer and date.
 
 ### Tests
-Unit: `./gradlew :app:testDebugUnitTest` (silent machine, snooze counter, widget scheduling, JSON loaders, mosque parsing). Instrumented: `app/src/androidTest` (adhan service start and stop), written but not run in CI.
+Unit: `./gradlew :app:testDebugUnitTest` (silent machine, snooze counter, widget scheduling, JSON loaders). Instrumented: `app/src/androidTest` (adhan service start and stop), written but not run in CI.
