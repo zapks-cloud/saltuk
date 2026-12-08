@@ -23,8 +23,8 @@ android {
         applicationId = "com.zapks.saltuk"
         minSdk = 26
         targetSdk = 35
-        versionCode = 6
-        versionName = "1.4.0"
+        versionCode = 7
+        versionName = "1.4.1"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
 
@@ -42,8 +42,8 @@ android {
 
     buildTypes {
         release {
-            isMinifyEnabled = false
-            isShrinkResources = false
+            isMinifyEnabled = true
+            isShrinkResources = true
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
             signingConfigs.findByName("release")?.let { signingConfig = it }
         }
@@ -85,6 +85,8 @@ dependencies {
     // مكتبة مواقيت الصلاة مفتوحة المصدر
     implementation("com.batoulapps.adhan:adhan:1.2.1")
 
+    // فك ضغط xz لقاعدة المدن (مكتبة Java خالصة)
+    implementation("org.tukaani:xz:1.10")
     implementation("androidx.work:work-runtime-ktx:2.9.1")
     implementation("androidx.glance:glance-appwidget:1.1.1")
     // خريطة OpenStreetMap مفتوحة المصدر، بلا مفاتيح ولا خدمات Google

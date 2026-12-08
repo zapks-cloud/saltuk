@@ -12,6 +12,13 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.BatterySaver
+import androidx.compose.material.icons.filled.CheckCircle
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.window.DialogProperties
 import androidx.compose.material.icons.filled.NewReleases
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
@@ -116,5 +123,58 @@ fun WhatsNewCheck(vm: SettingsViewModel = hiltViewModel()) {
         onDismiss = { show = false }
     ) {
         PrimaryButton(stringResource(R.string.whatsnew_ok), Icons.Filled.NewReleases, onClick = { show = false })
+    }
+}
+
+/**
+ * نافذة اختيار موحدة بنمط التطبيق (بطاقة داكنة، أيقونة، قائمة خيارات بعلامة اختيار، وزر إلغاء).
+ * تُغلق باللمس خارجها أو بزر الرجوع أو الإلغاء أو باختيار عنصر، ولا تتكدس مع غيرها.
+ * [searchHint] غير null يضيف حقل بحث يصفّي الخيارات.
+ */
+@Composable
+fun <T> ChoiceDialog(
+    icon: ImageVector, title: String, options: List<T>, label: (T) -> String, isSelected: (T) -> Boolean,
+    onPick: (T) -> Unit, onDismiss: () -> Unit, searchHint: String? = null
+) {
+    var q by remember { mutableStateOf("") }
+    val shown = remember(q, options) { if (searchHint == null || q.isBlank()) options else options.filter { label(it).contains(q.trim(), ignoreCase = true) } }
+    Dialog(onDismissRequest = onDismiss, properties = DialogProperties(usePlatformDefaultWidth = false)) {
+        Card(Modifier.fillMaxWidth().padding(horizontal = 24.dp), shape = RoundedCornerShape(24.dp), colors = CardDefaults.cardColors(containerColor = DarkCard)) {
+            Column(Modifier.padding(horizontal = 16.dp, vertical = 20.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+                IconCircle(icon, tint = GoldDark, bg = Color.White, size = 48.dp)
+                Spacer(Modifier.height(10.dp))
+                Text(title, style = MaterialTheme.typography.titleMedium, color = Color.White, textAlign = TextAlign.Center)
+                Spacer(Modifier.height(12.dp))
+                if (searchHint != null) {
+                    OutlinedTextField(
+                        q, { q = it }, Modifier.fillMaxWidth(), singleLine = true, placeholder = { Text(searchHint, color = OnDarkMuted) },
+                        shape = RoundedCornerShape(14.dp),
+                        colors = OutlinedTextFieldDefaults.colors(
+                            focusedTextColor = Color.White, unfocusedTextColor = Color.White, cursorColor = Gold,
+                            focusedBorderColor = Teal, unfocusedBorderColor = Color.White.copy(alpha = 0.3f)
+                        )
+                    )
+                    Spacer(Modifier.height(8.dp))
+                }
+                LazyColumn(Modifier.fillMaxWidth().heightIn(max = 340.dp)) {
+                    items(shown) { o ->
+                        val sel = isSelected(o)
+                        Row(
+                            Modifier.fillMaxWidth().padding(vertical = 2.dp)
+                                .clip(RoundedCornerShape(14.dp))
+                                .background(if (sel) Teal.copy(alpha = 0.22f) else Color.Transparent)
+                                .clickable { onPick(o) }
+                                .padding(horizontal = 12.dp, vertical = 12.dp),
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            Text(label(o), Modifier.weight(1f), style = MaterialTheme.typography.bodyLarge, color = if (sel) Color.White else OnDarkMuted)
+                            if (sel) Icon(Icons.Filled.CheckCircle, null, tint = Gold)
+                        }
+                    }
+                }
+                Spacer(Modifier.height(8.dp))
+                TextButton(onClick = onDismiss) { Text(stringResource(R.string.common_cancel), color = OnDarkMuted) }
+            }
+        }
     }
 }

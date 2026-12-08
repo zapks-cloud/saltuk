@@ -3,7 +3,8 @@ package com.zapks.saltuk.di
 import android.content.Context
 import androidx.room.Room
 import java.io.File
-import java.util.zip.GZIPInputStream
+import android.database.sqlite.SQLiteDatabase
+import org.tukaani.xz.XZInputStream
 import com.zapks.saltuk.data.CitiesDatabase
 import com.zapks.saltuk.data.CityDao
 import com.zapks.saltuk.data.UserDao
@@ -32,8 +33,14 @@ object AppModule {
         if (!upToDate) {
             out.parentFile?.mkdirs()
             val tmp = File(out.absolutePath + ".tmp")
+            if (tmp.exists()) tmp.delete()
+            // الأصل مضغوط بصيغة xz (أصغر بكثير من gzip) وبلا فهارس؛ تُنشأ الفهارس بعد الفك
             c.assets.open("citiesdb.bin").use { ins ->
-                GZIPInputStream(ins).use { gz -> tmp.outputStream().use { gz.copyTo(it) } }
+                XZInputStream(ins.buffered(1 shl 16)).use { xz -> tmp.outputStream().use { xz.copyTo(it, 1 shl 16) } }
+            }
+            SQLiteDatabase.openDatabase(tmp.absolutePath, null, SQLiteDatabase.OPEN_READWRITE).use { db ->
+                db.execSQL("CREATE INDEX IF NOT EXISTS index_cities_name ON cities (name)")
+                db.execSQL("CREATE INDEX IF NOT EXISTS index_cities_country_code ON cities (country_code)")
             }
             if (out.exists()) out.delete()
             tmp.renameTo(out)

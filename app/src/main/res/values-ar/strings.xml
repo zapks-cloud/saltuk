@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">SALATUK</string>
+    <string name="app_name">صلاتك</string>
     <string name="prayer_fajr">الفجر</string>
     <string name="prayer_sunrise">الشروق</string>
     <string name="prayer_dhuhr">الظهر</string>
@@ -13,7 +13,7 @@
     <string name="splash_tagline">رفيقك اليومي للعبادة والسكينة</string>
     <string name="splash_loading">جارٍ التجهيز...</string>
     <string name="onb_step_fmt">خطوة %1$s من %2$s</string>
-    <string name="onb1_title">أهلاً بك في SALATUK</string>
+    <string name="onb1_title">أهلاً بك في صلاتك</string>
     <string name="onb1_body">مواقيت صلاة دقيقة تُحسب على جهازك، تعمل دون إنترنت، وبلا إعلانات ولا تتبّع.</string>
     <string name="onb2_title">تحديد الموقع التلقائي</string>
     <string name="onb2_body">نحتاج إلى الوصول لموقعك الجغرافي لحساب أوقات الصلاة الخمس بدقة متناهية أينما كنت.</string>
@@ -186,9 +186,9 @@
     <string name="set_update_sub">الإصدار الحالي: %1$s</string>
     <string name="set_about_sub">الإصدار والمصادر والخصوصية</string>
     <string name="batt_title">أذان موثوق في وقته</string>
-    <string name="batt_body">قيود البطارية في بعض الهواتف قد تؤخر الأذان أو تمنعه. ليصلك الأذان في وقته دائماً، امنح SALATUK استثناء من تحسين البطارية في إعدادات النظام.</string>
+    <string name="batt_body">قيود البطارية في بعض الهواتف قد تؤخر الأذان أو تمنعه. ليصلك الأذان في وقته دائماً، امنح صلاتك استثناء من تحسين البطارية في إعدادات النظام.</string>
     <string name="batt_open">فتح إعدادات البطارية</string>
     <string name="whatsnew_title">ما الجديد في %1$s</string>
-    <string name="whatsnew_body_generic">تم تحديث SALATUK بنجاح. تعمل المواقيت وكل الميزات دون اتصال كالعادة.</string>
+    <string name="whatsnew_body_generic">تم تحديث صلاتك بنجاح. تعمل المواقيت وكل الميزات دون اتصال كالعادة.</string>
     <string name="whatsnew_ok">حسناً</string>
 </resources>

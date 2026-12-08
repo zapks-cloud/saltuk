@@ -130,17 +130,17 @@ fun SettingsScreen(
             DarkCard {
                 DarkRow(Icons.Filled.Language, stringResource(R.string.set_language),
                     sub = stringResource(R.string.set_language_sub),
-                    value = stringResource(if (s.language == "ar") R.string.set_lang_ar else R.string.set_lang_en)) { showLang = true }
+                    value = stringResource(if (s.language == "ar") R.string.set_lang_ar else R.string.set_lang_en), onClick = { showLang = true })
                 HorizontalDivider(color = Color.White.copy(alpha = 0.12f))
                 DarkRow(Icons.Filled.Schedule, stringResource(R.string.set_timezone),
                     sub = stringResource(R.string.set_timezone_sub),
-                    value = s.timezone ?: city?.timezone ?: stringResource(R.string.set_tz_auto)) { showTz = true }
+                    value = s.timezone ?: city?.timezone ?: stringResource(R.string.set_tz_auto), onClick = { showTz = true })
             }
             SectionLabel(stringResource(R.string.set_calc_section))
             DarkCard {
                 DarkRow(Icons.Filled.Calculate, stringResource(R.string.set_method),
                     sub = stringResource(R.string.set_method_sub),
-                    value = stringResource(methodNameRes(effective)) + if (s.method == null) " (${stringResource(R.string.set_method_auto)})" else "") { showMethods = true }
+                    value = stringResource(methodNameRes(effective)) + if (s.method == null) " (${stringResource(R.string.set_method_auto)})" else "", onClick = { showMethods = true })
                 HorizontalDivider(color = Color.White.copy(alpha = 0.12f))
                 DarkRow(Icons.Filled.Tune, stringResource(R.string.set_angles),
                     sub = stringResource(R.string.set_angles_sub),
@@ -168,7 +168,7 @@ fun SettingsScreen(
                 HorizontalDivider(color = Color.White.copy(alpha = 0.12f))
                 DarkRow(Icons.Filled.North, stringResource(R.string.set_high_lat),
                     sub = stringResource(R.string.set_high_lat_sub),
-                    value = stringResource(hlNameRes(s.highLatitudeRule))) { showHl = true }
+                    value = stringResource(hlNameRes(s.highLatitudeRule)), onClick = { showHl = true })
             }
             SectionLabel(stringResource(R.string.set_more))
             DarkCard {
@@ -189,86 +189,43 @@ fun SettingsScreen(
             }
         }
     }
+    // نافذة اختيار واحدة فقط في كل مرة، وتُغلق بالاختيار أو الإلغاء أو اللمس خارجها
     if (showLang) {
-        AlertDialog(
-            onDismissRequest = { showLang = false }, confirmButton = {},
-            dismissButton = { TextButton(onClick = { showLang = false }) { Text(stringResource(R.string.common_cancel)) } },
-            title = { Text(stringResource(R.string.set_language)) },
-            text = {
-                Column {
-                    listOf("ar" to R.string.set_lang_ar, "en" to R.string.set_lang_en).forEach { (code, label) ->
-                        Row(Modifier.fillMaxWidth().clickable {
-                            if (s.language != code) vm.set(SettingsRepository.KEY_LANG, code) { (ctx as? Activity)?.recreate() }
-                            showLang = false
-                        }.padding(vertical = 10.dp), verticalAlignment = Alignment.CenterVertically) {
-                            RadioButton(selected = s.language == code, onClick = null, colors = RadioButtonDefaults.colors(selectedColor = Teal))
-                            Spacer(Modifier.width(8.dp))
-                            Text(stringResource(label))
-                        }
-                    }
-                }
-            }
+        ChoiceDialog(
+            Icons.Filled.Language, stringResource(R.string.set_language),
+            listOf("ar", "en"), { ctx.getString(if (it == "ar") R.string.set_lang_ar else R.string.set_lang_en) }, { s.language == it },
+            onPick = { code ->
+                showLang = false
+                if (s.language != code) vm.set(SettingsRepository.KEY_LANG, code) { (ctx as? Activity)?.recreate() }
+            },
+            onDismiss = { showLang = false }
         )
     }
     if (showHl) {
-        AlertDialog(
-            onDismissRequest = { showHl = false }, confirmButton = {},
-            dismissButton = { TextButton(onClick = { showHl = false }) { Text(stringResource(R.string.common_cancel)) } },
-            title = { Text(stringResource(R.string.set_high_lat)) },
-            text = {
-                Column {
-                    listOf(HighLatitudeRule.MIDDLE_OF_THE_NIGHT, HighLatitudeRule.SEVENTH_OF_THE_NIGHT, HighLatitudeRule.TWILIGHT_ANGLE).forEach { r ->
-                        Row(Modifier.fillMaxWidth().clickable { vm.set(SettingsRepository.KEY_HL, r.name); showHl = false }
-                            .padding(vertical = 10.dp), verticalAlignment = Alignment.CenterVertically) {
-                            RadioButton(selected = s.highLatitudeRule == r, onClick = null, colors = RadioButtonDefaults.colors(selectedColor = Teal))
-                            Spacer(Modifier.width(8.dp))
-                            Text(stringResource(hlNameRes(r)))
-                        }
-                    }
-                }
-            }
+        val rules = listOf(HighLatitudeRule.MIDDLE_OF_THE_NIGHT, HighLatitudeRule.SEVENTH_OF_THE_NIGHT, HighLatitudeRule.TWILIGHT_ANGLE)
+        ChoiceDialog(
+            Icons.Filled.North, stringResource(R.string.set_high_lat), rules, { ctx.getString(hlNameRes(it)) }, { s.highLatitudeRule == it },
+            onPick = { r -> showHl = false; vm.set(SettingsRepository.KEY_HL, r.name) },
+            onDismiss = { showHl = false }
         )
     }
     if (showMethods) {
-        AlertDialog(
-            onDismissRequest = { showMethods = false }, confirmButton = {},
-            dismissButton = { TextButton(onClick = { showMethods = false }) { Text(stringResource(R.string.common_cancel)) } },
-            title = { Text(stringResource(R.string.set_method)) },
-            text = {
-                LazyColumn {
-                    items(methods) { m ->
-                        Row(Modifier.fillMaxWidth().clickable {
-                            // تغيير الطريقة يلغي الزوايا المخصصة القديمة
-                            vm.set(SettingsRepository.KEY_METHOD, m.name); vm.set(SettingsRepository.KEY_FAJR, null); vm.set(SettingsRepository.KEY_ISHA, null)
-                            showMethods = false
-                        }.padding(vertical = 10.dp), verticalAlignment = Alignment.CenterVertically) {
-                            RadioButton(selected = effective == m, onClick = null, colors = RadioButtonDefaults.colors(selectedColor = Teal))
-                            Spacer(Modifier.width(8.dp))
-                            Text(stringResource(methodNameRes(m)))
-                        }
-                    }
-                }
-            }
+        ChoiceDialog(
+            Icons.Filled.Calculate, stringResource(R.string.set_method), methods, { ctx.getString(methodNameRes(it)) }, { effective == it },
+            onPick = { m ->
+                showMethods = false
+                // تغيير الطريقة يلغي الزوايا المخصصة القديمة
+                vm.set(SettingsRepository.KEY_METHOD, m.name); vm.set(SettingsRepository.KEY_FAJR, null); vm.set(SettingsRepository.KEY_ISHA, null)
+            },
+            onDismiss = { showMethods = false }
         )
     }
     if (showTz) {
-        var q by remember { mutableStateOf("") }
         val zones = remember { ZoneId.getAvailableZoneIds().filter { it.contains('/') && !it.startsWith("Etc") }.sorted() }
-        val shown = remember(q) { zones.filter { it.contains(q.trim(), ignoreCase = true) }.take(60) }
-        AlertDialog(
-            onDismissRequest = { showTz = false }, confirmButton = {},
-            dismissButton = { TextButton(onClick = { showTz = false }) { Text(stringResource(R.string.common_cancel)) } },
-            title = { Text(stringResource(R.string.set_tz_pick)) },
-            text = {
-                Column {
-                    OutlinedTextField(q, { q = it }, singleLine = true, placeholder = { Text(stringResource(R.string.set_tz_search)) })
-                    LazyColumn(Modifier.heightIn(max = 320.dp)) {
-                        items(shown) { z ->
-                            Text(z, Modifier.fillMaxWidth().clickable { vm.set(SettingsRepository.KEY_TZ, z); showTz = false }.padding(vertical = 10.dp))
-                        }
-                    }
-                }
-            }
+        ChoiceDialog(
+            Icons.Filled.Schedule, stringResource(R.string.set_tz_pick), zones, { it }, { (s.timezone ?: city?.timezone) == it },
+            onPick = { z -> showTz = false; vm.set(SettingsRepository.KEY_TZ, z) },
+            onDismiss = { showTz = false }, searchHint = stringResource(R.string.set_tz_search)
         )
     }
 }

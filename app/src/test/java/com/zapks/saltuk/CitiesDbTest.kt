@@ -5,15 +5,15 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 import java.io.File
 import java.sql.DriverManager
-import java.util.zip.GZIPInputStream
+import org.tukaani.xz.XZInputStream
 
 /** اختبارات قاعدة المدن المرفقة (app/src/main/assets/cities.db) عبر SQLite مباشرة. */
 class CitiesDbTest {
-    // القاعدة مضغوطة gzip في الأصول؛ تُفك إلى ملف مؤقت للاختبار
+    // القاعدة مضغوطة xz في الأصول؛ تُفك إلى ملف مؤقت للاختبار
     private val dbFile: File by lazy {
         val gz = listOf("src/main/assets/citiesdb.bin", "app/src/main/assets/citiesdb.bin").map(::File).first { it.exists() }
         val out = File.createTempFile("cities-test", ".db")
-        GZIPInputStream(gz.inputStream()).use { g -> out.outputStream().use { g.copyTo(it) } }
+        XZInputStream(gz.inputStream().buffered()).use { g -> out.outputStream().use { g.copyTo(it) } }
         out
     }
 
