@@ -14,6 +14,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.*
+import androidx.compose.material.icons.automirrored.filled.OpenInNew
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -21,6 +22,10 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.hilt.navigation.compose.hiltViewModel
 import com.zapks.saltuk.R
 import com.zapks.saltuk.ui.*
@@ -55,7 +60,6 @@ fun QaCategoriesScreen(onSearch: () -> Unit, onBookmarks: () -> Unit, onCategory
     Scaffold(
         topBar = {
             SaltukTopBar(stringResource(R.string.qa_title), actions = {
-                IconButton(onClick = onSearch) { Icon(Icons.Filled.Search, stringResource(R.string.qa_search_title), tint = Primary) }
                 IconButton(onClick = onBookmarks) { Icon(Icons.Filled.Bookmarks, stringResource(R.string.qa_bookmarks_title), tint = Primary) }
             })
         }, containerColor = Surface
@@ -64,17 +68,17 @@ fun QaCategoriesScreen(onSearch: () -> Unit, onBookmarks: () -> Unit, onCategory
             if (st.sample) item { SampleBanner() }
             item {
                 Surface(
-                    Modifier.fillMaxWidth().padding(16.dp).heightIn(min = 52.dp).clickable(onClick = onSearch),
+                    Modifier.fillMaxWidth().padding(Spacing.page).heightIn(min = 52.dp).clickable(role = androidx.compose.ui.semantics.Role.Button, onClick = onSearch).testTag("qa_search_field"),
                     shape = CircleShape, color = Color.White, border = BorderStroke(1.dp, OutlineVariant)
                 ) {
-                    Row(Modifier.padding(horizontal = 16.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                    Row(Modifier.padding(horizontal = Spacing.page), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                         Icon(Icons.Filled.Search, null, tint = Outline)
                         Text(stringResource(R.string.qa_search_hint), color = Outline, style = MaterialTheme.typography.bodyLarge)
                     }
                 }
             }
             item {
-                Row(Modifier.padding(horizontal = 16.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                Row(Modifier.padding(horizontal = Spacing.page), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                     StatCard(stringResource(R.string.qa_stat_questions), digits(st.total), Modifier.weight(1f))
                     StatCard(stringResource(R.string.qa_stat_categories), digits(st.tree.size), Modifier.weight(1f))
                 }
@@ -94,7 +98,7 @@ private fun CategoryRow(node: CategoryNode, ar: Boolean, onCategory: (String) ->
             Modifier.fillMaxWidth().heightIn(min = 56.dp).clickable { if (hasKids) open = !open else onCategory(node.cat.id) },
             shape = RoundedCornerShape(16.dp), color = Color.White, border = BorderStroke(1.dp, OutlineVariant)
         ) {
-            Row(Modifier.padding(horizontal = 16.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+            Row(Modifier.padding(horizontal = Spacing.page), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                 Text(categoryTitle(node.cat, ar), Modifier.weight(1f), style = contentStyle(MaterialTheme.typography.titleMedium), color = OnSurface)
                 CountChip(node.count)
                 if (hasKids) Icon(if (open) Icons.Filled.ExpandLess else Icons.Filled.ExpandMore, null, tint = Primary)
@@ -103,7 +107,7 @@ private fun CategoryRow(node: CategoryNode, ar: Boolean, onCategory: (String) ->
         if (open && hasKids) {
             Text(
                 stringResource(R.string.qa_view_all, categoryTitle(node.cat, ar)),
-                Modifier.fillMaxWidth().heightIn(min = 48.dp).clickable { onCategory(node.cat.id) }.padding(horizontal = 16.dp, vertical = 12.dp),
+                Modifier.fillMaxWidth().heightIn(min = 48.dp).clickable { onCategory(node.cat.id) }.padding(horizontal = Spacing.page, vertical = 12.dp),
                 style = MaterialTheme.typography.labelLarge, color = Primary
             )
             node.children.forEach { CategoryRow(it, ar, onCategory, depth + 1) }
@@ -118,15 +122,17 @@ fun QaSearchScreen(onBack: () -> Unit, onQuestion: (String) -> Unit, onCategory:
     val st by vm.state.collectAsState()
     val q by vm.queryText.collectAsState()
     val ar = isArabic()
+    // الحقل نفسه، يأخذ التركيز فور فتح الشاشة
+    val focus = remember { androidx.compose.ui.focus.FocusRequester() }
+    LaunchedEffect(Unit) { runCatching { focus.requestFocus() } }
     Scaffold(topBar = { SaltukTopBar(stringResource(R.string.qa_search_title), onBack) }, containerColor = Surface) { pad ->
         LazyColumn(Modifier.padding(pad).fillMaxSize(), contentPadding = PaddingValues(bottom = 24.dp)) {
             if (st.sample) item { SampleBanner() }
             item {
                 OutlinedTextField(
                     value = q, onValueChange = vm::setQuery, singleLine = true, shape = CircleShape,
-                    modifier = Modifier.fillMaxWidth().padding(16.dp),
+                    modifier = Modifier.fillMaxWidth().padding(Spacing.page).focusRequester(focus).testTag("qa_search_input"),
                     placeholder = { Text(stringResource(R.string.qa_search_hint)) },
-                    leadingIcon = { Icon(Icons.Filled.Search, null) },
                     trailingIcon = { if (q.isNotEmpty()) IconButton(onClick = { vm.setQuery("") }) { Icon(Icons.Filled.Close, stringResource(R.string.qa_clear)) } }
                 )
             }
@@ -136,7 +142,7 @@ fun QaSearchScreen(onBack: () -> Unit, onQuestion: (String) -> Unit, onCategory:
             } else if (st.results.isEmpty()) {
                 item { EmptyState(stringResource(R.string.qa_no_results), stringResource(R.string.qa_browse)) { vm.setQuery("") } }
             } else {
-                item { Text(com.zapks.saltuk.ui.digits(stringResource(R.string.qa_results_count, st.results.size)), Modifier.padding(horizontal = 16.dp, vertical = 4.dp), style = MaterialTheme.typography.labelMedium, color = OnSurfaceVariant) }
+                item { Text(com.zapks.saltuk.ui.digits(stringResource(R.string.qa_results_count, st.results.size)), Modifier.padding(horizontal = Spacing.page, vertical = 4.dp), style = MaterialTheme.typography.labelMedium, color = OnSurfaceVariant) }
                 items(st.results, key = { it.id }) { r -> QuestionCard(r, st.titles, ar, null, null, { onQuestion(r.id) }) }
             }
         }
@@ -157,7 +163,7 @@ fun QaCategoryScreen(onBack: () -> Unit, onSearch: () -> Unit, onQuestion: (Stri
         LazyColumn(Modifier.padding(pad).fillMaxSize(), contentPadding = PaddingValues(bottom = 24.dp)) {
             if (st.sample) item { SampleBanner() }
             if (st.children.isNotEmpty()) item {
-                Row(Modifier.horizontalScroll(rememberScrollState()).padding(horizontal = 16.dp, vertical = 8.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                Row(Modifier.horizontalScroll(rememberScrollState()).padding(horizontal = Spacing.page, vertical = 8.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     FilterChip(sel == null, { vm.choose(null) }, label = { Text(stringResource(R.string.qa_filter_all)) })
                     st.children.forEach { c ->
                         FilterChip(sel == c.cat.id, { vm.choose(c.cat.id) }, label = { Text(categoryTitle(c.cat, ar) + " (" + digits(c.count) + ")") })
@@ -166,7 +172,7 @@ fun QaCategoryScreen(onBack: () -> Unit, onSearch: () -> Unit, onQuestion: (Stri
             }
             item {
                 val shown = categoryTitle(st.titles[sel ?: ""] ?: st.category, ar)
-                Text(com.zapks.saltuk.ui.digits(stringResource(R.string.qa_showing, st.questions.size, shown)), Modifier.padding(horizontal = 16.dp, vertical = 4.dp), style = MaterialTheme.typography.labelMedium, color = OnSurfaceVariant)
+                Text(com.zapks.saltuk.ui.digits(stringResource(R.string.qa_showing, st.questions.size, shown)), Modifier.padding(horizontal = Spacing.page, vertical = 4.dp), style = MaterialTheme.typography.labelMedium, color = OnSurfaceVariant)
             }
             if (st.questions.isEmpty()) item { EmptyState(stringResource(R.string.qa_empty_category)) }
             items(st.questions, key = { it.id }) { q ->
@@ -185,15 +191,6 @@ private fun TextCard(label: String, picked: PickedText, ar: Boolean, modifier: M
             if (picked.isArabicFallback) Text(stringResource(R.string.qa_arabic_fallback), style = MaterialTheme.typography.labelSmall, color = Outline)
             Text(picked.text, style = contentStyle(), color = OnSurface)
         }
-    }
-}
-
-@Composable
-private fun SourceRow(label: String, value: String) {
-    if (value.isBlank()) return // الحقول الفارغة تُخفى
-    Column(Modifier.padding(vertical = 4.dp)) {
-        Text(label, style = MaterialTheme.typography.labelSmall, color = Outline)
-        Text(value, style = contentStyle(MaterialTheme.typography.bodyMedium), color = OnSurface)
     }
 }
 
@@ -232,72 +229,95 @@ fun QaQuestionScreen(onBack: () -> Unit, onQuestion: (String) -> Unit, vm: QaQue
         val answers = remember(q.madhabAnswersJson) { QaJson.answersFromJson(q.madhabAnswersJson) }
         Column(Modifier.padding(pad).fillMaxSize().verticalScroll(rememberScrollState()).padding(bottom = 24.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
             if (st.sample) SampleBanner()
-            Column(Modifier.padding(horizontal = 16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            Column(Modifier.padding(horizontal = Spacing.page), verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 @OptIn(ExperimentalLayoutApi::class)
                 FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                     q.madhabList().forEach { MadhabBadge(it) }
-                    if (q.reviewStatus != "reviewed") UnreviewedBadge()
                 }
                 Text(questionTitle(q, ar), style = contentStyle(MaterialTheme.typography.headlineSmall), color = OnSurface)
                 val path = pathText(q, st.titles, ar)
-                if (path.isNotBlank()) Text(path, style = contentStyle(MaterialTheme.typography.bodySmall), color = Primary)
+                if (path.isNotBlank()) Text(path, style = contentStyle(MaterialTheme.typography.bodySmall), color = AccessibleTeal)
                 if (short != null) TextCard(stringResource(R.string.qa_short_answer), short, ar, container = SecondaryContainer.copy(alpha = 0.5f))
-                if (detail != null) {
-                    Surface(Modifier.fillMaxWidth(), shape = RoundedCornerShape(20.dp), color = Color.White, border = BorderStroke(1.dp, OutlineVariant)) {
-                        Column(Modifier.animateContentSize()) {
-                            Row(Modifier.fillMaxWidth().heightIn(min = 56.dp).clickable { detailOpen = !detailOpen }.padding(horizontal = 16.dp), verticalAlignment = Alignment.CenterVertically) {
-                                Text(stringResource(R.string.qa_detailed_answer), Modifier.weight(1f), style = MaterialTheme.typography.titleMedium, color = Primary)
-                                Icon(if (detailOpen) Icons.Filled.ExpandLess else Icons.Filled.ExpandMore, null, tint = Primary)
-                            }
-                            if (detailOpen) {
-                                if (detail.isArabicFallback) Text(stringResource(R.string.qa_arabic_fallback), Modifier.padding(horizontal = 16.dp), style = MaterialTheme.typography.labelSmall, color = Outline)
-                                Text(detail.text, Modifier.padding(16.dp), style = contentStyle(), color = OnSurface)
-                            }
-                        }
-                    }
-                }
-                if (listOf(q.sourceTitle, q.sourceReference, q.reviewer, q.reviewedDate).any { it.isNotBlank() }) {
-                    Surface(Modifier.fillMaxWidth(), shape = RoundedCornerShape(20.dp), color = Color.White, border = BorderStroke(1.dp, OutlineVariant)) {
-                        Column(Modifier.padding(16.dp)) {
-                            Text(stringResource(R.string.qa_source_card), style = MaterialTheme.typography.labelMedium, color = Primary)
-                            SourceRow(stringResource(R.string.qa_source), q.sourceTitle)
-                            SourceRow(stringResource(R.string.qa_reference), q.sourceReference)
-                            SourceRow(stringResource(R.string.qa_madhab), q.madhabList().map { madhabLabel(it) }.joinToString("، "))
-                            SourceRow(stringResource(R.string.qa_reviewer), q.reviewer)
-                            SourceRow(stringResource(R.string.qa_reviewed_date), q.reviewedDate)
-                        }
-                    }
-                }
+                // الشارة: غير مراجَع، أو اسم المراجع وتاريخه عند وجودهما
             }
-            if (answers.isNotEmpty()) {
-                Text(stringResource(R.string.qa_compare_title), Modifier.padding(horizontal = 16.dp), style = MaterialTheme.typography.titleMedium, color = Primary)
-                Row(Modifier.horizontalScroll(rememberScrollState()).padding(horizontal = 16.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                    answers.forEach { a -> MadhabCard(a, ar) }
+            // بطاقة لكل مذهب عند وجود أجوبة منفصلة، وإلا بطاقة واحدة (عام أو المذهب المذكور)
+            Column(Modifier.padding(horizontal = Spacing.page), verticalArrangement = Arrangement.spacedBy(Spacing.cardGap)) {
+                if (answers.isNotEmpty()) {
+                    Text(stringResource(R.string.qa_compare_title), style = MaterialTheme.typography.titleMedium, color = AccessibleTeal)
+                    if (detail != null) AnswerCard(generalTitle(q), detail, null, q.sourceTitle, q.sourceReference, ar)
+                    answers.forEach { a ->
+                        AnswerCard(madhabLabel(a.madhab), pickText(a.answerDetailAr, a.answerDetailEn, ar) ?: pickText(a.answerShortAr, a.answerShortEn, ar),
+                            pickText(a.answerShortAr, a.answerShortEn, ar).takeIf { a.answerDetailAr.isNotBlank() || a.answerDetailEn.isNotBlank() },
+                            a.sourceTitle, a.sourceReference, ar)
+                    }
+                } else if (detail != null || q.sourceTitle.isNotBlank() || q.sourceReference.isNotBlank()) {
+                    AnswerCard(generalTitle(q), detail, null, q.sourceTitle, q.sourceReference, ar)
                 }
+                ReviewLine(q)
             }
             if (st.related.isNotEmpty()) {
-                Text(stringResource(R.string.qa_related), Modifier.padding(horizontal = 16.dp), style = MaterialTheme.typography.titleMedium, color = Primary)
+                Text(stringResource(R.string.qa_related), Modifier.padding(horizontal = Spacing.page), style = MaterialTheme.typography.titleMedium, color = Primary)
                 st.related.forEach { r -> QuestionCard(r, st.titles, ar, null, null, { onQuestion(r.id) }) }
             }
             Text(
                 stringResource(R.string.qa_note) + if (!ar) "\n" + stringResource(R.string.qa_note_en) else "",
-                Modifier.padding(horizontal = 16.dp), style = MaterialTheme.typography.bodySmall, color = OnSurfaceVariant
+                Modifier.padding(horizontal = Spacing.page), style = MaterialTheme.typography.bodySmall, color = OnSurfaceVariant
             )
         }
     }
 }
 
+/** عنوان البطاقة الوحيدة: «عام» للسؤال العام، وإلا أسماء المذاهب المذكورة. */
 @Composable
-private fun MadhabCard(a: MadhabAnswer, ar: Boolean) {
-    val short = pickText(a.answerShortAr, a.answerShortEn, ar)
-    val detail = pickText(a.answerDetailAr, a.answerDetailEn, ar)
-    Surface(Modifier.width(280.dp), shape = RoundedCornerShape(20.dp), color = Color.White, border = BorderStroke(1.dp, OutlineVariant)) {
-        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-            MadhabBadge(a.madhab)
-            if (short != null) Text(short.text, style = contentStyle(MaterialTheme.typography.titleSmall), color = OnSurface)
-            if (detail != null) Text(detail.text, style = contentStyle(MaterialTheme.typography.bodyMedium), color = OnSurface)
-            SourceRow(stringResource(R.string.qa_source), a.sourceTitle)
-            SourceRow(stringResource(R.string.qa_reference), a.sourceReference)
+private fun generalTitle(q: QuestionEntity): String {
+    val m = q.madhabList()
+    return if (m.isEmpty() || m == listOf("general")) madhabLabel("general") else m.map { madhabLabel(it) }.joinToString("، ")
+}
+
+/** بطاقة جواب واحدة: اسم المذهب في الرأس ثم الجواب ثم المصدر. الحقول الفارغة تُخفى، ولا يُعلَّم مذهب بأنه الصحيح. */
+@Composable
+private fun AnswerCard(title: String, main: PickedText?, lead: PickedText?, sourceTitle: String, sourceReference: String, ar: Boolean) {
+    val src = parseSource(sourceReference)
+    val ctx = LocalContext.current
+    if (main == null && lead == null && sourceTitle.isBlank() && src.text.isBlank() && src.httpsUrl == null) return
+    Surface(Modifier.fillMaxWidth(), shape = RoundedCornerShape(20.dp), color = Color.White, border = BorderStroke(1.dp, OutlineVariant)) {
+        Column(Modifier.padding(Spacing.l), verticalArrangement = Arrangement.spacedBy(Spacing.s)) {
+            Text(title, style = MaterialTheme.typography.titleMedium, color = AccessibleTeal)
+            if (lead != null) Text(lead.text, style = contentStyle(MaterialTheme.typography.titleSmall), color = OnSurface)
+            if (main != null) {
+                if (main.isArabicFallback) Text(stringResource(R.string.qa_arabic_fallback), style = MaterialTheme.typography.labelSmall, color = OnSurfaceVariant)
+                Text(main.text, style = contentStyle(), color = OnSurface)
+            }
+            if (sourceTitle.isNotBlank() || src.text.isNotBlank() || src.httpsUrl != null) {
+                HorizontalDivider(color = OutlineVariant)
+                Text(stringResource(R.string.qa_source), style = MaterialTheme.typography.labelMedium, color = OnSurfaceVariant)
+                // عنوان المصدر كاملاً بلا اقتطاع وبحجم 14sp على الأقل
+                if (sourceTitle.isNotBlank()) Text(sourceTitle, style = contentStyle(MaterialTheme.typography.bodyMedium), color = OnSurface)
+                if (src.text.isNotBlank()) Text(src.text, style = contentStyle(MaterialTheme.typography.bodyMedium), color = OnSurfaceVariant)
+                if (src.httpsUrl != null) {
+                    OutlinedButton(
+                        onClick = { runCatching { ctx.startActivity(Intent(Intent.ACTION_VIEW, android.net.Uri.parse(src.httpsUrl)).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) } },
+                        modifier = Modifier.heightIn(min = 48.dp)
+                    ) {
+                        Icon(Icons.AutoMirrored.Filled.OpenInNew, null, Modifier.size(18.dp))
+                        Spacer(Modifier.width(Spacing.s))
+                        Text(stringResource(R.string.qa_open_source))
+                    }
+                }
+            }
+        }
+    }
+}
+
+/** سطر المراجعة: الشارة وحدها، مع المراجع والتاريخ كنص عادي (14sp) عند وجودهما. */
+@Composable
+private fun ReviewLine(q: QuestionEntity) {
+    val badge = reviewBadge(q.reviewer, q.reviewedDate, q.placeholder)
+    Column(verticalArrangement = Arrangement.spacedBy(Spacing.xs)) {
+        ReviewBadgeView(badge)
+        if (badge is ReviewBadge.Reviewed) {
+            Text(stringResource(R.string.qa_reviewer) + ": " + badge.reviewer, style = MaterialTheme.typography.bodyMedium, color = OnSurface)
+            Text(stringResource(R.string.qa_reviewed_date) + ": " + digits(badge.date), style = MaterialTheme.typography.bodyMedium, color = OnSurface)
         }
     }
 }

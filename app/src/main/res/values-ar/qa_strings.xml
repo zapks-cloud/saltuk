@@ -42,6 +42,10 @@
     <string name="qa_bookmarks_empty">لا توجد أسئلة محفوظة.</string>
     <string name="qa_saved_ago">حُفظ %1$s</string>
     <string name="qa_note">هذه المعلومات للتعلم العام. للمسائل الخاصة والمعقدة، راجع أهل العلم.</string>
-    <string name="qa_sample_banner">بيانات تجريبية للاختبار (Sample Data) — النتائج المعروضة لغرض المعاينة.</string>
+    <string name="qa_sample_banner">بيانات تجريبية</string>
     <string name="qa_unreviewed_badge">غير مراجَع من أهل العلم</string>
+    <string name="qa_reviewed_by">راجعه %1$s بتاريخ %2$s</string>
+    <string name="qa_madhab_desc">المذهب: %1$s</string>
+    <string name="qa_filter_desc">تصفية حسب %1$s</string>
+    <string name="qa_open_source">فتح المصدر</string>
 </resources>

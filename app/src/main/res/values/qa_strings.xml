@@ -43,6 +43,10 @@
     <string name="qa_saved_ago">Saved %1$s</string>
     <string name="qa_note">هذه المعلومات للتعلم العام. للمسائل الخاصة والمعقدة، راجع أهل العلم.</string>
     <string name="qa_note_en">This information is for general learning. For specific or complex matters, consult people of knowledge.</string>
-    <string name="qa_sample_banner">بيانات تجريبية للاختبار (Sample Data) — النتائج المعروضة لغرض المعاينة.</string>
+    <string name="qa_sample_banner">Sample data</string>
     <string name="qa_unreviewed_badge">Not yet reviewed by scholars</string>
+    <string name="qa_reviewed_by">Reviewed by %1$s on %2$s</string>
+    <string name="qa_madhab_desc">School of thought: %1$s</string>
+    <string name="qa_filter_desc">Filter by %1$s</string>
+    <string name="qa_open_source">Open source</string>
 </resources>

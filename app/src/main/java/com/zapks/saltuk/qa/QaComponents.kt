@@ -22,6 +22,15 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.style.TextDirection
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import androidx.compose.foundation.lazy.LazyRow
+import androidx.compose.foundation.lazy.items
+import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.role
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.material.icons.filled.Verified
+import com.zapks.saltuk.ui.digits
 import com.zapks.saltuk.R
 import com.zapks.saltuk.ui.theme.*
 
@@ -50,46 +59,70 @@ fun questionTitle(q: QuestionEntity, ar: Boolean): String =
 fun pathText(q: QuestionEntity, titles: Map<String, CategoryEntity>, ar: Boolean): String =
     q.pathIds().joinToString("  ›  ") { categoryTitle(titles[it], ar, it) }
 
-/** شريط البيانات التجريبية: يظهر كلما حُمّلت مدخلات placeholder. */
+/** شريط البيانات التجريبية: يظهر كلما حُمّلت مدخلات placeholder، في نسخة debug فقط. */
 @Composable
-fun SampleBanner() {
+fun SampleBanner(hasPlaceholder: Boolean = true, isDebug: Boolean = com.zapks.saltuk.BuildConfig.DEBUG) {
+    if (!shouldShowSampleBanner(hasPlaceholder, isDebug)) return
     Row(
-        Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp)
-            .background(Color(0xFFFFDDB8), RoundedCornerShape(16.dp)).padding(12.dp),
-        verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)
+        Modifier.fillMaxWidth().padding(horizontal = Spacing.page, vertical = Spacing.s).testTag("sample_banner")
+            .background(Color(0xFFFFDDB8), RoundedCornerShape(16.dp)).padding(Spacing.m),
+        verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Spacing.m)
     ) {
-        Icon(Icons.Filled.Info, null, tint = Tertiary)
+        Icon(Icons.Filled.Info, null, tint = Color(0xFF7A4A00))
         Text(stringResource(R.string.qa_sample_banner), style = MaterialTheme.typography.bodyMedium, color = Color(0xFF2C1600))
     }
 }
 
-
-/** شارة «غير مراجَع»: تظهر على كل فتوى لم يراجعها عالم بعد (review_status != reviewed). */
+/** شارة المراجعة: لون محايد، ولون تنبيه فقط للبيانات التجريبية. تعرض المراجع والتاريخ عند وجودهما. */
 @Composable
-fun UnreviewedBadge() {
-    Surface(shape = CircleShape, color = Color(0xFFFFDDB8)) {
-        Row(Modifier.padding(horizontal = 10.dp, vertical = 2.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-            Icon(Icons.Filled.Info, null, Modifier.size(12.dp), tint = Color(0xFF7A4A00))
-            Text(stringResource(R.string.qa_unreviewed_badge), style = MaterialTheme.typography.labelSmall, color = Color(0xFF2C1600))
+fun ReviewBadgeView(state: ReviewBadge) {
+    val (container, content, icon) = when (state) {
+        ReviewBadge.Placeholder -> Triple(Color(0xFFFFDDB8), Color(0xFF2C1600), Icons.Filled.Info)
+        ReviewBadge.Unreviewed -> Triple(SurfaceHighest, InkText, Icons.Filled.Info)
+        is ReviewBadge.Reviewed -> Triple(SecondaryContainer, Color(0xFF00201D), Icons.Filled.Verified)
+    }
+    val label = when (state) {
+        ReviewBadge.Placeholder -> stringResource(R.string.qa_sample_banner)
+        ReviewBadge.Unreviewed -> stringResource(R.string.qa_unreviewed_badge)
+        is ReviewBadge.Reviewed -> stringResource(R.string.qa_reviewed_by, state.reviewer, digits(state.date))
+    }
+    Surface(shape = CircleShape, color = container) {
+        Row(Modifier.padding(horizontal = 10.dp, vertical = 4.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+            Icon(icon, null, Modifier.size(14.dp), tint = content)
+            Text(label, style = MaterialTheme.typography.labelSmall, color = content)
         }
     }
 }
 
 @Composable
 fun MadhabBadge(id: String) {
-    Surface(shape = CircleShape, color = SecondaryContainer) {
-        Text(madhabLabel(id), Modifier.padding(horizontal = 10.dp, vertical = 2.dp), style = MaterialTheme.typography.labelSmall, color = Color(0xFF00201D))
+    val label = madhabLabel(id)
+    val desc = stringResource(R.string.qa_madhab_desc, label)
+    Surface(shape = CircleShape, color = SecondaryContainer, modifier = Modifier.semantics { contentDescription = desc }) {
+        Text(label, Modifier.padding(horizontal = 10.dp, vertical = 2.dp), style = MaterialTheme.typography.labelSmall, color = Color(0xFF00201D))
     }
 }
 
-/** شرائح تصفية المذهب: الكل ثم المذاهب. */
-@OptIn(ExperimentalLayoutApi::class)
+/** شرائح تصفية المذهب في صف أفقي قابل للتمرير: الكل، عام، حنفي، مالكي، شافعي، حنبلي. */
 @Composable
 fun MadhabFilterRow(selected: String?, onSelect: (String?) -> Unit) {
-    FlowRow(Modifier.fillMaxWidth().padding(horizontal = 16.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-        FilterChip(selected == null, { onSelect(null) }, label = { Text(stringResource(R.string.qa_filter_all)) })
-        MADHABS.forEach { m -> FilterChip(selected == m, { onSelect(m) }, label = { Text(madhabLabel(m)) }) }
+    val all = stringResource(R.string.qa_filter_all)
+    LazyRow(Modifier.fillMaxWidth().testTag("madhab_chips"), contentPadding = PaddingValues(horizontal = Spacing.page), horizontalArrangement = Arrangement.spacedBy(Spacing.s)) {
+        item(key = "all") { MadhabChip(all, selected == null) { onSelect(null) } }
+        items(MADHABS, key = { it }) { m -> MadhabChip(madhabLabel(m), selected == m) { onSelect(m) } }
     }
+}
+
+@Composable
+private fun MadhabChip(label: String, selected: Boolean, onClick: () -> Unit) {
+    val desc = stringResource(R.string.qa_filter_desc, label)
+    FilterChip(
+        selected, onClick, label = { Text(label, maxLines = 1) },
+        // حجم الشريحة يمنح هدف لمس 48dp على الأقل (الحد الأدنى للمكوّنات التفاعلية في Material 3)
+        modifier = Modifier.heightIn(min = 48.dp).semantics { contentDescription = desc },
+        colors = FilterChipDefaults.filterChipColors(selectedContainerColor = Primary, selectedLabelColor = Color.White),
+        border = FilterChipDefaults.filterChipBorder(enabled = true, selected = selected, borderColor = Outline, selectedBorderColor = Primary)
+    )
 }
 
 @Composable
@@ -106,7 +139,7 @@ fun QuestionCard(
     bookmarked: Boolean?, onBookmark: (() -> Unit)?, onClick: () -> Unit, footer: String? = null
 ) {
     Surface(
-        Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 6.dp).clickable(role = Role.Button, onClick = onClick),
+        Modifier.fillMaxWidth().padding(horizontal = Spacing.page, vertical = Spacing.cardGap / 2).clickable(role = Role.Button, onClick = onClick),
         shape = RoundedCornerShape(20.dp), color = Color.White, border = BorderStroke(1.dp, OutlineVariant), tonalElevation = 0.dp
     ) {
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -116,7 +149,7 @@ fun QuestionCard(
                     q.madhabList().forEach { MadhabBadge(it) }
                 }
                 if (onBookmark != null && bookmarked != null) {
-                    IconButton(onClick = onBookmark) {
+                    IconButton(onClick = onBookmark, modifier = Modifier.semantics { role = Role.Button }) {
                         Icon(
                             if (bookmarked) Icons.Filled.Bookmark else Icons.Filled.BookmarkBorder,
                             stringResource(if (bookmarked) R.string.qa_bookmark_remove else R.string.qa_bookmark_add),
@@ -127,7 +160,7 @@ fun QuestionCard(
             }
             Text(questionTitle(q, ar), style = contentStyle(MaterialTheme.typography.titleMedium), color = OnSurface)
             val path = pathText(q, titles, ar)
-            if (path.isNotBlank()) Text(path, style = contentStyle(MaterialTheme.typography.bodySmall), color = Primary)
+            if (path.isNotBlank()) Text(path, style = contentStyle(MaterialTheme.typography.bodySmall.copy(fontSize = 14.sp)), color = AccessibleTeal)
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Text(footer ?: stringResource(R.string.qa_show_answer), Modifier.weight(1f), style = MaterialTheme.typography.labelMedium, color = OnSurfaceVariant)
                 Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, stringResource(R.string.qa_open_question), tint = Primary)
