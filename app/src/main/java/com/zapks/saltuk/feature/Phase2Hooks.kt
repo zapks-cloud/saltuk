@@ -19,6 +19,8 @@ object Phase2Hooks {
     /** هل سيشغّل الأذان لهذه الصلاة؟ (إن كان كذلك لا يُعرض إشعار المرحلة الأولى حتى لا يتكرر) */
     fun adhanFor(ctx: Context, p2: Phase2Settings, prayer: Prayer, advance: Int): String? {
         if (!FeatureFlags.ADHAN || advance != 0) return null
+        // الجمعة: إن عُطّل أذان الجمعة يظهر إشعار عادي بدل الأذان
+        if (prayer == Prayer.DHUHR && !p2.adhanFriday && java.time.LocalDate.now().dayOfWeek == java.time.DayOfWeek.FRIDAY) return null
         val id = p2.adhanIds[prayer] ?: return null
         return id.takeIf { AdhanManifest.find(ctx, it) != null }
     }
@@ -26,7 +28,7 @@ object Phase2Hooks {
     /** يُستدعى من مستقبل تنبيه الصلاة عند وقت الصلاة نفسه. */
     fun onPrayerTime(ctx: Context, p2: Phase2Settings, prayer: Prayer, advance: Int) {
         if (advance != 0 || prayer == Prayer.SUNRISE) return
-        adhanFor(ctx, p2, prayer, advance)?.let { AdhanPlayerService.play(ctx, it, prayer) }
+        adhanFor(ctx, p2, prayer, advance)?.let { AdhanPlayerService.play(ctx, it, prayer, false, p2.adhanVolume / 100f, p2.adhanInSilent) }
         if (FeatureFlags.SILENT_MODE && p2.silentEnabled) SilentModeController(ctx).onPrayerStart(p2.silentType, p2.silentWindowMin)
     }
 }

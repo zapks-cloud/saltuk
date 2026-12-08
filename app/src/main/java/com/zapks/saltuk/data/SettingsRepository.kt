@@ -6,6 +6,7 @@ import com.batoulapps.adhan.HighLatitudeRule
 import com.zapks.saltuk.domain.AlertType
 import com.zapks.saltuk.domain.AppSettings
 import com.zapks.saltuk.domain.Prayer
+import com.zapks.saltuk.domain.PrayerReminder
 import com.zapks.saltuk.domain.PrayerAlert
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.flow.Flow
@@ -52,7 +53,15 @@ class SettingsRepository @Inject constructor(
                 advanceMinutes = str("n_${p.name}_adv")?.toIntOrNull() ?: d.advanceMinutes
             )
         }
+        val reminders = Prayer.values().associateWith { p ->
+            PrayerReminder(
+                on = p != Prayer.SUNRISE && str("rem_${p.name}_on") == "1",
+                minutes = str("rem_${p.name}_min")?.toIntOrNull()?.coerceIn(1, 120) ?: 10
+            )
+        }
         return AppSettings(
+            reminders = reminders,
+            reminderType = str("rem_type")?.let { runCatching { AlertType.valueOf(it) }.getOrNull() } ?: AlertType.SOUND,
             language = str(KEY_LANG) ?: "ar",
             method = str(KEY_METHOD)?.let { runCatching { CalculationMethod.valueOf(it) }.getOrNull() },
             fajrAngle = str(KEY_FAJR)?.toDoubleOrNull(),

@@ -36,6 +36,8 @@ object P2Routes {
     const val CONTENT = "p2/content"
     const val CONTENT_ITEM = "p2/content/{id}"
     const val MOSQUES = "p2/mosques"
+    const val ADHAN = "p2/adhan"
+    const val REMINDER = "p2/reminder"
     fun e(s: String) = android.net.Uri.encode(s)
 }
 
@@ -55,7 +57,9 @@ private fun MoreRow(icon: ImageVector, title: String, onClick: () -> Unit) {
 fun MoreScreen(nav: NavHostController) {
     Scaffold(topBar = { SaltukTopBar(stringResource(R.string.nav_more)) }, containerColor = Surface) { pad ->
         Column(Modifier.padding(pad).padding(horizontal = 16.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-            MoreRow(Icons.Filled.NotificationsActive, stringResource(R.string.p2_settings_title)) { nav.navigate(P2Routes.SETTINGS) }
+            MoreRow(Icons.Filled.Campaign, stringResource(R.string.adhan_page_title)) { nav.navigate(P2Routes.ADHAN) }
+            MoreRow(Icons.Filled.NotificationsActive, stringResource(R.string.rem_page_title)) { nav.navigate(P2Routes.REMINDER) }
+            MoreRow(Icons.Filled.Tune, stringResource(R.string.p2_settings_title)) { nav.navigate(P2Routes.SETTINGS) }
             if (FeatureFlags.DHIKR) {
                 MoreRow(Icons.Filled.TouchApp, stringResource(R.string.dhikr_title)) { nav.navigate(P2Routes.DHIKR) }
                 MoreRow(Icons.Filled.MenuBook, stringResource(R.string.content_title)) { nav.navigate(P2Routes.CONTENT) }
@@ -77,5 +81,7 @@ fun NavGraphBuilder.phase2Graph(nav: NavHostController) {
     composable(P2Routes.CONTENT_ITEM, arguments = listOf(navArgument("id") { type = NavType.StringType })) { e ->
         ContentDetailScreen(onBack = { nav.popBackStack() }, itemId = e.arguments?.getString("id").orEmpty())
     }
+    composable(P2Routes.ADHAN) { com.zapks.saltuk.ui.screens.AdhanSettingsScreen(onBack = { nav.popBackStack() }) }
+    composable(P2Routes.REMINDER) { com.zapks.saltuk.ui.screens.ReminderSettingsScreen(onBack = { nav.popBackStack() }) }
     composable(P2Routes.MOSQUES) { MosquesScreen(onBack = { nav.popBackStack() }) }
 }

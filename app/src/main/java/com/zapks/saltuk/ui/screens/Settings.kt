@@ -71,7 +71,7 @@ private val methods = listOf(
 
 /** صف داخل بطاقة داكنة: أيقونة دائرية، عنوان، سطر توضيحي اختياري، وقيمة أو سهم. */
 @Composable
-private fun DarkRow(
+internal fun DarkRow(
     icon: androidx.compose.ui.graphics.vector.ImageVector, title: String,
     sub: String? = null, value: String? = null,
     onClick: (() -> Unit)? = null, trailing: (@Composable () -> Unit)? = null
@@ -107,6 +107,7 @@ private fun DarkRow(
 @Composable
 fun SettingsScreen(
     onNotifications: () -> Unit, onPermissions: () -> Unit, onRefresh: () -> Unit, onUpdate: () -> Unit, onAbout: () -> Unit,
+    onAdhan: () -> Unit = {}, onReminder: () -> Unit = {},
     vm: SettingsViewModel = hiltViewModel()
 ) {
     val s by vm.settings.collectAsState()
@@ -172,6 +173,12 @@ fun SettingsScreen(
             }
             SectionLabel(stringResource(R.string.set_more))
             DarkCard {
+                DarkRow(Icons.Filled.Campaign, stringResource(R.string.adhan_page_title),
+                    sub = stringResource(R.string.adhan_page_sub), onClick = onAdhan)
+                HorizontalDivider(color = Color.White.copy(alpha = 0.12f))
+                DarkRow(Icons.Filled.NotificationsActive, stringResource(R.string.rem_page_title),
+                    sub = stringResource(R.string.rem_page_sub), onClick = onReminder)
+                HorizontalDivider(color = Color.White.copy(alpha = 0.12f))
                 DarkRow(Icons.Filled.Notifications, stringResource(R.string.set_notifications),
                     sub = stringResource(R.string.set_notifications_sub), onClick = onNotifications)
                 HorizontalDivider(color = Color.White.copy(alpha = 0.12f))

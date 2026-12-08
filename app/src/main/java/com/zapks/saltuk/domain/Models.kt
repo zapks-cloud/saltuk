@@ -14,6 +14,9 @@ data class PrayerAlert(
     val advanceMinutes: Int
 )
 
+/** تنبيه قبل الأذان بعدد دقائق: مستقل عن تنبيه وقت الصلاة نفسه. */
+data class PrayerReminder(val on: Boolean = false, val minutes: Int = 10)
+
 data class AppSettings(
     val language: String = "ar",
     /** null = اختيار تلقائي حسب دولة المدينة */
@@ -26,6 +29,10 @@ data class AppSettings(
     val alerts: Map<Prayer, PrayerAlert> = Prayer.values().associateWith {
         PrayerAlert(enabled = it != Prayer.SUNRISE, type = AlertType.NOTIFICATION, advanceMinutes = 0)
     },
+    /** تنبيه بقرب موعد الأذان لكل صلاة (ما عدا الشروق) */
+    val reminders: Map<Prayer, PrayerReminder> = Prayer.values().associateWith { PrayerReminder() },
+    /** نوع تنبيه «بقرب الأذان»: إشعار أو صوت أو صامت */
+    val reminderType: AlertType = AlertType.SOUND,
     /** وقت آخر حساب ناجح بالميلي ثانية، 0 = لم يحدث */
     val lastCalculation: Long = 0L
 )

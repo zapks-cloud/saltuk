@@ -101,11 +101,34 @@ class MosqueRepository @Inject constructor(private val dao: MosqueDao) {
         }
     }
 
+    /**
+     * خوادم Overpass العامة تتباطأ أو تتعطل أحياناً (overpass-api.de قد يستغرق أكثر من 30 ثانية فتنتهي المهلة).
+     * نجرّب عدة خوادم HTTPS بالتتابع، ونقبل فقط ردّ JSON صالحاً فيه "elements".
+     */
+    private val endpoints = listOf(
+        "https://overpass.private.coffee/api/interpreter",
+        "https://overpass-api.de/api/interpreter",
+        "https://overpass.kumi.systems/api/interpreter",
+        "https://maps.mail.ru/osm/tools/overpass/api/interpreter"
+    )
+
     private fun post(query: String): String {
-        val c = URL("https://overpass-api.de/api/interpreter").openConnection() as HttpURLConnection
+        var last: Exception = java.io.IOException("no endpoint")
+        for (ep in endpoints) {
+            try {
+                val body = postTo(ep, query)
+                if (body.trimStart().startsWith("{") && body.contains("\"elements\"")) return body
+                last = java.io.IOException("bad response from $ep")
+            } catch (e: Exception) { last = e }
+        }
+        throw last
+    }
+
+    private fun postTo(endpoint: String, query: String): String {
+        val c = URL(endpoint).openConnection() as HttpURLConnection
         try {
-            c.requestMethod = "POST"; c.doOutput = true; c.connectTimeout = 15000; c.readTimeout = 30000
-            c.setRequestProperty("User-Agent", "SALTUK-Android/1.2 (github.com/zapks-cloud/saltuk)")
+            c.requestMethod = "POST"; c.doOutput = true; c.connectTimeout = 8000; c.readTimeout = 25000
+            c.setRequestProperty("User-Agent", "SALTUK-Android/1.4 (github.com/zapks-cloud/saltuk)")
             c.setRequestProperty("Content-Type", "application/x-www-form-urlencoded")
             c.outputStream.use { it.write(("data=" + URLEncoder.encode(query, "UTF-8")).toByteArray()) }
             if (c.responseCode !in 200..299) throw java.io.IOException("HTTP ${c.responseCode}")

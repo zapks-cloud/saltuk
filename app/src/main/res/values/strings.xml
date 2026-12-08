@@ -191,4 +191,22 @@
     <string name="whatsnew_title">What\'s new in %1$s</string>
     <string name="whatsnew_body_generic">SALATUK was updated successfully. Prayer times and all features work offline as usual.</string>
     <string name="whatsnew_ok">Got it</string>
+    <string name="adhan_page_title">Adhan settings</string>
+    <string name="adhan_page_sub">Adhan on/off and sound per prayer, and volume</string>
+    <string name="rem_page_title">Pre-adhan reminder</string>
+    <string name="rem_page_sub">A reminder before the adhan, with minutes you choose per prayer</string>
+    <string name="adhan_volume">Adhan volume</string>
+    <string name="adhan_in_silent">Play in silent mode</string>
+    <string name="adhan_in_silent_sub">Play the adhan even if the phone is silent or on Do Not Disturb</string>
+    <string name="adhan_enable">Play adhan</string>
+    <string name="adhan_sound_for">%1$s adhan sound</string>
+    <string name="adhan_friday">Jumuah adhan</string>
+    <string name="adhan_friday_sub">When off, a normal notification shows instead of the adhan on Fridays</string>
+    <string name="adhan_pick_sound">Choose adhan sound</string>
+    <string name="rem_enable">Enable reminder</string>
+    <string name="rem_time">Reminder time</string>
+    <string name="rem_before_fmt">%1$s minutes before adhan</string>
+    <string name="rem_sound">Reminder alert type</string>
+    <string name="rem_pick_time">Choose reminder time</string>
+    <string name="adhan_section_fmt">%1$s prayer</string>
 </resources>

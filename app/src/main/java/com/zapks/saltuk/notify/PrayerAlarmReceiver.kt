@@ -27,7 +27,11 @@ class PrayerAlarmReceiver : BroadcastReceiver() {
                 val city = repo.currentCity() ?: return@launch
                 val s = repo.settings.first()
                 val prayer = intent.getStringExtra("prayer")?.let { runCatching { Prayer.valueOf(it) }.getOrNull() }
-                if (prayer != null) {
+                if (prayer != null && intent.getBooleanExtra("reminder", false)) {
+                    // تنبيه «بقرب الأذان»: إشعار فقط بلا أذان
+                    NotificationHelper.show(context, prayer, s.reminderType, intent.getIntExtra("advance", 0),
+                        city.nameAr.takeIf { s.language == "ar" } ?: city.name)
+                } else if (prayer != null) {
                     val a = s.alerts.getValue(prayer)
                     val advance = intent.getIntExtra("advance", 0)
                     val p2 = Phase2Settings.parse(repo.rawPrefsNow())

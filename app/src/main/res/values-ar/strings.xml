@@ -191,4 +191,22 @@
     <string name="whatsnew_title">ما الجديد في %1$s</string>
     <string name="whatsnew_body_generic">تم تحديث صلاتك بنجاح. تعمل المواقيت وكل الميزات دون اتصال كالعادة.</string>
     <string name="whatsnew_ok">حسناً</string>
+    <string name="adhan_page_title">إعدادات الأذان</string>
+    <string name="adhan_page_sub">تشغيل الأذان وصوته لكل صلاة، ومستوى الصوت</string>
+    <string name="rem_page_title">تنبيه بقرب موعد الأذان</string>
+    <string name="rem_page_sub">تذكير قبل الأذان بعدد دقائق تختاره لكل صلاة</string>
+    <string name="adhan_volume">مستوى صوت الأذان</string>
+    <string name="adhan_in_silent">التشغيل في الوضع الصامت</string>
+    <string name="adhan_in_silent_sub">تشغيل الأذان حتى لو كان الهاتف صامتاً أو في وضع عدم الإزعاج</string>
+    <string name="adhan_enable">تشغيل الأذان</string>
+    <string name="adhan_sound_for">صوت أذان %1$s</string>
+    <string name="adhan_friday">أذان لصلاة الجمعة</string>
+    <string name="adhan_friday_sub">عند الإيقاف يظهر إشعار عادي بدل الأذان يوم الجمعة</string>
+    <string name="adhan_pick_sound">اختر صوت الأذان</string>
+    <string name="rem_enable">تشغيل التنبيه</string>
+    <string name="rem_time">وقت التنبيه</string>
+    <string name="rem_before_fmt">%1$s دقيقة قبل الأذان</string>
+    <string name="rem_sound">صوت التنبيه</string>
+    <string name="rem_pick_time">اختر وقت التنبيه</string>
+    <string name="adhan_section_fmt">صلاة %1$s</string>
 </resources>

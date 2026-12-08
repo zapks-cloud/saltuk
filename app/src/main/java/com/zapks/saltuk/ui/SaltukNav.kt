@@ -94,7 +94,8 @@ fun SaltukNav() {
             composable(Routes.TIMETABLE) { TimetableScreen(onNoCity = { nav.navigate(Routes.ERROR) { popUpTo(0) { inclusive = true } } }) }
             composable(Routes.SETTINGS) {
                 SettingsScreen(onNotifications = { nav.navigate(Routes.NOTIFICATIONS) }, onPermissions = { nav.navigate(Routes.PERMISSIONS) },
-                    onRefresh = { nav.navigate(Routes.REFRESH) }, onUpdate = { nav.navigate(Routes.UPDATE) }, onAbout = { nav.navigate(Routes.ABOUT) })
+                    onRefresh = { nav.navigate(Routes.REFRESH) }, onUpdate = { nav.navigate(Routes.UPDATE) }, onAbout = { nav.navigate(Routes.ABOUT) },
+                    onAdhan = { nav.navigate(com.zapks.saltuk.feature.P2Routes.ADHAN) }, onReminder = { nav.navigate(com.zapks.saltuk.feature.P2Routes.REMINDER) })
             }
             qaGraph(nav)
             phase2Graph(nav)

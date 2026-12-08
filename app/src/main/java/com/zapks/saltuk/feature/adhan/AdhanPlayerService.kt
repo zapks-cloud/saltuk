@@ -31,6 +31,8 @@ class AdhanPlayerService : Service() {
     private var player: MediaPlayer? = null
     private var focusRequest: AudioFocusRequest? = null
     private var wasPausedByFocus = false
+    private var volume = 1f
+    private var inSilent = false
     private val audio get() = getSystemService(Context.AUDIO_SERVICE) as AudioManager
 
     private val focusListener = AudioManager.OnAudioFocusChangeListener { change ->
@@ -40,7 +42,7 @@ class AdhanPlayerService : Service() {
             AudioManager.AUDIOFOCUS_LOSS_TRANSIENT -> if (p.isPlaying) { p.pause(); wasPausedByFocus = true }
             AudioManager.AUDIOFOCUS_LOSS -> stopAll()
             AudioManager.AUDIOFOCUS_GAIN -> {
-                p.setVolume(1f, 1f)
+                p.setVolume(volume, volume)
                 if (wasPausedByFocus) { p.start(); wasPausedByFocus = false }
             }
         }
@@ -53,12 +55,14 @@ class AdhanPlayerService : Service() {
         val adhanId = intent?.getStringExtra(EXTRA_ADHAN).orEmpty()
         val prayer = intent?.getStringExtra(EXTRA_PRAYER)?.let { runCatching { Prayer.valueOf(it) }.getOrNull() }
         val preview = intent?.getBooleanExtra(EXTRA_PREVIEW, false) ?: false
+        volume = (intent?.getFloatExtra(EXTRA_VOLUME, 1f) ?: 1f).coerceIn(0.1f, 1f)
+        inSilent = intent?.getBooleanExtra(EXTRA_IN_SILENT, false) ?: false
         val ctx = localized(this)
         val item = AdhanManifest.find(this, adhanId)
         // لا بد من إظهار إشعار الخدمة أولاً حتى لو لم نشغّل شيئاً
         startInForeground(ctx, prayer, preview)
         val nm = getSystemService(NotificationManager::class.java)
-        val dnd = !preview && nm.currentInterruptionFilter.let {
+        val dnd = !preview && !inSilent && nm.currentInterruptionFilter.let {
             it != NotificationManager.INTERRUPTION_FILTER_ALL && it != NotificationManager.INTERRUPTION_FILTER_UNKNOWN
         }
         if (item == null || dnd) { stopAll(); return START_NOT_STICKY }
@@ -98,7 +102,9 @@ class AdhanPlayerService : Service() {
         val p = MediaPlayer()
         player = p
         try {
-            p.setAudioAttributes(AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_MEDIA).setContentType(AudioAttributes.CONTENT_TYPE_MUSIC).build())
+            // عند تفعيل «الوضع الصامت» نستخدم قناة المنبّه ليُسمع الأذان حتى والجهاز صامت
+            p.setAudioAttributes(AudioAttributes.Builder().setUsage(if (inSilent) AudioAttributes.USAGE_ALARM else AudioAttributes.USAGE_MEDIA).setContentType(AudioAttributes.CONTENT_TYPE_MUSIC).build())
+            p.setVolume(volume, volume)
             resources.openRawResourceFd(resId).use { p.setDataSource(it.fileDescriptor, it.startOffset, it.length) }
             p.setOnCompletionListener { stopAll() }
             p.setOnErrorListener { _, _, _ -> stopAll(); true }
@@ -139,13 +145,16 @@ class AdhanPlayerService : Service() {
         const val EXTRA_ADHAN = "adhan"
         const val EXTRA_PRAYER = "prayer"
         const val EXTRA_PREVIEW = "preview"
+        const val EXTRA_VOLUME = "volume"
+        const val EXTRA_IN_SILENT = "in_silent"
         private const val CHANNEL = "adhan_playback"
         private const val NOTIF_ID = 4201
         private val _running = MutableStateFlow(false)
         val running: StateFlow<Boolean> = _running
 
-        fun play(ctx: Context, adhanId: String, prayer: Prayer?, preview: Boolean = false) {
+        fun play(ctx: Context, adhanId: String, prayer: Prayer?, preview: Boolean = false, volume: Float = 1f, inSilent: Boolean = false) {
             val i = Intent(ctx, AdhanPlayerService::class.java).putExtra(EXTRA_ADHAN, adhanId).putExtra(EXTRA_PREVIEW, preview)
+                .putExtra(EXTRA_VOLUME, volume).putExtra(EXTRA_IN_SILENT, inSilent)
             prayer?.let { i.putExtra(EXTRA_PRAYER, it.name) }
             androidx.core.content.ContextCompat.startForegroundService(ctx, i)
         }
