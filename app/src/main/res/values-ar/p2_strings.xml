@@ -120,4 +120,5 @@
     <string name="ready_notif_ok">إشعارات التطبيق مسموحة</string>
     <string name="ready_open">فتح الإعداد</string>
     <string name="ready_close">إغلاق</string>
+    <string name="ready_link_failed">تعذّر فتح إعدادات النظام على هذا الجهاز، افتحها يدوياً من إعدادات الهاتف.</string>
 </resources>

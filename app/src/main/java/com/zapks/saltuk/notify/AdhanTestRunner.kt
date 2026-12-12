@@ -35,8 +35,9 @@ object AdhanTestRunner {
             )
         }
         val name = NotificationHelper.prayerName(ctx, prayer)
-        val open = PendingIntent.getActivity(
-            ctx, 21,
+        // زر الإيقاف في إشعار التجربة موجود دائماً، حتى لو كان قفل الشاشة مفعّلاً
+        val stop = PendingIntent.getService(
+            ctx, 22,
             Intent(ctx, AdhanPlayerService::class.java).setAction(AdhanPlayerService.ACTION_STOP),
             PendingIntent.FLAG_IMMUTABLE
         )
@@ -46,7 +47,7 @@ object AdhanTestRunner {
             .setContentText(ctx.getString(R.string.adhan_test_countdown, COUNTDOWN_SECONDS))
             .setPriority(NotificationCompat.PRIORITY_HIGH)
             .setOngoing(true)
-            .setContentIntent(open)
+            .addAction(0, ctx.getString(R.string.adhan_stop), stop)
             .build()
         nm.notify(TEST_NOTIF_ID, n)
         return name
@@ -59,6 +60,7 @@ object AdhanTestRunner {
         val nm = ctx2.getSystemService(NotificationManager::class.java)
         nm.cancel(TEST_NOTIF_ID)
         if (item == null) return
-        AdhanPlayerService.play(ctx2, item.id, prayer, preview = false)
+        // اختبار: لا يمسّ مواعيد الصلاة ولا حالة آخر تنبيه
+        AdhanPlayerService.play(ctx2, item.id, prayer, preview = false, test = true)
     }
 }

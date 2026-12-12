@@ -37,16 +37,19 @@ private val Gold = ColorProvider(Color(0xFFE9C05C))
 private fun isRtl(ctx: Context) = ctx.resources.configuration.layoutDirection == View.LAYOUT_DIRECTION_RTL
 private fun <T> List<T>.ph(rtl: Boolean) = if (rtl) reversed() else this
 private fun img(id: Int) = ImageProvider(id)
+// سطح بسيط بلون التطبيق الداكن: لا صور ولا زخارف في الودجات
+private val Surface = ColorProvider(Color(0xFF12302D))
+private val SurfaceSoft = ColorProvider(Color(0x33E9C05C))
 private fun open(ctx: Context) = GlanceModifier.clickable(actionStartActivity(Intent(ctx, MainActivity::class.java)))
 
 @Composable
 private fun Card(ctx: Context, bg: Int, content: @Composable () -> Unit) {
-    Box(GlanceModifier.fillMaxSize().background(img(bg)).then(open(ctx))) { content() }
+    Box(GlanceModifier.fillMaxSize().background(Surface).then(open(ctx))) { content() }
 }
 
 @Composable
 private fun Empty(ctx: Context) = Box(
-    GlanceModifier.fillMaxSize().background(img(R.drawable.wbg_next)).then(open(ctx)), contentAlignment = Alignment.Center
+    GlanceModifier.fillMaxSize().background(Surface).then(open(ctx)), contentAlignment = Alignment.Center
 ) { Text(ctx.getString(R.string.widget_no_city), style = TextStyle(color = Cream, fontSize = 13.sp, textAlign = TextAlign.Center)) }
 
 private fun countdownViews(ctx: Context, atMs: Long): RemoteViews {
@@ -105,7 +108,7 @@ class NextPrayerWidget : GlanceAppWidget() {
                     horizontalAlignment = Alignment.CenterHorizontally, verticalAlignment = Alignment.CenterVertically) {
                     Text(snap.nextName, style = TextStyle(color = Cream, fontSize = 18.sp, fontWeight = FontWeight.Bold))
                     Spacer(GlanceModifier.height(2.dp))
-                    Box(GlanceModifier.fillMaxWidth().height(46.dp).background(img(R.drawable.wpill_next)), contentAlignment = Alignment.Center) {
+                    Box(GlanceModifier.fillMaxWidth().height(46.dp).background(SurfaceSoft), contentAlignment = Alignment.Center) {
                         Text(snap.nextTime, style = TextStyle(color = Gold, fontSize = 22.sp, fontWeight = FontWeight.Bold))
                     }
                     Spacer(GlanceModifier.height(2.dp))
@@ -143,7 +146,7 @@ class AllPrayersWidget : GlanceAppWidget() {
                         Box(GlanceModifier.fillMaxWidth().height(1.dp).padding(end = 6.dp).background(Color(0x66F0D98C))) {}
                         snap.today.forEachIndexed { idx, l ->
                             val next = l.name == snap.nextName
-                            val rowMod = GlanceModifier.fillMaxWidth().defaultWeight().let { if (next) it.background(img(R.drawable.wpill_all)) else it }
+                            val rowMod = GlanceModifier.fillMaxWidth().defaultWeight().let { if (next) it.background(SurfaceSoft) else it }
                             Row(rowMod.padding(horizontal = 12.dp), verticalAlignment = Alignment.CenterVertically) {
                                 val time: @Composable RowScope.() -> Unit = {
                                     Box(GlanceModifier.defaultWeight(), contentAlignment = if (rtl) Alignment.CenterEnd else Alignment.CenterStart) {
@@ -178,7 +181,7 @@ class CompactRowWidget : GlanceAppWidget() {
                 Row(GlanceModifier.fillMaxSize().padding(start = 12.dp, end = 12.dp, top = 6.dp, bottom = 6.dp), verticalAlignment = Alignment.CenterVertically) {
                     snap.today.mapIndexed { i, l -> i to l }.ph(rtl).forEach { (i, l) ->
                         val next = l.name == snap.nextName
-                        val mod = GlanceModifier.defaultWeight().fillMaxHeight().let { if (next) it.background(img(R.drawable.wpill_row)) else it }
+                        val mod = GlanceModifier.defaultWeight().fillMaxHeight().let { if (next) it.background(SurfaceSoft) else it }
                         Column(mod, horizontalAlignment = Alignment.CenterHorizontally, verticalAlignment = Alignment.CenterVertically) {
                             Image(img(if (next) R.drawable.wi_dome else RowIcons[i]), null, GlanceModifier.size(20.dp))
                             Spacer(GlanceModifier.height(2.dp))

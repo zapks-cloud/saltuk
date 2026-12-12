@@ -8,6 +8,7 @@ import androidx.activity.ComponentActivity
 import androidx.activity.OnBackPressedCallback
 import androidx.activity.compose.setContent
 import androidx.compose.runtime.*
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.core.view.WindowCompat
 import com.zapks.saltuk.data.SettingsRepository
 import com.zapks.saltuk.domain.Prayer
@@ -61,17 +62,18 @@ class AdhanActivity : ComponentActivity() {
             .settingsRepository()
         val prayer = intent.getStringExtra(AdhanPlayerService.EXTRA_PRAYER)?.let { runCatching { Prayer.valueOf(it) }.getOrNull() }
         val name = prayer?.let { NotificationHelper.prayerName(this, it) } ?: ""
-        val lockEnabled = AdhanLock.isEnabled(this)
-        // أثناء القفل يُستهلك زر الرجوع، ويبقى زر الرئيسية والقائمة والطوارئ كما هي
-        val backCallback = object : OnBackPressedCallback(false) {
+        // أثناء القفل يُستهلك زر الرجوع بكل طرقه، ويبقى زر الرئيسية والقائمة والطوارئ كما هي
+        val backCallback = object : OnBackPressedCallback(AdhanLock.isLockedNow(this)) {
             override fun handleOnBackPressed() { /* لا شيء أثناء القفل */ }
         }
         onBackPressedDispatcher.addCallback(this, backCallback)
         setContent {
             SaltukTheme {
                 val running by AdhanPlayerService.running.collectAsState()
-                val lockedNow by AdhanPlayerService.lockedState.collectAsState()
-                val locked = lockEnabled && lockedNow
+                // نبضة كل ثانية: القفل يُقرأ من التخزين لا من حالة عابرة في الذاكرة
+                var tick by remember { mutableIntStateOf(0) }
+                LaunchedEffect(Unit) { while (true) { delay(1000); tick++ } }
+                val locked = remember(tick) { AdhanLock.isLockedNow(this@AdhanActivity) }
                 var seenRunning by remember { mutableStateOf(false) }
                 // الثيم والأرقام يُقرآن من الإعدادات مباشرة، فأي تغيير يظهر فوراً
                 val prefs by repo.rawPrefs.collectAsState(initial = emptyMap())
@@ -92,7 +94,10 @@ class AdhanActivity : ComponentActivity() {
                 // زر الرجوع يُستهلك فقط أثناء القفل
                 LaunchedEffect(locked) { backCallback.isEnabled = locked }
                 // سقف زمني مستقل في الشاشة: يغلقها حتى لو تعطّلت الخدمة
-                LaunchedEffect(locked) { if (locked) { delay(AdhanLock.MAX_DURATION_MS); finish() } }
+                LaunchedEffect(Unit) {
+                    while (AdhanLock.isLockedNow(this@AdhanActivity)) delay(2000)
+                    if (AdhanLock.isEnabled(this@AdhanActivity)) finish()
+                }
                 PrayerAlertScreen(
                     theme = theme,
                     prayer = prayer,
@@ -103,6 +108,20 @@ class AdhanActivity : ComponentActivity() {
                 )
             }
         }
+    }
+
+    /**
+     * إذا غادر المستخدم الشاشة بالرئيسية أو بسحب التطبيق من التطبيقات الأخيرة أثناء القفل،
+     * تطلب الشاشة من الخدمة إعادتها فوراً. لا تُطلب الإعادة إذا كانت الشاشة تُغلق نفسها،
+     * ولا إذا كانت الشاشة مطفأة.
+     */
+    override fun onPause() {
+        super.onPause()
+        if (isFinishing) return
+        if (!AdhanLock.isLockedNow(this)) return
+        val pm = getSystemService(Context.POWER_SERVICE) as android.os.PowerManager
+        if (!pm.isInteractive) return
+        AdhanPlayerService.requestReturn(this)
     }
 
     /** وقت الصلاة من حساب المواقيت المحلي، بأقرب يوم للّحظة الحالية. */

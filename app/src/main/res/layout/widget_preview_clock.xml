@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- معاينة ثابتة لودجت الساعة في منتقي الودجات: نفس شكل الودجت الحقيقي ببيانات نموذجية -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent" android:layout_height="match_parent"
+    android:background="@drawable/widget_preview_bg" android:orientation="vertical"
+    android:gravity="center" android:padding="12dp">
+    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
+        android:text="15:02" android:textColor="#FFFFFF" android:textSize="30sp" android:textStyle="bold" />
+    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
+        android:text="العصر" android:textColor="#F5B83D" android:textSize="14sp" />
+</LinearLayout>

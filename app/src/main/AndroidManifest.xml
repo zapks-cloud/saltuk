@@ -23,6 +23,7 @@
     <uses-permission android:name="android.permission.USE_FULL_SCREEN_INTENT" />
     <!-- التحكم في وضع الصامت أثناء الصلاة (يمنحه المستخدم من إعدادات النظام) -->
     <uses-permission android:name="android.permission.ACCESS_NOTIFICATION_POLICY" />
+    <uses-permission android:name="android.permission.REQUEST_IGNORE_BATTERY_OPTIMIZATIONS" />
     <!-- اهتزاز خفيف في عدّاد الأذكار -->
     <uses-permission android:name="android.permission.VIBRATE" />
     <!-- لا نحتاج أذونات التخزين -->

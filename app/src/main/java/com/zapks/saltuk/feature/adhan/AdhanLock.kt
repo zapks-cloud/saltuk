@@ -22,6 +22,25 @@ object AdhanLock {
     /** هل يحتفظ الإشعار بزر الإيقاف أثناء القفل. */
     const val NOTIFICATION_KEEPS_STOP = false
 
+    private const val BOOT_STARTED = "adhan_lock_started_at"
+
+    /** يعلن بدء القفل ويحفظ لحظته، فتبقى الحالة حتى لو أُعيد إنشاء الشاشة أو العملية. */
+    fun markStarted(ctx: Context, nowMs: Long = System.currentTimeMillis()) {
+        ctx.getSharedPreferences(BOOT_PREFS, Context.MODE_PRIVATE).edit().putLong(BOOT_STARTED, nowMs).apply()
+    }
+
+    /** ينهي القفل نهائياً. */
+    fun clearStarted(ctx: Context) {
+        ctx.getSharedPreferences(BOOT_PREFS, Context.MODE_PRIVATE).edit().remove(BOOT_STARTED).apply()
+    }
+
+    /** هل القفل نشط الآن؟ يُحسب من الإعداد ولحظة البدء المحفوظة، لا من حالة في الذاكرة. */
+    fun isLockedNow(ctx: Context, nowMs: Long = System.currentTimeMillis()): Boolean {
+        if (!isEnabled(ctx)) return false
+        val started = ctx.getSharedPreferences(BOOT_PREFS, Context.MODE_PRIVATE).getLong(BOOT_STARTED, 0L)
+        return started > 0L && nowMs - started < MAX_DURATION_MS
+    }
+
     /** يقرأ الإعداد فوراً من النسخة السريعة (بدون شبكة ولا قاعدة بيانات). */
     fun isEnabled(ctx: Context): Boolean =
         ctx.getSharedPreferences(BOOT_PREFS, Context.MODE_PRIVATE).getBoolean(BOOT_KEY, false)

@@ -136,6 +136,7 @@ fun SettingsScreen(
     var showReady by remember { mutableStateOf(false) }
     var testLeft by remember { mutableIntStateOf(-1) }
     var readyTick by remember { mutableIntStateOf(0) }
+    var linkFailed by remember { mutableStateOf(false) }
     val scope = rememberCoroutineScope()
     val alertTheme by vm.alertTheme.collectAsState()
     var lockOn by remember { mutableStateOf(AdhanLock.isEnabled(ctx)) }
@@ -340,10 +341,11 @@ fun SettingsScreen(
             exact = SystemReadiness.exactAlarmsAllowed(ctx),
             battery = SystemReadiness.batteryUnrestricted(ctx),
             notif = SystemReadiness.notificationsEnabled(ctx),
-            onExact = { SystemReadiness.openExactAlarmSettings(ctx) },
-            onBattery = { SystemReadiness.openBatterySettings(ctx) },
-            onNotif = { SystemReadiness.openNotificationSettings(ctx) },
-            onDismiss = { showReady = false; readyTick++ }
+            onExact = { if (!SystemReadiness.openExactAlarmSettings(ctx)) linkFailed = true },
+            onBattery = { if (!SystemReadiness.openBatterySettings(ctx)) linkFailed = true },
+            onNotif = { if (!SystemReadiness.openNotificationSettings(ctx)) linkFailed = true },
+            linkFailed = linkFailed,
+            onDismiss = { showReady = false; linkFailed = false; readyTick++ }
         )
     }
     if (showThemes) {
@@ -488,6 +490,7 @@ private fun readinessSummary(ctx: android.content.Context, tick: Int): String {
 private fun ReadinessDialog(
     exact: Boolean, battery: Boolean, notif: Boolean,
     onExact: () -> Unit, onBattery: () -> Unit, onNotif: () -> Unit,
+    linkFailed: Boolean,
     onDismiss: () -> Unit
 ) {
     AlertDialog(
@@ -499,6 +502,14 @@ private fun ReadinessDialog(
                 ReadinessLine(exact, R.string.ready_exact_ok, R.string.ready_exact, onExact)
                 ReadinessLine(battery, R.string.ready_battery_ok, R.string.ready_battery, onBattery)
                 ReadinessLine(notif, R.string.ready_notif_ok, R.string.ready_notif, onNotif)
+                if (linkFailed) {
+                    Spacer(Modifier.height(6.dp))
+                    Text(
+                        stringResource(R.string.ready_link_failed),
+                        color = ErrorColor,
+                        style = MaterialTheme.typography.bodySmall
+                    )
+                }
             }
         },
         confirmButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.ready_close), color = GoldLight) } }

@@ -31,30 +31,37 @@ object SystemReadiness {
     fun allGood(ctx: Context): Boolean =
         exactAlarmsAllowed(ctx) && batteryUnrestricted(ctx) && notificationsEnabled(ctx)
 
-    fun openExactAlarmSettings(ctx: Context) {
-        val i = if (Build.VERSION.SDK_INT >= 31)
-            Intent(Settings.ACTION_REQUEST_SCHEDULE_EXACT_ALARM, Uri.parse("package:${ctx.packageName}"))
-        else Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.parse("package:${ctx.packageName}"))
-        runCatching { ctx.startActivity(i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) }
+    /** أول نيّة يمكن فتحها فعلاً، بلا استثناءات صامتة. */
+    fun firstResolvable(intents: List<Intent>, canResolve: (Intent) -> Boolean): Intent? =
+        intents.firstOrNull { runCatching { canResolve(it) }.getOrDefault(false) }
+
+    /** يفتح أول شاشة متاحة من السلسلة، ويعيد false إذا لم تُفتح أي منها. */
+    private fun openChain(ctx: Context, intents: List<Intent>): Boolean {
+        val pm = ctx.packageManager
+        val chosen = firstResolvable(intents) { i -> runCatching { pm.resolveActivity(i, 0) != null }.getOrDefault(false) }
+            ?: return false
+        return runCatching { ctx.startActivity(chosen.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) }.isSuccess
     }
 
-    fun openBatterySettings(ctx: Context) {
-        val i = Intent(Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS, Uri.parse("package:${ctx.packageName}"))
-        runCatching { ctx.startActivity(i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) }
-            .onFailure {
-                runCatching {
-                    ctx.startActivity(
-                        Intent(Settings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS)
-                            .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-                    )
-                }
-            }
-    }
+    fun appDetails(ctx: Context): Intent =
+        Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.parse("package:${ctx.packageName}"))
 
-    fun openNotificationSettings(ctx: Context) {
-        val i = if (Build.VERSION.SDK_INT >= 26)
-            Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS).putExtra(Settings.EXTRA_APP_PACKAGE, ctx.packageName)
-        else Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.parse("package:${ctx.packageName}"))
-        runCatching { ctx.startActivity(i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) }
-    }
+    fun openExactAlarmSettings(ctx: Context): Boolean = openChain(ctx, buildList {
+        if (Build.VERSION.SDK_INT >= 31)
+            add(Intent(Settings.ACTION_REQUEST_SCHEDULE_EXACT_ALARM, Uri.parse("package:${ctx.packageName}")))
+        add(appDetails(ctx))
+    })
+
+    /** طلب استثناء البطارية مباشرة، ثم قائمة الاستثناءات، ثم تفاصيل التطبيق. */
+    fun openBatterySettings(ctx: Context): Boolean = openChain(ctx, listOf(
+        Intent(Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS, Uri.parse("package:${ctx.packageName}")),
+        Intent(Settings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS),
+        appDetails(ctx)
+    ))
+
+    fun openNotificationSettings(ctx: Context): Boolean = openChain(ctx, buildList {
+        if (Build.VERSION.SDK_INT >= 26)
+            add(Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS).putExtra(Settings.EXTRA_APP_PACKAGE, ctx.packageName))
+        add(appDetails(ctx))
+    })
 }
