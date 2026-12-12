@@ -83,4 +83,15 @@
     <string name="widget_small_label">الصلاة القادمة</string>
     <string name="widget_large_label">جميع المواقيت</string>
     <string name="widget_row_label">شريط المواقيت</string>
+
+    <!-- ثيمات صفحة تنبيه الصلاة -->
+    <string name="set_themes">الثيمات</string>
+    <string name="set_themes_sub">شكل صفحة تنبيه الصلاة</string>
+    <string name="theme_pick_title">اختر ثيم صفحة التنبيه</string>
+    <string name="theme_classic">تصميمك</string>
+    <string name="theme_arabesque">زخرفة هندسية</string>
+    <string name="theme_night">سماء الليل</string>
+    <string name="theme_calligraphy">خط عربي</string>
+    <string name="theme_dynamic">حسب الصلاة</string>
+    <string name="adhan_stop_alarm">إيقاف الأذان</string>
 </resources>

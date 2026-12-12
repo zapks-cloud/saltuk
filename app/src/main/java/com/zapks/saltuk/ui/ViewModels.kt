@@ -135,6 +135,10 @@ class SettingsViewModel @Inject constructor(private val repo: SettingsRepository
         .map { com.zapks.saltuk.feature.Phase2Settings.parse(it) }
         .stateIn(viewModelScope, SharingStarted.Eagerly, com.zapks.saltuk.feature.Phase2Settings())
     val city: StateFlow<SavedCity?> = repo.savedCity.stateIn(viewModelScope, SharingStarted.Eagerly, null)
+    /** ثيم صفحة تنبيه الصلاة المختار */
+    val alertTheme: StateFlow<com.zapks.saltuk.ui.screens.AlertTheme> = repo.rawPrefs
+        .map { com.zapks.saltuk.ui.screens.AlertTheme.parse(it[com.zapks.saltuk.ui.screens.AlertTheme.PREF_KEY]) }
+        .stateIn(viewModelScope, SharingStarted.Eagerly, com.zapks.saltuk.ui.screens.AlertTheme.CLASSIC)
 
     fun set(key: String, value: String?, then: () -> Unit = {}) {
         viewModelScope.launch { repo.set(key, value); then() }

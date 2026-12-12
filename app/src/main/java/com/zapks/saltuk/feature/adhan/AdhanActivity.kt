@@ -6,8 +6,8 @@ import android.os.Bundle
 import android.view.WindowManager
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
-import androidx.core.view.WindowCompat
 import androidx.compose.runtime.*
+import androidx.core.view.WindowCompat
 import com.zapks.saltuk.data.SettingsRepository
 import com.zapks.saltuk.domain.Prayer
 import com.zapks.saltuk.domain.PrayerCalculator
@@ -15,6 +15,7 @@ import com.zapks.saltuk.localized
 import com.zapks.saltuk.notify.NotificationHelper
 import com.zapks.saltuk.ui.DigitFormatter
 import com.zapks.saltuk.ui.DigitSystem
+import com.zapks.saltuk.ui.screens.AlertTheme
 import com.zapks.saltuk.ui.screens.PrayerAlertScreen
 import com.zapks.saltuk.ui.theme.SaltukTheme
 import dagger.hilt.EntryPoint
@@ -38,7 +39,7 @@ interface AlertDataEntryPoint {
 
 /**
  * شاشة كاملة تظهر فوق القفل عند بدء الأذان: اسم الصلاة ووقتها الحقيقي من
- * مواقيت التطبيق نفسها، وزر إغلاق واحد يوقف الأذان.
+ * مواقيت التطبيق نفسها، بالثيم الذي اختاره المستخدم، وزر إغلاق واحد يوقف الأذان.
  */
 class AdhanActivity : ComponentActivity() {
     override fun attachBaseContext(newBase: Context) = super.attachBaseContext(localized(newBase))
@@ -53,20 +54,34 @@ class AdhanActivity : ComponentActivity() {
             isAppearanceLightStatusBars = false
             isAppearanceLightNavigationBars = false
         }
+        val repo = EntryPointAccessors
+            .fromApplication(applicationContext, AlertDataEntryPoint::class.java)
+            .settingsRepository()
         val prayer = intent.getStringExtra(AdhanPlayerService.EXTRA_PRAYER)?.let { runCatching { Prayer.valueOf(it) }.getOrNull() }
         val name = prayer?.let { NotificationHelper.prayerName(this, it) } ?: ""
-        val fallbackTime = currentTimeText()
         setContent {
             SaltukTheme {
                 val running by AdhanPlayerService.running.collectAsState()
                 var seenRunning by remember { mutableStateOf(false) }
-                var timeText by remember { mutableStateOf(fallbackTime) }
-                // الوقت الحقيقي من مواقيت التطبيق (وليس وقت فتح الشاشة)
-                LaunchedEffect(prayer) {
-                    prayerTime(prayer)?.let { timeText = it }
+                // الثيم والأرقام يُقرآن من الإعدادات مباشرة، فأي تغيير يظهر فوراً
+                val prefs by repo.rawPrefs.collectAsState(initial = emptyMap())
+                val theme = AlertTheme.parse(prefs[AlertTheme.PREF_KEY])
+                val digits = DigitSystem.parse(prefs[DigitSystem.PREF_KEY])
+                var prayerTime by remember { mutableStateOf<ZonedDateTime?>(null) }
+                LaunchedEffect(prayer) { prayerTime = prayerAt(prayer) }
+                val timeText = remember(prayerTime, digits) {
+                    val at = prayerTime
+                    if (at == null) {
+                        val now = java.time.LocalTime.now().format(DateTimeFormatter.ofPattern("HH:mm", Locale.ENGLISH))
+                        DigitFormatter.convert(now, digits)
+                    } else {
+                        DigitFormatter.convert(at.format(DateTimeFormatter.ofPattern("HH:mm", Locale.ENGLISH)), digits)
+                    }
                 }
                 LaunchedEffect(running) { if (running) seenRunning = true else if (seenRunning) finish() }
                 PrayerAlertScreen(
+                    theme = theme,
+                    prayer = prayer,
                     prayerName = name,
                     timeText = timeText,
                     onClose = { AdhanPlayerService.stop(this@AdhanActivity); finish() }
@@ -76,7 +91,7 @@ class AdhanActivity : ComponentActivity() {
     }
 
     /** وقت الصلاة من حساب المواقيت المحلي، بأقرب يوم للّحظة الحالية. */
-    private suspend fun prayerTime(prayer: Prayer?): String? = withContext(Dispatchers.IO) {
+    private suspend fun prayerAt(prayer: Prayer?): ZonedDateTime? = withContext(Dispatchers.IO) {
         if (prayer == null) return@withContext null
         runCatching {
             val repo = EntryPointAccessors.fromApplication(applicationContext, AlertDataEntryPoint::class.java).settingsRepository()
@@ -89,16 +104,7 @@ class AdhanActivity : ComponentActivity() {
             val candidates = listOf(today.minusDays(1), today).mapNotNull { d ->
                 PrayerCalculator.compute(city, settings, d).times[prayer]
             }
-            val at = candidates.minByOrNull { kotlin.math.abs(Duration.between(it, now).toMinutes()) } ?: return@runCatching null
-            val prefs = repo.rawPrefsNow()
-            val system = DigitSystem.parse(prefs[DigitSystem.PREF_KEY])
-            val hhmm = at.format(DateTimeFormatter.ofPattern("HH:mm", Locale.ENGLISH))
-            DigitFormatter.convert(hhmm, system)
+            candidates.minByOrNull { kotlin.math.abs(Duration.between(it, now).toMinutes()) }
         }.getOrNull()
-    }
-
-    private fun currentTimeText(): String {
-        val hhmm = java.time.LocalTime.now().format(DateTimeFormatter.ofPattern("HH:mm", Locale.ENGLISH))
-        return hhmm
     }
 }

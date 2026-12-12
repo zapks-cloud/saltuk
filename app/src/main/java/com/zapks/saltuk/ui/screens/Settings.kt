@@ -22,6 +22,7 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
@@ -120,6 +121,8 @@ fun SettingsScreen(
     var showDigits by remember { mutableStateOf(false) }
     var showHl by remember { mutableStateOf(false) }
     var showAngles by remember { mutableStateOf(false) }
+    var showThemes by remember { mutableStateOf(false) }
+    val alertTheme by vm.alertTheme.collectAsState()
     val countryCode = city?.countryCode ?: ""
     val effective = s.method ?: PrayerCalculator.defaultMethod(countryCode)
     val defaults = remember(effective) { effective.parameters }
@@ -179,6 +182,10 @@ fun SettingsScreen(
             }
             SectionLabel(stringResource(R.string.set_more))
             DarkCard {
+                DarkRow(Icons.Filled.Palette, stringResource(R.string.set_themes),
+                    sub = stringResource(R.string.set_themes_sub),
+                    value = stringResource(alertTheme.nameRes), onClick = { showThemes = true })
+                HorizontalDivider(color = Color.White.copy(alpha = 0.12f))
                 DarkRow(Icons.Filled.Campaign, stringResource(R.string.adhan_page_title),
                     sub = stringResource(R.string.adhan_page_sub), onClick = onAdhan)
                 HorizontalDivider(color = Color.White.copy(alpha = 0.12f))
@@ -240,6 +247,13 @@ fun SettingsScreen(
             onDismiss = { showMethods = false }
         )
     }
+    if (showThemes) {
+        ThemePickerDialog(
+            current = alertTheme,
+            onPick = { t -> showThemes = false; vm.set(AlertTheme.PREF_KEY, t.key) },
+            onDismiss = { showThemes = false }
+        )
+    }
     if (showTz) {
         val zones = remember { ZoneId.getAvailableZoneIds().filter { it.contains('/') && !it.startsWith("Etc") }.sorted() }
         ChoiceDialog(
@@ -268,4 +282,61 @@ fun openExactAlarmSettings(ctx: android.content.Context) {
     val i = if (Build.VERSION.SDK_INT >= 31) Intent(Settings.ACTION_REQUEST_SCHEDULE_EXACT_ALARM, Uri.parse("package:${ctx.packageName}"))
     else Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.parse("package:${ctx.packageName}"))
     runCatching { ctx.startActivity(i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) }
+}
+
+/** نافذة اختيار ثيم صفحة التنبيه: معاينة صغيرة حقيقية لكل ثيم مع اسمه. */
+@Composable
+private fun ThemePickerDialog(current: AlertTheme, onPick: (AlertTheme) -> Unit, onDismiss: () -> Unit) {
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        containerColor = DarkCard,
+        title = { Text(stringResource(R.string.theme_pick_title), color = Color.White, style = MaterialTheme.typography.titleLarge) },
+        confirmButton = {},
+        dismissButton = {
+            TextButton(onClick = onDismiss) { Text(stringResource(R.string.common_cancel), color = GoldLight) }
+        },
+        text = {
+            Column {
+                AlertTheme.values().forEach { t ->
+                    Row(
+                        Modifier
+                            .fillMaxWidth()
+                            .clickable { onPick(t) }
+                            .padding(vertical = 6.dp),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        if (t == AlertTheme.DYNAMIC) {
+                            // الثيم الديناميكي: خمس سموات صغيرة، واحدة لكل صلاة
+                            Row(horizontalArrangement = Arrangement.spacedBy(3.dp)) {
+                                listOf(Prayer.FAJR, Prayer.DHUHR, Prayer.ASR, Prayer.MAGHRIB, Prayer.ISHA).forEach { pr ->
+                                    AlertThemePreview(
+                                        theme = t, prayer = pr,
+                                        modifier = Modifier
+                                            .size(width = 21.dp, height = 64.dp)
+                                            .clip(RoundedCornerShape(6.dp))
+                                    )
+                                }
+                            }
+                        } else {
+                            AlertThemePreview(
+                                theme = t,
+                                modifier = Modifier
+                                    .size(width = 46.dp, height = 64.dp)
+                                    .clip(RoundedCornerShape(10.dp))
+                            )
+                        }
+                        Spacer(Modifier.width(14.dp))
+                        Text(
+                            stringResource(t.nameRes),
+                            modifier = Modifier.weight(1f),
+                            color = Color.White,
+                            style = MaterialTheme.typography.titleMedium
+                        )
+                        if (t == current) Icon(Icons.Filled.CheckCircle, null, tint = Gold)
+                    }
+                    if (t != AlertTheme.values().last()) HorizontalDivider(color = Color.White.copy(alpha = 0.10f))
+                }
+            }
+        }
+    )
 }

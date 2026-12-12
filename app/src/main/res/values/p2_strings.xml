@@ -83,4 +83,15 @@
     <string name="widget_small_label">Next prayer</string>
     <string name="widget_large_label">All prayer times</string>
     <string name="widget_row_label">Prayer times bar</string>
+
+    <!-- Prayer alert themes -->
+    <string name="set_themes">Themes</string>
+    <string name="set_themes_sub">Prayer alert page style</string>
+    <string name="theme_pick_title">Choose alert page theme</string>
+    <string name="theme_classic">Your design</string>
+    <string name="theme_arabesque">Geometric pattern</string>
+    <string name="theme_night">Night sky</string>
+    <string name="theme_calligraphy">Arabic calligraphy</string>
+    <string name="theme_dynamic">By prayer</string>
+    <string name="adhan_stop_alarm">Stop adhan</string>
 </resources>
