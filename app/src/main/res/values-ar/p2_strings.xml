@@ -94,4 +94,17 @@
     <string name="theme_calligraphy">خط عربي</string>
     <string name="theme_dynamic">حسب الصلاة</string>
     <string name="adhan_stop_alarm">إيقاف الأذان</string>
+    <string name="adhan_running">الأذان جارٍ</string>
+    <string name="lock_title">قفل شاشة الأذان</string>
+    <string name="lock_sub">تبقى شاشة الأذان مفتوحة حتى ينتهي الأذان. يمكنك دائماً الوصول إلى الطوارئ.</string>
+    <string name="lock_confirm_title">قفل شاشة الأذان؟</string>
+    <string name="lock_confirm_body">عند التفعيل يختفي زر الإيقاف وتبقى شاشة الأذان مفتوحة حتى ينتهي الأذان، أو خمس دقائق كحد أقصى. زر الرئيسية وقائمة الطاقة وأزرار الصوت والطوارئ تعمل دائماً.</string>
+    <string name="lock_enable">تفعيل</string>
+    <string name="update_state_current">أنت على أحدث إصدار</string>
+    <string name="update_state_available">يوجد تحديث جديد</string>
+    <string name="update_state_failed">تعذّر التحقق من التحديث</string>
+    <string name="update_state_unknown">لم يُتحقق بعد</string>
+    <string name="theme_choose">اختيار هذا الثيم</string>
+    <string name="theme_current">الثيم الحالي</string>
+    <string name="theme_dynamic_note">يتبع كل صلاة تلقائياً: فجر، ظهر، عصر، مغرب، عشاء.</string>
 </resources>

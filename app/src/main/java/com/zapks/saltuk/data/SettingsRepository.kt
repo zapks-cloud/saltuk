@@ -33,6 +33,10 @@ class SettingsRepository @Inject constructor(
     suspend fun set(key: String, value: String?) {
         // القيمة الفارغة تعني الرجوع للوضع الافتراضي
         dao.putPref(PrefEntity(key, value ?: ""))
+        if (key == com.zapks.saltuk.feature.adhan.AdhanLock.PREF_KEY) {
+            // نسخة سريعة يقرأها الأذان وشاشة التنبيه بلا قاعدة بيانات
+            com.zapks.saltuk.feature.adhan.AdhanLock.mirror(context, value == "1" || value == "true")
+        }
         if (key == KEY_LANG && value != null) {
             // نسخة سريعة لاستخدامها قبل تحميل قاعدة البيانات عند بدء التشغيل
             context.getSharedPreferences("boot", Context.MODE_PRIVATE).edit().putString(KEY_LANG, value).apply()

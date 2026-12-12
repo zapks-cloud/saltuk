@@ -5,6 +5,7 @@ import android.os.Build
 import android.os.Bundle
 import android.view.WindowManager
 import androidx.activity.ComponentActivity
+import androidx.activity.OnBackPressedCallback
 import androidx.activity.compose.setContent
 import androidx.compose.runtime.*
 import androidx.core.view.WindowCompat
@@ -23,6 +24,7 @@ import dagger.hilt.InstallIn
 import dagger.hilt.android.EntryPointAccessors
 import dagger.hilt.components.SingletonComponent
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.withContext
 import java.time.Duration
@@ -59,9 +61,17 @@ class AdhanActivity : ComponentActivity() {
             .settingsRepository()
         val prayer = intent.getStringExtra(AdhanPlayerService.EXTRA_PRAYER)?.let { runCatching { Prayer.valueOf(it) }.getOrNull() }
         val name = prayer?.let { NotificationHelper.prayerName(this, it) } ?: ""
+        val lockEnabled = AdhanLock.isEnabled(this)
+        // أثناء القفل يُستهلك زر الرجوع، ويبقى زر الرئيسية والقائمة والطوارئ كما هي
+        val backCallback = object : OnBackPressedCallback(false) {
+            override fun handleOnBackPressed() { /* لا شيء أثناء القفل */ }
+        }
+        onBackPressedDispatcher.addCallback(this, backCallback)
         setContent {
             SaltukTheme {
                 val running by AdhanPlayerService.running.collectAsState()
+                val lockedNow by AdhanPlayerService.lockedState.collectAsState()
+                val locked = lockEnabled && lockedNow
                 var seenRunning by remember { mutableStateOf(false) }
                 // الثيم والأرقام يُقرآن من الإعدادات مباشرة، فأي تغيير يظهر فوراً
                 val prefs by repo.rawPrefs.collectAsState(initial = emptyMap())
@@ -79,11 +89,16 @@ class AdhanActivity : ComponentActivity() {
                     }
                 }
                 LaunchedEffect(running) { if (running) seenRunning = true else if (seenRunning) finish() }
+                // زر الرجوع يُستهلك فقط أثناء القفل
+                LaunchedEffect(locked) { backCallback.isEnabled = locked }
+                // سقف زمني مستقل في الشاشة: يغلقها حتى لو تعطّلت الخدمة
+                LaunchedEffect(locked) { if (locked) { delay(AdhanLock.MAX_DURATION_MS); finish() } }
                 PrayerAlertScreen(
                     theme = theme,
                     prayer = prayer,
                     prayerName = name,
                     timeText = timeText,
+                    locked = locked,
                     onClose = { AdhanPlayerService.stop(this@AdhanActivity); finish() }
                 )
             }

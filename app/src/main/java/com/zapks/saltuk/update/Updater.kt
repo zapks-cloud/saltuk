@@ -15,10 +15,22 @@ data class ReleaseInfo(val version: String, val notes: String, val apkUrl: Strin
 object Updater {
     const val LATEST_URL = "https://api.github.com/repos/zapks-cloud/saltuk/releases/latest"
 
+    /**
+     * يستخرج رقم الإصدار من أول مجموعة أرقام في الوسم، فيقرأ v1.7.0 و saltuk-v1.7.0
+     * و saltuk-v1.7.0-beta كلها 1.7.0، ويتجاهل لاحقة ما قبل الإصدار بدل عدّها صفراً.
+     */
+    fun parseVersion(tag: String): List<Int> {
+        val m = Regex("""(\d+)\.(\d+)(?:\.(\d+))?""").find(tag.trim()) ?: return listOf(0)
+        return listOfNotNull(
+            m.groupValues[1].toIntOrNull(),
+            m.groupValues[2].toIntOrNull(),
+            m.groupValues[3].toIntOrNull()
+        ).ifEmpty { listOf(0) }
+    }
+
     /** يقارن أرقام الإصدار مثل 1.2.0 مع 1.10.0 رقماً رقماً. */
     fun isNewer(remote: String, local: String = BuildConfig.VERSION_NAME): Boolean {
-        fun parts(v: String) = v.trim().removePrefix("v").split('.').map { it.takeWhile(Char::isDigit).toIntOrNull() ?: 0 }
-        val a = parts(remote); val b = parts(local)
+        val a = parseVersion(remote); val b = parseVersion(local)
         for (i in 0 until maxOf(a.size, b.size)) {
             val x = a.getOrElse(i) { 0 }; val y = b.getOrElse(i) { 0 }
             if (x != y) return x > y

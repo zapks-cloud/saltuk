@@ -34,6 +34,12 @@ import com.zapks.saltuk.update.Updater
 import kotlinx.coroutines.launch
 import java.io.File
 
+/** نتيجة آخر فحص للتحديث، تظهر كسطر صغير في صف التحديث بالإعدادات. */
+object UpdateStatus {
+    enum class Result { UNKNOWN, UP_TO_DATE, AVAILABLE, FAILED }
+    var last by mutableStateOf(Result.UNKNOWN)
+}
+
 /** حالات نافذة التحديث عند فتح التطبيق. */
 private sealed interface DlgState {
     data class Available(val info: ReleaseInfo) : DlgState
@@ -56,8 +62,14 @@ fun StartupUpdateCheck() {
     var needInstallPermission by remember { mutableStateOf(false) }
 
     LaunchedEffect(Unit) {
-        val info = runCatching { Updater.fetchLatest() }.getOrNull()
-        if (info != null && Updater.isNewer(info.version)) state = DlgState.Available(info)
+        val result = runCatching { Updater.fetchLatest() }
+        val info = result.getOrNull()
+        UpdateStatus.last = when {
+            result.isFailure -> UpdateStatus.Result.FAILED
+            info == null -> UpdateStatus.Result.FAILED
+            Updater.isNewer(info.version) -> { state = DlgState.Available(info); UpdateStatus.Result.AVAILABLE }
+            else -> UpdateStatus.Result.UP_TO_DATE
+        }
     }
 
     fun download(info: ReleaseInfo) {

@@ -94,4 +94,17 @@
     <string name="theme_calligraphy">Arabic calligraphy</string>
     <string name="theme_dynamic">By prayer</string>
     <string name="adhan_stop_alarm">Stop adhan</string>
+    <string name="adhan_running">Adhan is playing</string>
+    <string name="lock_title">Lock adhan screen</string>
+    <string name="lock_sub">The adhan screen stays open until the adhan ends. Emergency access always works.</string>
+    <string name="lock_confirm_title">Lock the adhan screen?</string>
+    <string name="lock_confirm_body">When on, the stop button is hidden and the screen stays open until the adhan ends, or five minutes at most. Home, the power menu, the volume keys and emergency calls always work.</string>
+    <string name="lock_enable">Turn on</string>
+    <string name="update_state_current">You are up to date</string>
+    <string name="update_state_available">A new update is available</string>
+    <string name="update_state_failed">Update check failed</string>
+    <string name="update_state_unknown">Not checked yet</string>
+    <string name="theme_choose">Choose this theme</string>
+    <string name="theme_current">Current theme</string>
+    <string name="theme_dynamic_note">Follows each prayer automatically: Fajr, Dhuhr, Asr, Maghrib, Isha.</string>
 </resources>

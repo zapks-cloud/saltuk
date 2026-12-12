@@ -19,9 +19,9 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Mosque
 import androidx.compose.material.icons.outlined.Schedule
+import androidx.compose.material.icons.filled.NotificationsActive
 import androidx.compose.material.icons.filled.NotificationsOff
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -56,11 +56,12 @@ fun PrayerAlertScreen(
     prayer: Prayer?,
     prayerName: String,
     timeText: String,
+    locked: Boolean = false,
     onClose: () -> Unit
 ) {
     // ثيم «حسب الصلاة» له تخطيطه الخاص كما في تصميمه: شعار أعلى، بطاقة في النصف السفلي
     if (theme == AlertTheme.DYNAMIC) {
-        DynamicAlertScreen(prayer, prayerName, timeText, onClose)
+        DynamicAlertScreen(prayer, prayerName, timeText, locked, onClose)
         return
     }
     // المشهد يُبنى من الصلاة نفسها التي بُنِي منها الاسم والوقت
@@ -163,7 +164,8 @@ fun PrayerAlertScreen(
             }
 
             Spacer(Modifier.height(Spacing.xl))
-            ClosePill(spec.accent, onClose, Modifier.padding(horizontal = 40.dp))
+            if (locked) RunningLine(spec.accent, prayerName, Modifier.padding(horizontal = 40.dp))
+            else ClosePill(spec.accent, onClose, Modifier.padding(horizontal = 40.dp))
             Spacer(Modifier.weight(0.20f))
         }
     }
@@ -194,7 +196,7 @@ private fun ClosePill(accent: Color, onClose: () -> Unit, modifier: Modifier = M
         horizontalArrangement = Arrangement.Center
     ) {
         Text(
-            text = stringResource(R.string.adhan_dismiss),
+            text = stringResource(R.string.adhan_stop_alarm),
             color = label,
             style = MaterialTheme.typography.titleMedium,
             fontWeight = FontWeight.Bold
@@ -206,7 +208,7 @@ private fun ClosePill(accent: Color, onClose: () -> Unit, modifier: Modifier = M
                 .height(26.dp)
                 .background(label.copy(alpha = 0.35f))
         )
-        Icon(Icons.Filled.Close, contentDescription = null, tint = label, modifier = Modifier.size(24.dp))
+        Icon(Icons.Filled.NotificationsOff, contentDescription = null, tint = label, modifier = Modifier.size(22.dp))
     }
 }
 
@@ -219,6 +221,7 @@ private fun DynamicAlertScreen(
     prayer: Prayer?,
     prayerName: String,
     timeText: String,
+    locked: Boolean,
     onClose: () -> Unit
 ) {
     val sky = skyFor(prayer)
@@ -332,6 +335,11 @@ private fun DynamicAlertScreen(
             }
 
             Spacer(Modifier.height(18.dp))
+            if (locked) {
+                RunningLine(accent, prayerName, Modifier.padding(horizontal = 32.dp))
+                Spacer(Modifier.weight(0.16f))
+                return@Column
+            }
             // زر واحد يوقف الأذان ويغلق الصفحة
             Row(
                 Modifier
@@ -354,5 +362,23 @@ private fun DynamicAlertScreen(
             }
             Spacer(Modifier.weight(0.16f))
         }
+    }
+}
+
+/** سطر غير تفاعلي أثناء القفل: «الأذان جارٍ» مع اسم الصلاة، بدل زر الإيقاف. */
+@Composable
+private fun RunningLine(accent: Color, prayerName: String, modifier: Modifier = Modifier) {
+    Row(
+        modifier.fillMaxWidth().heightIn(min = 58.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.Center
+    ) {
+        Icon(Icons.Filled.NotificationsActive, null, tint = accent, modifier = Modifier.size(20.dp))
+        Spacer(Modifier.width(Spacing.s))
+        Text(
+            text = stringResource(R.string.adhan_running) + " · " + prayerName,
+            color = Color.White.copy(alpha = 0.92f),
+            style = MaterialTheme.typography.titleMedium
+        )
     }
 }

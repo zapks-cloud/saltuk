@@ -25,6 +25,10 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.window.Dialog
+import androidx.compose.ui.window.DialogProperties
+import java.time.ZonedDateTime
+import java.time.format.DateTimeFormatter
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
@@ -35,6 +39,8 @@ import com.zapks.saltuk.data.SettingsRepository
 import com.zapks.saltuk.domain.AlertType
 import com.zapks.saltuk.domain.Prayer
 import com.zapks.saltuk.feature.Phase2Settings
+import com.zapks.saltuk.feature.adhan.AdhanLock
+import com.zapks.saltuk.feature.adhan.lockAfterConfirmation
 import com.zapks.saltuk.feature.adhan.AdhanManifest
 import com.zapks.saltuk.feature.adhan.AdhanPlayerService
 import com.zapks.saltuk.domain.PrayerCalculator
@@ -122,7 +128,9 @@ fun SettingsScreen(
     var showHl by remember { mutableStateOf(false) }
     var showAngles by remember { mutableStateOf(false) }
     var showThemes by remember { mutableStateOf(false) }
+    var showLockConfirm by remember { mutableStateOf(false) }
     val alertTheme by vm.alertTheme.collectAsState()
+    var lockOn by remember { mutableStateOf(AdhanLock.isEnabled(ctx)) }
     val countryCode = city?.countryCode ?: ""
     val effective = s.method ?: PrayerCalculator.defaultMethod(countryCode)
     val defaults = remember(effective) { effective.parameters }
@@ -182,6 +190,20 @@ fun SettingsScreen(
             }
             SectionLabel(stringResource(R.string.set_more))
             DarkCard {
+                DarkRow(Icons.Filled.Lock, stringResource(R.string.lock_title),
+                    sub = stringResource(R.string.lock_sub),
+                    trailing = {
+                        Switch(
+                            checked = lockOn,
+                            onCheckedChange = { want ->
+                                // التفعيل يحتاج تأكيداً صريحاً، والإطفاء فوري
+                                if (want) showLockConfirm = true
+                                else vm.set(AdhanLock.PREF_KEY, "0")
+                            },
+                            colors = SwitchDefaults.colors(checkedTrackColor = Teal, uncheckedTrackColor = Color.White.copy(alpha = 0.25f))
+                        )
+                    })
+                HorizontalDivider(color = Color.White.copy(alpha = 0.12f))
                 DarkRow(Icons.Filled.Palette, stringResource(R.string.set_themes),
                     sub = stringResource(R.string.set_themes_sub),
                     value = stringResource(alertTheme.nameRes), onClick = { showThemes = true })
@@ -199,7 +221,15 @@ fun SettingsScreen(
                     sub = stringResource(R.string.set_refresh_sub), onClick = onRefresh)
                 HorizontalDivider(color = Color.White.copy(alpha = 0.12f))
                 DarkRow(Icons.Filled.SystemUpdate, stringResource(R.string.set_update),
-                    sub = com.zapks.saltuk.ui.digits(stringResource(R.string.set_update_sub, com.zapks.saltuk.BuildConfig.VERSION_NAME.localDigits(ar))), onClick = onUpdate)
+                    sub = com.zapks.saltuk.ui.digits(stringResource(R.string.set_update_sub, com.zapks.saltuk.BuildConfig.VERSION_NAME.localDigits(ar)))
+                        + " · " + stringResource(
+                            when (UpdateStatus.last) {
+                                UpdateStatus.Result.UP_TO_DATE -> R.string.update_state_current
+                                UpdateStatus.Result.AVAILABLE -> R.string.update_state_available
+                                UpdateStatus.Result.FAILED -> R.string.update_state_failed
+                                else -> R.string.update_state_unknown
+                            }
+                        ), onClick = onUpdate)
                 HorizontalDivider(color = Color.White.copy(alpha = 0.12f))
                 DarkRow(Icons.Filled.Info, stringResource(R.string.set_about),
                     sub = stringResource(R.string.set_about_sub), onClick = onAbout)
@@ -247,12 +277,52 @@ fun SettingsScreen(
             onDismiss = { showMethods = false }
         )
     }
-    if (showThemes) {
-        ThemePickerDialog(
-            current = alertTheme,
-            onPick = { t -> showThemes = false; vm.set(AlertTheme.PREF_KEY, t.key) },
-            onDismiss = { showThemes = false }
+    if (showLockConfirm) {
+        AlertDialog(
+            onDismissRequest = { showLockConfirm = false; lockOn = AdhanLock.isEnabled(ctx) },
+            containerColor = DarkCard,
+            title = { Text(stringResource(R.string.lock_confirm_title), color = Color.White, style = MaterialTheme.typography.titleLarge) },
+            text = { Text(stringResource(R.string.lock_confirm_body), color = OnDarkMuted, style = MaterialTheme.typography.bodyMedium) },
+            confirmButton = {
+                TextButton(onClick = {
+                    showLockConfirm = false
+                    lockOn = lockAfterConfirmation(confirmed = true, previous = false)
+                    vm.set(AdhanLock.PREF_KEY, "1")
+                }) { Text(stringResource(R.string.lock_enable), color = GoldLight, fontWeight = androidx.compose.ui.text.font.FontWeight.Bold) }
+            },
+            dismissButton = {
+                TextButton(onClick = {
+                    showLockConfirm = false
+                    // الإلغاء لا يفعّل الإعداد
+                    lockOn = lockAfterConfirmation(confirmed = false, previous = false)
+                }) { Text(stringResource(R.string.common_cancel), color = OnDarkMuted) }
+            }
         )
+    }
+    if (showThemes) {
+        // منتقي بملء الشاشة: صفحة لكل ثيم، وكل صفحة هي شاشة الأذان الحقيقية
+        val next = remember(city, s) { city?.let { PrayerCalculator.next(it, s, java.time.ZonedDateTime.now()) } }
+        val nextPrayer = next?.first ?: Prayer.DHUHR
+        val times = remember(city, s) {
+            city?.let {
+                val day = PrayerCalculator.compute(it, s, java.time.LocalDate.now(PrayerCalculator.zone(s, it)))
+                day.times.mapValues { (_, t) -> hhmm(t) }
+            } ?: emptyMap()
+        }
+        Dialog(
+            onDismissRequest = { showThemes = false },
+            properties = DialogProperties(usePlatformDefaultWidth = false)
+        ) {
+            ThemePickerScreen(
+                current = alertTheme,
+                prayerName = ctx.getString(prayerNameRes(nextPrayer)),
+                timeText = next?.second?.let { hhmm(it) } ?: "",
+                nextPrayer = nextPrayer,
+                times = times,
+                onPick = { t -> vm.set(AlertTheme.PREF_KEY, t.key); showThemes = false },
+                onClose = { showThemes = false }
+            )
+        }
     }
     if (showTz) {
         val zones = remember { ZoneId.getAvailableZoneIds().filter { it.contains('/') && !it.startsWith("Etc") }.sorted() }
@@ -340,3 +410,7 @@ private fun ThemePickerDialog(current: AlertTheme, onPick: (AlertTheme) -> Unit,
         }
     )
 }
+
+/** الوقت بنظام ٢٤ ساعة وبأرقام الإعداد الحالي، كما تعرضه شاشة الأذان. */
+private fun hhmm(t: ZonedDateTime): String =
+    DigitFormatter.convert(t.format(DateTimeFormatter.ofPattern("HH:mm", Locale.ENGLISH)), DigitState.system)
