@@ -29,17 +29,14 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Outline
 import androidx.compose.ui.graphics.Path
-import androidx.compose.ui.graphics.PathOperation
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
-import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
@@ -56,7 +53,7 @@ import com.zapks.saltuk.ui.theme.Spacing
 /**
  * شاشة تنبيه وقت الصلاة بملء الشاشة، على تصميم المستخدم نفسه:
  * خلفية متدرجة من عائلة الفيروزي، مسجد مرسوم داخل التطبيق (بلا صور)،
- * بطاقة بقوس علوي وإطار رفيع، ثم زر إغلاق واحد بعرض الشاشة.
+ * قوس رفيع يحيط بالمشهد، بطاقة بقوس علوي وإطار رفيع، ثم زر إغلاق واحد.
  * الشاشة داكنة بطبيعتها فتبدو نفسها في الوضعين الفاتح والداكن.
  */
 
@@ -98,62 +95,83 @@ fun PrayerAlertScreen(prayerName: String, timeText: String, onClose: () -> Unit)
                     .weight(0.47f)
             )
 
-            val archPx = with(LocalDensity.current) { 44.dp.toPx() }
-            val cornerPx = with(LocalDensity.current) { 28.dp.toPx() }
+            val density = LocalDensity.current
+            val archPx = with(density) { 54.dp.toPx() }
+            val cornerPx = with(density) { 28.dp.toPx() }
             val archShape = ArchCardShape(cornerPx = cornerPx, archPx = archPx)
+            // حجم اسم الصلاة لا يتأثر بتكبير خط النظام، فلا ينقصّ داخل البطاقة
+            val nameSize = (62f / density.fontScale.coerceAtLeast(1f)).sp
 
-            Column(
+            Box(
                 Modifier
                     .fillMaxWidth()
                     .weight(0.33f)
                     .padding(horizontal = 22.dp)
-                    .background(CardFill.copy(alpha = 0.55f), archShape)
-                    .border(1.dp, Gold.copy(alpha = 0.55f), archShape)
-                    .padding(start = 24.dp, end = 24.dp, top = 30.dp, bottom = 18.dp),
-                horizontalAlignment = Alignment.CenterHorizontally,
-                verticalArrangement = Arrangement.Center
             ) {
-                // رمز مسجد ذهبي وخطان رفيعان على الجانبين
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    RuleLine()
-                    Icon(
-                        Icons.Filled.Mosque, contentDescription = null,
-                        tint = Gold, modifier = Modifier.padding(horizontal = Spacing.m).size(26.dp)
-                    )
-                    RuleLine()
-                }
-                Spacer(Modifier.height(Spacing.l))
-                Text(
-                    text = stringResource(R.string.adhan_time_for),
-                    color = Color.White.copy(alpha = 0.92f),
-                    style = MaterialTheme.typography.titleMedium,
-                    textAlign = TextAlign.Center
-                )
-                Spacer(Modifier.height(Spacing.s))
-                Text(
-                    text = prayerName,
-                    color = Color.White,
-                    fontFamily = AmiriFont,
-                    fontWeight = FontWeight.Bold,
-                    fontSize = 62.sp,
-                    lineHeight = 76.sp,
-                    textAlign = TextAlign.Center
-                )
-                Spacer(Modifier.height(Spacing.m))
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Icon(
-                        Icons.Outlined.Schedule, contentDescription = null,
-                        tint = Gold, modifier = Modifier.size(28.dp)
-                    )
-                    Spacer(Modifier.width(Spacing.m))
+                Column(
+                    Modifier
+                        .fillMaxSize()
+                        .background(CardFill.copy(alpha = 0.55f), archShape)
+                        .border(1.dp, Gold.copy(alpha = 0.55f), archShape)
+                        .padding(start = 24.dp, end = 24.dp, top = 32.dp, bottom = 18.dp),
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                    verticalArrangement = Arrangement.Center
+                ) {
+                    // رمز مسجد ذهبي وخطان رفيعان على الجانبين
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        RuleLine()
+                        Icon(
+                            Icons.Filled.Mosque, contentDescription = null,
+                            tint = Gold, modifier = Modifier.padding(horizontal = Spacing.m).size(26.dp)
+                        )
+                        RuleLine()
+                    }
+                    Spacer(Modifier.height(Spacing.l))
                     Text(
-                        text = timeText,
-                        color = Color.White,
-                        fontWeight = FontWeight.Medium,
-                        fontSize = 34.sp,
+                        text = stringResource(R.string.adhan_time_for),
+                        color = Color.White.copy(alpha = 0.92f),
+                        style = MaterialTheme.typography.titleMedium,
                         textAlign = TextAlign.Center
                     )
+                    Spacer(Modifier.height(Spacing.s))
+                    Text(
+                        text = prayerName,
+                        color = Color.White,
+                        fontFamily = AmiriFont,
+                        fontWeight = FontWeight.Bold,
+                        fontSize = nameSize,
+                        lineHeight = nameSize * 1.2f,
+                        maxLines = 1,
+                        textAlign = TextAlign.Center
+                    )
+                    Spacer(Modifier.height(Spacing.m))
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Icon(
+                            Icons.Outlined.Schedule, contentDescription = null,
+                            tint = Gold, modifier = Modifier.size(28.dp)
+                        )
+                        Spacer(Modifier.width(Spacing.m))
+                        Text(
+                            text = timeText,
+                            color = Color.White,
+                            fontWeight = FontWeight.Medium,
+                            fontSize = 34.sp,
+                            textAlign = TextAlign.Center
+                        )
+                    }
                 }
+                // خيط الضوء الرقيق على حافة البطاقة السفلية
+                Box(
+                    Modifier
+                        .align(Alignment.BottomCenter)
+                        .fillMaxWidth(0.82f)
+                        .height(2.dp)
+                        .background(
+                            Brush.horizontalGradient(
+                                listOf(Color.Transparent, WindowGlow.copy(alpha = 0.55f), Color.Transparent)
+                            )
+                        )
+                )
             }
 
             Spacer(Modifier.height(Spacing.xl))
@@ -203,7 +221,7 @@ private fun ClosePill(onClose: () -> Unit, modifier: Modifier = Modifier) {
     }
 }
 
-/** بطاقة بقوس علوي مدبب من المنتصف وزوايا سفلية مستديرة. */
+/** بطاقة بقوس علوي مدبب أضيق من العرض وزوايا سفلية مستديرة، كما في التصميم. */
 private class ArchCardShape(private val cornerPx: Float, private val archPx: Float) : Shape {
     override fun createOutline(size: Size, layoutDirection: LayoutDirection, density: Density): Outline {
         val w = size.width
@@ -213,8 +231,8 @@ private class ArchCardShape(private val cornerPx: Float, private val archPx: Flo
         val p = Path().apply {
             moveTo(0f, h - r)
             lineTo(0f, a)
-            cubicTo(w * 0.16f, a * 0.62f, w * 0.33f, 0f, w * 0.5f, 0f)
-            cubicTo(w * 0.67f, 0f, w * 0.84f, a * 0.62f, w, a)
+            cubicTo(w * 0.10f, a * 0.74f, w * 0.34f, 0f, w * 0.5f, 0f)
+            cubicTo(w * 0.66f, 0f, w * 0.90f, a * 0.74f, w, a)
             lineTo(w, h - r)
             quadraticBezierTo(w, h, w - r, h)
             lineTo(r, h)
@@ -257,7 +275,7 @@ private fun DrawScope.drawSoftWaves() {
 }
 
 /**
- * المسجد والقمر والسحاب، مرسومة بالكامل داخل Compose:
+ * المسجد والقمر والسحاب والقوس المحيط، مرسومة بالكامل داخل Compose:
  * لا صورة ولا ملف إضافي، فحجم التطبيق لا يزيد.
  */
 @Composable
@@ -268,32 +286,61 @@ private fun MosqueScene(modifier: Modifier) {
         val horizon = h * 0.80f
         val cx = w * 0.5f
 
+        // القوس الرفيع الذي يحيط بالقمر والمسجد
+        val frame = Path().apply {
+            moveTo(w * 0.02f, h * 0.96f)
+            lineTo(w * 0.02f, h * 0.34f)
+            cubicTo(w * 0.02f, h * 0.13f, w * 0.30f, h * 0.075f, cx, h * 0.07f)
+            cubicTo(w * 0.70f, h * 0.075f, w * 0.98f, h * 0.13f, w * 0.98f, h * 0.34f)
+            lineTo(w * 0.98f, h * 0.96f)
+        }
+        drawPath(frame, Color.White.copy(alpha = 0.14f), style = Stroke(width = 1.2.dp.toPx()))
+
         // هالة القمر
-        val moonCenter = Offset(cx, h * 0.19f)
-        val moonR = w * 0.045f
+        val moonCenter = Offset(cx, h * 0.20f)
+        val moonR = w * 0.048f
         drawCircle(
             Brush.radialGradient(
-                colors = listOf(WindowGlow.copy(alpha = 0.30f), Color.Transparent),
+                colors = listOf(WindowGlow.copy(alpha = 0.32f), Color.Transparent),
                 center = moonCenter,
                 radius = w * 0.26f
             ),
             radius = w * 0.26f,
             center = moonCenter
         )
-        // الهلال: قرص ناقص قرص
-        val outer = Path().apply { addOval(Rect(center = moonCenter, radius = moonR)) }
-        val inner = Path().apply {
-            addOval(Rect(center = Offset(moonCenter.x + moonR * 0.42f, moonCenter.y - moonR * 0.20f), radius = moonR * 0.94f))
+        // الهلال المدبب الطرفين: قوس خارجي عريض يعود بقوس أضيق
+        val crescent = Path().apply {
+            moveTo(moonCenter.x + moonR * 0.42f, moonCenter.y - moonR)      // القرن الأعلى
+            cubicTo(
+                moonCenter.x - moonR * 0.95f, moonCenter.y - moonR * 0.80f,
+                moonCenter.x - moonR * 0.95f, moonCenter.y + moonR * 0.80f,
+                moonCenter.x + moonR * 0.42f, moonCenter.y + moonR            // القرن الأسفل
+            )
+            cubicTo(
+                moonCenter.x - moonR * 0.28f, moonCenter.y + moonR * 0.52f,
+                moonCenter.x - moonR * 0.28f, moonCenter.y - moonR * 0.52f,
+                moonCenter.x + moonR * 0.42f, moonCenter.y - moonR
+            )
+            close()
         }
-        val crescent = Path().apply { op(outer, inner, PathOperation.Difference) }
         drawPath(crescent, MoonColor)
 
-        // سحاب خفيف حول المسجد
-        val cloud = Color.White.copy(alpha = 0.07f)
-        drawOval(cloud, topLeft = Offset(w * 0.02f, h * 0.30f), size = Size(w * 0.30f, h * 0.09f))
-        drawOval(cloud, topLeft = Offset(w * 0.12f, h * 0.34f), size = Size(w * 0.26f, h * 0.07f))
-        drawOval(cloud, topLeft = Offset(w * 0.68f, h * 0.29f), size = Size(w * 0.30f, h * 0.09f))
-        drawOval(cloud, topLeft = Offset(w * 0.62f, h * 0.35f), size = Size(w * 0.24f, h * 0.07f))
+        // سحاب ناعم متدرج الحواف
+        fun cloud(cx0: Float, cy0: Float, rx: Float, ry: Float, alpha: Float) {
+            drawOval(
+                Brush.radialGradient(
+                    colors = listOf(Color.White.copy(alpha = alpha), Color.Transparent),
+                    center = Offset(cx0, cy0),
+                    radius = maxOf(rx, ry)
+                ),
+                topLeft = Offset(cx0 - rx, cy0 - ry),
+                size = Size(rx * 2f, ry * 2f)
+            )
+        }
+        cloud(w * 0.16f, h * 0.33f, w * 0.16f, h * 0.055f, 0.13f)
+        cloud(w * 0.26f, h * 0.36f, w * 0.13f, h * 0.045f, 0.10f)
+        cloud(w * 0.84f, h * 0.32f, w * 0.16f, h * 0.055f, 0.13f)
+        cloud(w * 0.74f, h * 0.36f, w * 0.13f, h * 0.045f, 0.10f)
 
         // توهج عند قاعدة المسجد
         drawRect(
@@ -392,30 +439,44 @@ private fun DrawScope.drawMosque(w: Float, h: Float, cx: Float, horizon: Float) 
         startY = doorTop - doorW * 0.5f, endY = horizon
     ))
 
-    // نوافذ مضيئة على جانبَي المدخل
-    val winW = bodyW * 0.055f
-    val winH = winW * 1.7f
-    listOf(0.28f, 0.20f).forEach { off ->
+    // صف النوافذ المضيئة على واجهة المسجد
+    val winW = bodyW * 0.048f
+    val winH = winW * 1.8f
+    val winY = horizon - (horizon - bodyTop) * 0.52f
+    listOf(0.40f, 0.31f, 0.22f, 0.13f).forEach { off ->
         listOf(-1f, 1f).forEach { side ->
-            drawRoundRect(
-                WindowGlow.copy(alpha = 0.85f),
-                topLeft = Offset(cx + side * bodyW * off - winW / 2f, horizon - winH * 2.4f),
-                size = Size(winW, winH),
-                cornerRadius = CornerRadius(winW * 0.45f)
-            )
+            val wx = cx + side * bodyW * off
+            // نافذة بقمة مقوّسة
+            val win = Path().apply {
+                moveTo(wx - winW / 2f, winY + winH)
+                lineTo(wx - winW / 2f, winY + winW * 0.6f)
+                cubicTo(
+                    wx - winW / 2f, winY - winW * 0.1f,
+                    wx + winW / 2f, winY - winW * 0.1f,
+                    wx + winW / 2f, winY + winW * 0.6f
+                )
+                lineTo(wx + winW / 2f, winY + winH)
+                close()
+            }
+            drawPath(win, WindowGlow.copy(alpha = 0.88f))
         }
     }
 
-    // خط الأرض
+    // خط الأرض وانعكاس الضوء عليه
     drawRect(
         MosqueDark,
         topLeft = Offset(0f, horizon),
         size = Size(w, h - horizon)
     )
-    drawRect(
-        Brush.verticalGradient(listOf(WindowGlow.copy(alpha = 0.10f), Color.Transparent), startY = horizon, endY = h),
-        topLeft = Offset(0f, horizon),
-        size = Size(w, h - horizon)
+    // بركة ضوء ناعمة أسفل المدخل
+    drawOval(
+        Brush.radialGradient(
+            colors = listOf(WindowGlow.copy(alpha = 0.26f), Color.Transparent),
+            center = Offset(cx, horizon + (h - horizon) * 0.35f),
+            radius = bodyW * 0.55f
+        ),
+        topLeft = Offset(cx - bodyW * 0.55f, horizon - (h - horizon) * 0.05f),
+        size = Size(bodyW * 1.1f, (h - horizon) * 0.85f)
     )
 }
 
