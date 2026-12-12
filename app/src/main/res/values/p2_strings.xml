@@ -85,14 +85,6 @@
     <string name="widget_row_label">Prayer times bar</string>
 
     <!-- Prayer alert themes -->
-    <string name="set_themes">Themes</string>
-    <string name="set_themes_sub">Prayer alert page style</string>
-    <string name="theme_pick_title">Choose alert page theme</string>
-    <string name="theme_classic">Your design</string>
-    <string name="theme_arabesque">Geometric pattern</string>
-    <string name="theme_night">Night sky</string>
-    <string name="theme_calligraphy">Arabic calligraphy</string>
-    <string name="theme_dynamic">By prayer</string>
     <string name="adhan_stop_alarm">Stop adhan</string>
     <string name="adhan_running">Adhan is playing</string>
     <string name="lock_title">Lock adhan screen</string>
@@ -104,9 +96,6 @@
     <string name="update_state_available">A new update is available</string>
     <string name="update_state_failed">Update check failed</string>
     <string name="update_state_unknown">Not checked yet</string>
-    <string name="theme_choose">Choose this theme</string>
-    <string name="theme_current">Current theme</string>
-    <string name="theme_dynamic_note">Follows each prayer automatically: Fajr, Dhuhr, Asr, Maghrib, Isha.</string>
     <string name="adhan_test_title">Test the adhan</string>
     <string name="adhan_test_sub">A notification now, then the adhan and the alert after ten seconds</string>
     <string name="adhan_test_countdown">The adhan starts in %1$d seconds</string>

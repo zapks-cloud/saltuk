@@ -131,14 +131,12 @@ fun SettingsScreen(
     var showDigits by remember { mutableStateOf(false) }
     var showHl by remember { mutableStateOf(false) }
     var showAngles by remember { mutableStateOf(false) }
-    var showThemes by remember { mutableStateOf(false) }
     var showLockConfirm by remember { mutableStateOf(false) }
     var showReady by remember { mutableStateOf(false) }
     var testLeft by remember { mutableIntStateOf(-1) }
     var readyTick by remember { mutableIntStateOf(0) }
     var linkFailed by remember { mutableStateOf(false) }
     val scope = rememberCoroutineScope()
-    val alertTheme by vm.alertTheme.collectAsState()
     var lockOn by remember { mutableStateOf(AdhanLock.isEnabled(ctx)) }
     val countryCode = city?.countryCode ?: ""
     val effective = s.method ?: PrayerCalculator.defaultMethod(countryCode)
@@ -240,10 +238,6 @@ fun SettingsScreen(
                             colors = SwitchDefaults.colors(checkedTrackColor = Teal, uncheckedTrackColor = Color.White.copy(alpha = 0.25f))
                         )
                     })
-                HorizontalDivider(color = Color.White.copy(alpha = 0.12f))
-                DarkRow(Icons.Filled.Palette, stringResource(R.string.set_themes),
-                    sub = stringResource(R.string.set_themes_sub),
-                    value = stringResource(alertTheme.nameRes), onClick = { showThemes = true })
                 HorizontalDivider(color = Color.White.copy(alpha = 0.12f))
                 DarkRow(Icons.Filled.Campaign, stringResource(R.string.adhan_page_title),
                     sub = stringResource(R.string.adhan_page_sub), onClick = onAdhan)
@@ -348,32 +342,6 @@ fun SettingsScreen(
             onDismiss = { showReady = false; linkFailed = false; readyTick++ }
         )
     }
-    if (showThemes) {
-        // منتقي بملء الشاشة: صفحة لكل ثيم، وكل صفحة هي شاشة الأذان الحقيقية
-        val next = remember(city, s) { city?.let { PrayerCalculator.next(it, s, java.time.ZonedDateTime.now()) } }
-        val nextPrayer = next?.first ?: Prayer.DHUHR
-        val times = remember(city, s) {
-            city?.let {
-                val day = PrayerCalculator.compute(it, s, java.time.LocalDate.now(PrayerCalculator.zone(s, it)))
-                day.times.mapValues { (_, t) -> hhmm(t) }
-            } ?: emptyMap()
-        }
-        Dialog(
-            onDismissRequest = { showThemes = false },
-            properties = DialogProperties(usePlatformDefaultWidth = false)
-        ) {
-            ThemePickerScreen(
-                current = alertTheme,
-                prayerName = ctx.getString(prayerNameRes(nextPrayer)),
-                // لا تُعرض معاينة بلا وقت أبداً
-                timeText = next?.second?.let { hhmm(it) } ?: hhmm(java.time.ZonedDateTime.now()),
-                nextPrayer = nextPrayer,
-                times = times,
-                onPick = { t -> vm.set(AlertTheme.PREF_KEY, t.key); showThemes = false },
-                onClose = { showThemes = false }
-            )
-        }
-    }
     if (showTz) {
         val zones = remember { ZoneId.getAvailableZoneIds().filter { it.contains('/') && !it.startsWith("Etc") }.sorted() }
         ChoiceDialog(
@@ -404,66 +372,6 @@ fun openExactAlarmSettings(ctx: android.content.Context) {
     runCatching { ctx.startActivity(i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) }
 }
 
-/** نافذة اختيار ثيم صفحة التنبيه: معاينة صغيرة حقيقية لكل ثيم مع اسمه. */
-@Composable
-private fun ThemePickerDialog(current: AlertTheme, onPick: (AlertTheme) -> Unit, onDismiss: () -> Unit) {
-    AlertDialog(
-        onDismissRequest = onDismiss,
-        containerColor = DarkCard,
-        title = { Text(stringResource(R.string.theme_pick_title), color = Color.White, style = MaterialTheme.typography.titleLarge) },
-        confirmButton = {},
-        dismissButton = {
-            TextButton(onClick = onDismiss) { Text(stringResource(R.string.common_cancel), color = GoldLight) }
-        },
-        text = {
-            Column {
-                AlertTheme.values().forEach { t ->
-                    Row(
-                        Modifier
-                            .fillMaxWidth()
-                            .clickable { onPick(t) }
-                            .padding(vertical = 6.dp),
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        if (t == AlertTheme.DYNAMIC) {
-                            // الثيم الديناميكي: خمس سموات صغيرة، واحدة لكل صلاة
-                            Row(horizontalArrangement = Arrangement.spacedBy(3.dp)) {
-                                listOf(Prayer.FAJR, Prayer.DHUHR, Prayer.ASR, Prayer.MAGHRIB, Prayer.ISHA).forEach { pr ->
-                                    AlertThemePreview(
-                                        theme = t, prayer = pr,
-                                        modifier = Modifier
-                                            .size(width = 21.dp, height = 64.dp)
-                                            .clip(RoundedCornerShape(6.dp))
-                                    )
-                                }
-                            }
-                        } else {
-                            AlertThemePreview(
-                                theme = t,
-                                modifier = Modifier
-                                    .size(width = 46.dp, height = 64.dp)
-                                    .clip(RoundedCornerShape(10.dp))
-                            )
-                        }
-                        Spacer(Modifier.width(14.dp))
-                        Text(
-                            stringResource(t.nameRes),
-                            modifier = Modifier.weight(1f),
-                            color = Color.White,
-                            style = MaterialTheme.typography.titleMedium
-                        )
-                        if (t == current) Icon(Icons.Filled.CheckCircle, null, tint = Gold)
-                    }
-                    if (t != AlertTheme.values().last()) HorizontalDivider(color = Color.White.copy(alpha = 0.10f))
-                }
-            }
-        }
-    )
-}
-
-/** الوقت بنظام ٢٤ ساعة وبأرقام الإعداد الحالي، كما تعرضه شاشة الأذان. */
-private fun hhmm(t: ZonedDateTime): String =
-    DigitFormatter.convert(t.format(DateTimeFormatter.ofPattern("HH:mm", Locale.ENGLISH)), DigitState.system)
 
 /** الصلاة القادمة، لتجربة الأذان. */
 private fun nextPrayerForTest(city: SavedCity?, s: AppSettings): Prayer =

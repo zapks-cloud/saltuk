@@ -17,7 +17,6 @@ import com.zapks.saltuk.localized
 import com.zapks.saltuk.notify.NotificationHelper
 import com.zapks.saltuk.ui.DigitFormatter
 import com.zapks.saltuk.ui.DigitSystem
-import com.zapks.saltuk.ui.screens.AlertTheme
 import com.zapks.saltuk.ui.screens.PrayerAlertScreen
 import com.zapks.saltuk.ui.theme.SaltukTheme
 import dagger.hilt.EntryPoint
@@ -77,7 +76,6 @@ class AdhanActivity : ComponentActivity() {
                 var seenRunning by remember { mutableStateOf(false) }
                 // الثيم والأرقام يُقرآن من الإعدادات مباشرة، فأي تغيير يظهر فوراً
                 val prefs by repo.rawPrefs.collectAsState(initial = emptyMap())
-                val theme = AlertTheme.parse(prefs[AlertTheme.PREF_KEY])
                 val digits = DigitSystem.parse(prefs[DigitSystem.PREF_KEY])
                 var prayerTime by remember { mutableStateOf<ZonedDateTime?>(null) }
                 LaunchedEffect(prayer) { prayerTime = prayerAt(prayer) }
@@ -99,7 +97,6 @@ class AdhanActivity : ComponentActivity() {
                     if (AdhanLock.isEnabled(this@AdhanActivity)) finish()
                 }
                 PrayerAlertScreen(
-                    theme = theme,
                     prayer = prayer,
                     prayerName = name,
                     timeText = timeText,

@@ -85,14 +85,6 @@
     <string name="widget_row_label">شريط المواقيت</string>
 
     <!-- ثيمات صفحة تنبيه الصلاة -->
-    <string name="set_themes">الثيمات</string>
-    <string name="set_themes_sub">شكل صفحة تنبيه الصلاة</string>
-    <string name="theme_pick_title">اختر ثيم صفحة التنبيه</string>
-    <string name="theme_classic">تصميمك</string>
-    <string name="theme_arabesque">زخرفة هندسية</string>
-    <string name="theme_night">سماء الليل</string>
-    <string name="theme_calligraphy">خط عربي</string>
-    <string name="theme_dynamic">حسب الصلاة</string>
     <string name="adhan_stop_alarm">إيقاف الأذان</string>
     <string name="adhan_running">الأذان جارٍ</string>
     <string name="lock_title">قفل شاشة الأذان</string>
@@ -104,9 +96,6 @@
     <string name="update_state_available">يوجد تحديث جديد</string>
     <string name="update_state_failed">تعذّر التحقق من التحديث</string>
     <string name="update_state_unknown">لم يُتحقق بعد</string>
-    <string name="theme_choose">اختيار هذا الثيم</string>
-    <string name="theme_current">الثيم الحالي</string>
-    <string name="theme_dynamic_note">يتبع كل صلاة تلقائياً: فجر، ظهر، عصر، مغرب، عشاء.</string>
     <string name="adhan_test_title">تجربة الأذان</string>
     <string name="adhan_test_sub">إشعار الآن، ثم الأذان وشاشة التنبيه بعد عشر ثوانٍ</string>
     <string name="adhan_test_countdown">يبدأ الأذان بعد %1$d ثانية</string>

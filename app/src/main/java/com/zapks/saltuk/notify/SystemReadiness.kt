@@ -32,8 +32,8 @@ object SystemReadiness {
         exactAlarmsAllowed(ctx) && batteryUnrestricted(ctx) && notificationsEnabled(ctx)
 
     /** أول نيّة يمكن فتحها فعلاً، بلا استثناءات صامتة. */
-    fun firstResolvable(intents: List<Intent>, canResolve: (Intent) -> Boolean): Intent? =
-        intents.firstOrNull { runCatching { canResolve(it) }.getOrDefault(false) }
+    fun <T> firstResolvable(items: List<T>, canResolve: (T) -> Boolean): T? =
+        items.firstOrNull { runCatching { canResolve(it) }.getOrDefault(false) }
 
     /** يفتح أول شاشة متاحة من السلسلة، ويعيد false إذا لم تُفتح أي منها. */
     private fun openChain(ctx: Context, intents: List<Intent>): Boolean {
