@@ -75,12 +75,12 @@ fun PrayerAlertScreen(
         spec.overlay()
 
         Column(Modifier.fillMaxSize()) {
-            // المشهد يشغل النصف الأعلى تقريباً
+            // المشهد يأخذ ما يتبقى بعد البطاقة والزر
             Box(
                 Modifier
                     .fillMaxWidth()
-                    .heightIn(min = 220.dp)
-                    .weight(0.47f)
+                    .heightIn(min = 140.dp)
+                    .weight(1f)
             ) { spec.scene(Modifier.fillMaxSize()) }
 
             val density = LocalDensity.current
@@ -90,19 +90,18 @@ fun PrayerAlertScreen(
             Box(
                 Modifier
                     .fillMaxWidth()
-                    .weight(0.33f)
                     .padding(horizontal = 22.dp)
             ) {
                 Column(
                     Modifier
-                        .fillMaxSize()
+                        .fillMaxWidth()
                         .background(spec.cardFill, spec.cardShape(density))
                         .then(
                             if (spec.cardBorderWidthDp > 0f)
                                 Modifier.border(spec.cardBorderWidthDp.dp, spec.cardBorder, spec.cardShape(density))
                             else Modifier
                         )
-                        .padding(start = 24.dp, end = 24.dp, top = 32.dp, bottom = 18.dp),
+                        .padding(start = 24.dp, end = 24.dp, top = 38.dp, bottom = 24.dp),
                     horizontalAlignment = Alignment.CenterHorizontally,
                     verticalArrangement = Arrangement.Center
                 ) {
@@ -129,7 +128,7 @@ fun PrayerAlertScreen(
                         fontFamily = spec.nameFont,
                         fontWeight = spec.nameWeight,
                         fontSize = nameSize,
-                        lineHeight = nameSize * 1.2f,
+                        lineHeight = nameSize * 1.45f,
                         maxLines = 1,
                         textAlign = TextAlign.Center
                     )
@@ -166,7 +165,7 @@ fun PrayerAlertScreen(
             Spacer(Modifier.height(Spacing.xl))
             if (locked) RunningLine(spec.accent, prayerName, Modifier.padding(horizontal = 40.dp))
             else ClosePill(spec.accent, onClose, Modifier.padding(horizontal = 40.dp))
-            Spacer(Modifier.weight(0.20f))
+            Spacer(Modifier.height(Spacing.xl))
         }
     }
 }
@@ -274,7 +273,8 @@ private fun DynamicAlertScreen(
                 )
             }
 
-            Spacer(Modifier.weight(0.42f))
+            Spacer(Modifier.height(Spacing.xl))
+            Spacer(Modifier.weight(1f))
 
             // البطاقة في النصف السفلي: قوس عريض ضحل ورمزه الصغير في القمة
             val archShape = ArchCardShape(cornerPx = with(density) { 30.dp.toPx() }, archPx = with(density) { 26.dp.toPx() })
@@ -284,7 +284,7 @@ private fun DynamicAlertScreen(
                         .fillMaxWidth()
                         .background(dark.copy(alpha = 0.55f), archShape)
                         .border(1.dp, accent.copy(alpha = 0.55f), archShape)
-                        .padding(start = 22.dp, end = 22.dp, top = 30.dp, bottom = 18.dp),
+                        .padding(start = 22.dp, end = 22.dp, top = 34.dp, bottom = 22.dp),
                     horizontalAlignment = Alignment.CenterHorizontally
                 ) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
@@ -305,7 +305,7 @@ private fun DynamicAlertScreen(
                         fontFamily = AmiriFont,
                         fontWeight = FontWeight.Bold,
                         fontSize = nameSize,
-                        lineHeight = nameSize * 1.2f,
+                        lineHeight = nameSize * 1.45f,
                         maxLines = 1,
                         textAlign = TextAlign.Center
                     )
@@ -360,7 +360,7 @@ private fun DynamicAlertScreen(
                 Spacer(Modifier.width(Spacing.s))
                 Icon(Icons.Filled.NotificationsOff, null, tint = dark, modifier = Modifier.size(22.dp))
             }
-            Spacer(Modifier.weight(0.16f))
+            Spacer(Modifier.height(Spacing.xl))
         }
     }
 }

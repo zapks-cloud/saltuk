@@ -107,4 +107,17 @@
     <string name="theme_choose">اختيار هذا الثيم</string>
     <string name="theme_current">الثيم الحالي</string>
     <string name="theme_dynamic_note">يتبع كل صلاة تلقائياً: فجر، ظهر، عصر، مغرب، عشاء.</string>
+    <string name="adhan_test_title">تجربة الأذان</string>
+    <string name="adhan_test_sub">إشعار الآن، ثم الأذان وشاشة التنبيه بعد عشر ثوانٍ</string>
+    <string name="adhan_test_countdown">يبدأ الأذان بعد %1$d ثانية</string>
+    <string name="ready_title">وصول التنبيه في وقته</string>
+    <string name="ready_ok">مضبوط: التنبيه يصل في وقته</string>
+    <string name="ready_exact">المنبه الدقيق غير مسموح، وقد تتأخر التنبيهات</string>
+    <string name="ready_exact_ok">المنبه الدقيق مسموح</string>
+    <string name="ready_battery">التطبيق مقيّد في توفير البطارية</string>
+    <string name="ready_battery_ok">التطبيق غير مقيّد في البطارية</string>
+    <string name="ready_notif">إشعارات التطبيق مغلقة</string>
+    <string name="ready_notif_ok">إشعارات التطبيق مسموحة</string>
+    <string name="ready_open">فتح الإعداد</string>
+    <string name="ready_close">إغلاق</string>
 </resources>

@@ -73,7 +73,12 @@ class AdhanPlayerService : Service() {
         val dnd = !preview && !inSilent && nm.currentInterruptionFilter.let {
             it != NotificationManager.INTERRUPTION_FILTER_ALL && it != NotificationManager.INTERRUPTION_FILTER_UNKNOWN
         }
-        if (item == null || dnd) { stopAll(); return START_NOT_STICKY }
+        if (item == null || dnd) {
+            // لا صوت (عدم إزعاج أو ملف أذان مفقود): يبقى الإشعار وشاشة التنبيه ظاهرين
+            // بدل أن يختفيا تماماً، وتُغلق الخدمة بعد المدة القصوى
+            handler.postDelayed({ stopAll() }, AdhanLock.MAX_DURATION_MS)
+            return START_NOT_STICKY
+        }
         play(AdhanManifest.resId(this, item))
         if (locked) {
             // سقف زمني صارم داخل الخدمة نفسها، لا يعتمد على الشاشة

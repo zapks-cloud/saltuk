@@ -107,4 +107,17 @@
     <string name="theme_choose">Choose this theme</string>
     <string name="theme_current">Current theme</string>
     <string name="theme_dynamic_note">Follows each prayer automatically: Fajr, Dhuhr, Asr, Maghrib, Isha.</string>
+    <string name="adhan_test_title">Test the adhan</string>
+    <string name="adhan_test_sub">A notification now, then the adhan and the alert after ten seconds</string>
+    <string name="adhan_test_countdown">The adhan starts in %1$d seconds</string>
+    <string name="ready_title">Alerts arriving on time</string>
+    <string name="ready_ok">All set: alerts arrive on time</string>
+    <string name="ready_exact">Exact alarms are not allowed, alerts may be late</string>
+    <string name="ready_exact_ok">Exact alarms allowed</string>
+    <string name="ready_battery">The app is restricted by battery optimisation</string>
+    <string name="ready_battery_ok">The app is not battery restricted</string>
+    <string name="ready_notif">Notifications are off for the app</string>
+    <string name="ready_notif_ok">Notifications allowed</string>
+    <string name="ready_open">Open settings</string>
+    <string name="ready_close">Close</string>
 </resources>

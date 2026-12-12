@@ -4,6 +4,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -11,8 +12,10 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.rememberPagerState
@@ -33,20 +36,24 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.TransformOrigin
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import com.zapks.saltuk.R
 import com.zapks.saltuk.domain.Prayer
 import com.zapks.saltuk.ui.prayerNameRes
 import com.zapks.saltuk.ui.theme.Gold
 
+/** مقاس مرجعي ثابت تُرسم عليه المعاينة ثم تُقاس إلى مساحة الصفحة، مثل شاشة هاتف حقيقية. */
+private val REF_WIDTH = 360.dp
+private val REF_HEIGHT = 760.dp
+
 /**
  * منتقي الثيمات بملء الشاشة: صفحة لكل ثيم، وكل صفحة هي شاشة الأذان الحقيقية
- * نفسها معروضة بالبيانات الفعلية للصلاة القادمة — بلا صور مصغّرة ولا نسخة ثانية
- * من الشاشة، فما يراه هو نفسه ما سيحصل عليه.
+ * مرسومة بمقاس مرجعي ثابت ثم مصغّرة لتلائم الصفحة، فلا يتغيّر تناسبها ولا تُقصّ نصوصها.
  */
 @Composable
 fun ThemePickerScreen(
@@ -60,38 +67,61 @@ fun ThemePickerScreen(
 ) {
     val themes = AlertTheme.values()
     val pager = rememberPagerState(pageCount = { themes.size })
-    // صلاة المعاينة في الثيم الديناميكي، مشتركة بين الصفحة وشريط الأزرار
     var previewPrayer by remember { mutableIntStateOf(nextPrayer.ordinal) }
+    val page = pager.currentPage
+    val dynamicPage = themes[page] == AlertTheme.DYNAMIC
+    val isCurrent = themes[page] == current
 
-    Box(Modifier.fillMaxSize().background(Color(0xFF05121A))) {
-        HorizontalPager(state = pager, modifier = Modifier.fillMaxSize()) { page ->
-            val theme = themes[page]
-            // الصلاة المعروضة في المعاينة: القادمة، أو ما يختاره المستخدم في ثيم «حسب الصلاة»
-            val shown = if (theme == AlertTheme.DYNAMIC) Prayer.values()[previewPrayer] else nextPrayer
-            Box(Modifier.fillMaxSize()) {
-                Box(Modifier.fillMaxSize().padding(bottom = if (theme == AlertTheme.DYNAMIC) 176.dp else 124.dp)) {
-                    PrayerAlertScreen(
-                        theme = theme,
-                        prayer = shown,
-                        prayerName = if (theme == AlertTheme.DYNAMIC) stringResource(prayerNameRes(shown)) else prayerName,
-                        timeText = times[shown] ?: timeText,
-                        locked = false,
-                        onClose = {}
-                    )
+    Box(Modifier.fillMaxSize().background(Color(0xFF04101A))) {
+        // مساحة المعاينة: البطاقة السفلية محجوزة دائماً، والمعاينة تُقاس لما تبقّى
+        BoxWithConstraints(
+            Modifier
+                .fillMaxSize()
+                .padding(top = 64.dp)
+                .padding(bottom = if (dynamicPage) 196.dp else 132.dp)
+        ) {
+            val scale = minOf(maxWidth.value / REF_WIDTH.value, maxHeight.value / REF_HEIGHT.value)
+            HorizontalPager(state = pager, modifier = Modifier.fillMaxSize()) { i ->
+                val theme = themes[i]
+                val shown = if (theme == AlertTheme.DYNAMIC) Prayer.values()[previewPrayer] else nextPrayer
+                Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                    Box(
+                        Modifier
+                            .size(REF_WIDTH, REF_HEIGHT)
+                            .graphicsLayer {
+                                scaleX = scale
+                                scaleY = scale
+                                transformOrigin = TransformOrigin(0.5f, 0.5f)
+                            }
+                            .background(Color(0xFF04101A))
+                    ) {
+                        PrayerAlertScreen(
+                            theme = theme,
+                            prayer = shown,
+                            prayerName = if (theme == AlertTheme.DYNAMIC) stringResource(prayerNameRes(shown)) else prayerName,
+                            timeText = times[shown] ?: timeText,
+                            locked = false,
+                            onClose = {}
+                        )
+                    }
                 }
             }
         }
 
-        // اسم الثيم أعلى الصفحة وزر الرجوع بلا حفظ
+        // الشريط العلوي: زر الرجوع واسم الثيم خارج المعاينة تماماً
         Row(
-            Modifier.fillMaxWidth().padding(top = 28.dp, start = 12.dp, end = 12.dp),
+            Modifier
+                .fillMaxWidth()
+                .background(Color(0xFF04101A))
+                .statusBarsPadding()
+                .padding(horizontal = 8.dp, vertical = 6.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
             IconButton(onClick = onClose) {
                 Icon(Icons.Filled.Close, stringResource(R.string.common_back), tint = Color.White)
             }
             Text(
-                text = stringResource(themes[pager.currentPage].nameRes),
+                text = stringResource(themes[page].nameRes),
                 modifier = Modifier.weight(1f),
                 color = Color.White,
                 style = MaterialTheme.typography.titleMedium,
@@ -100,16 +130,17 @@ fun ThemePickerScreen(
             Spacer(Modifier.width(48.dp))
         }
 
-        // شريط التحكم السفلي: أزرار الصلوات في الثيم الديناميكي، ثم المؤشر ثم زر الاختيار
+        // اللوحة السفلية: أزرار الصلوات (الثيم الديناميكي)، ثم النقاط، ثم الزر — مثبتة فوق شريط النظام
         Column(
             Modifier
                 .align(Alignment.BottomCenter)
                 .fillMaxWidth()
-                .background(Color(0xFF04101A).copy(alpha = 0.94f))
-                .padding(horizontal = 16.dp, vertical = 12.dp),
+                .background(Color(0xFF04101A))
+                .navigationBarsPadding()
+                .padding(horizontal = 16.dp, vertical = 10.dp),
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
-            if (themes[pager.currentPage] == AlertTheme.DYNAMIC) {
+            if (dynamicPage) {
                 Row(horizontalArrangement = Arrangement.spacedBy(6.dp), modifier = Modifier.fillMaxWidth()) {
                     listOf(Prayer.FAJR, Prayer.DHUHR, Prayer.ASR, Prayer.MAGHRIB, Prayer.ISHA).forEach { p ->
                         val selected = Prayer.values().indexOf(p) == previewPrayer
@@ -120,7 +151,7 @@ fun ThemePickerScreen(
                         ) {
                             Text(
                                 text = stringResource(prayerNameRes(p)),
-                                modifier = Modifier.padding(vertical = 8.dp),
+                                modifier = Modifier.padding(vertical = 7.dp),
                                 color = if (selected) Color(0xFF04101A) else Color.White,
                                 style = MaterialTheme.typography.labelMedium,
                                 textAlign = TextAlign.Center
@@ -128,41 +159,36 @@ fun ThemePickerScreen(
                         }
                     }
                 }
-                Spacer(Modifier.height(6.dp))
+                Spacer(Modifier.height(5.dp))
                 Text(
                     text = stringResource(R.string.theme_dynamic_note),
                     color = Color.White.copy(alpha = 0.72f),
                     style = MaterialTheme.typography.bodySmall,
                     textAlign = TextAlign.Center
                 )
-                Spacer(Modifier.height(8.dp))
+                Spacer(Modifier.height(7.dp))
             }
 
-            // مؤشر الصفحات
             Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                 repeat(themes.size) { i ->
                     Box(
                         Modifier
-                            .size(if (i == pager.currentPage) 9.dp else 7.dp)
-                            .background(
-                                if (i == pager.currentPage) Gold else Color.White.copy(alpha = 0.30f),
-                                CircleShape
-                            )
+                            .size(if (i == page) 9.dp else 7.dp)
+                            .background(if (i == page) Gold else Color.White.copy(alpha = 0.30f), CircleShape)
                     )
                 }
             }
-            Spacer(Modifier.height(10.dp))
+            Spacer(Modifier.height(8.dp))
 
-            val isCurrent = themes[pager.currentPage] == current
             Row(
                 Modifier
                     .fillMaxWidth()
-                    .heightIn(min = 54.dp)
+                    .heightIn(min = 52.dp)
                     .background(
                         if (isCurrent) Color.White.copy(alpha = 0.12f) else Gold,
                         RoundedCornerShape(percent = 50)
                     )
-                    .clickable(enabled = !isCurrent) { onPick(themes[pager.currentPage]) },
+                    .clickable(enabled = !isCurrent) { onPick(themes[page]) },
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.Center
             ) {

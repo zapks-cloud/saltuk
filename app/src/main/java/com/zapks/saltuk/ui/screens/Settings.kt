@@ -39,6 +39,10 @@ import com.zapks.saltuk.data.SettingsRepository
 import com.zapks.saltuk.domain.AlertType
 import com.zapks.saltuk.domain.Prayer
 import com.zapks.saltuk.feature.Phase2Settings
+import com.zapks.saltuk.data.SavedCity
+import com.zapks.saltuk.domain.AppSettings
+import com.zapks.saltuk.notify.AdhanTestRunner
+import com.zapks.saltuk.notify.SystemReadiness
 import com.zapks.saltuk.feature.adhan.AdhanLock
 import com.zapks.saltuk.feature.adhan.lockAfterConfirmation
 import com.zapks.saltuk.feature.adhan.AdhanManifest
@@ -129,6 +133,10 @@ fun SettingsScreen(
     var showAngles by remember { mutableStateOf(false) }
     var showThemes by remember { mutableStateOf(false) }
     var showLockConfirm by remember { mutableStateOf(false) }
+    var showReady by remember { mutableStateOf(false) }
+    var testLeft by remember { mutableIntStateOf(-1) }
+    var readyTick by remember { mutableIntStateOf(0) }
+    val scope = rememberCoroutineScope()
     val alertTheme by vm.alertTheme.collectAsState()
     var lockOn by remember { mutableStateOf(AdhanLock.isEnabled(ctx)) }
     val countryCode = city?.countryCode ?: ""
@@ -190,6 +198,34 @@ fun SettingsScreen(
             }
             SectionLabel(stringResource(R.string.set_more))
             DarkCard {
+                DarkRow(Icons.Filled.NotificationsActive, stringResource(R.string.adhan_test_title),
+                    sub = if (testLeft >= 0) stringResource(R.string.adhan_test_countdown, testLeft)
+                    else stringResource(R.string.adhan_test_sub),
+                    onClick = {
+                        if (testLeft < 0) {
+                            val pr = nextPrayerForTest(city, s)
+                            AdhanTestRunner.notify(ctx, pr)
+                            testLeft = AdhanTestRunner.COUNTDOWN_SECONDS
+                            scope.launch {
+                                var left = AdhanTestRunner.COUNTDOWN_SECONDS
+                                while (left > 0) {
+                                    kotlinx.coroutines.delay(1000)
+                                    left -= 1
+                                    testLeft = left
+                                }
+                                testLeft = -1
+                                AdhanTestRunner.start(ctx, pr)
+                            }
+                        }
+                    })
+                HorizontalDivider(color = Color.White.copy(alpha = 0.12f))
+                DarkRow(
+                    if (SystemReadiness.allGood(ctx)) Icons.Filled.CheckCircle else Icons.Filled.BatteryAlert,
+                    stringResource(R.string.ready_title),
+                    sub = readinessSummary(ctx, readyTick),
+                    onClick = { showReady = true }
+                )
+                HorizontalDivider(color = Color.White.copy(alpha = 0.12f))
                 DarkRow(Icons.Filled.Lock, stringResource(R.string.lock_title),
                     sub = stringResource(R.string.lock_sub),
                     trailing = {
@@ -299,6 +335,17 @@ fun SettingsScreen(
             }
         )
     }
+    if (showReady) {
+        ReadinessDialog(
+            exact = SystemReadiness.exactAlarmsAllowed(ctx),
+            battery = SystemReadiness.batteryUnrestricted(ctx),
+            notif = SystemReadiness.notificationsEnabled(ctx),
+            onExact = { SystemReadiness.openExactAlarmSettings(ctx) },
+            onBattery = { SystemReadiness.openBatterySettings(ctx) },
+            onNotif = { SystemReadiness.openNotificationSettings(ctx) },
+            onDismiss = { showReady = false; readyTick++ }
+        )
+    }
     if (showThemes) {
         // منتقي بملء الشاشة: صفحة لكل ثيم، وكل صفحة هي شاشة الأذان الحقيقية
         val next = remember(city, s) { city?.let { PrayerCalculator.next(it, s, java.time.ZonedDateTime.now()) } }
@@ -316,7 +363,8 @@ fun SettingsScreen(
             ThemePickerScreen(
                 current = alertTheme,
                 prayerName = ctx.getString(prayerNameRes(nextPrayer)),
-                timeText = next?.second?.let { hhmm(it) } ?: "",
+                // لا تُعرض معاينة بلا وقت أبداً
+                timeText = next?.second?.let { hhmm(it) } ?: hhmm(java.time.ZonedDateTime.now()),
                 nextPrayer = nextPrayer,
                 times = times,
                 onPick = { t -> vm.set(AlertTheme.PREF_KEY, t.key); showThemes = false },
@@ -414,3 +462,63 @@ private fun ThemePickerDialog(current: AlertTheme, onPick: (AlertTheme) -> Unit,
 /** الوقت بنظام ٢٤ ساعة وبأرقام الإعداد الحالي، كما تعرضه شاشة الأذان. */
 private fun hhmm(t: ZonedDateTime): String =
     DigitFormatter.convert(t.format(DateTimeFormatter.ofPattern("HH:mm", Locale.ENGLISH)), DigitState.system)
+
+/** الصلاة القادمة، لتجربة الأذان. */
+private fun nextPrayerForTest(city: SavedCity?, s: AppSettings): Prayer =
+    city?.let { PrayerCalculator.next(it, s, java.time.ZonedDateTime.now()).first } ?: Prayer.DHUHR
+
+/** سطر واحد يقول هل التنبيه سيصل في وقته. */
+@Composable
+private fun readinessSummary(ctx: android.content.Context, tick: Int): String {
+    val exact = remember(tick) { SystemReadiness.exactAlarmsAllowed(ctx) }
+    val battery = remember(tick) { SystemReadiness.batteryUnrestricted(ctx) }
+    val notif = remember(tick) { SystemReadiness.notificationsEnabled(ctx) }
+    return when {
+        exact && battery && notif -> stringResource(R.string.ready_ok)
+        else -> listOfNotNull(
+            if (!exact) stringResource(R.string.ready_exact) else null,
+            if (!battery) stringResource(R.string.ready_battery) else null,
+            if (!notif) stringResource(R.string.ready_notif) else null
+        ).joinToString(" · ")
+    }
+}
+
+/** نافذة حالة التنبيهات: كل شرط غير محقق وزر يفتح شاشته في النظام. */
+@Composable
+private fun ReadinessDialog(
+    exact: Boolean, battery: Boolean, notif: Boolean,
+    onExact: () -> Unit, onBattery: () -> Unit, onNotif: () -> Unit,
+    onDismiss: () -> Unit
+) {
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        containerColor = DarkCard,
+        title = { Text(stringResource(R.string.ready_title), color = Color.White, style = MaterialTheme.typography.titleLarge) },
+        text = {
+            Column {
+                ReadinessLine(exact, R.string.ready_exact_ok, R.string.ready_exact, onExact)
+                ReadinessLine(battery, R.string.ready_battery_ok, R.string.ready_battery, onBattery)
+                ReadinessLine(notif, R.string.ready_notif_ok, R.string.ready_notif, onNotif)
+            }
+        },
+        confirmButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.ready_close), color = GoldLight) } }
+    )
+}
+
+@Composable
+private fun ReadinessLine(ok: Boolean, okRes: Int, badRes: Int, onFix: () -> Unit) {
+    Row(Modifier.fillMaxWidth().padding(vertical = 6.dp), verticalAlignment = Alignment.CenterVertically) {
+        Icon(
+            if (ok) Icons.Filled.CheckCircle else Icons.Filled.ErrorOutline, null,
+            tint = if (ok) Teal else ErrorColor, modifier = Modifier.size(20.dp)
+        )
+        Spacer(Modifier.width(10.dp))
+        Text(
+            stringResource(if (ok) okRes else badRes),
+            modifier = Modifier.weight(1f),
+            color = if (ok) OnDarkMuted else Color.White,
+            style = MaterialTheme.typography.bodyMedium
+        )
+        if (!ok) TextButton(onClick = onFix) { Text(stringResource(R.string.ready_open), color = GoldLight) }
+    }
+}
