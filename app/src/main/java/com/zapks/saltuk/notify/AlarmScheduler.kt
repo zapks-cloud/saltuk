@@ -10,63 +10,112 @@ import com.zapks.saltuk.domain.AppSettings
 import com.zapks.saltuk.domain.Prayer
 import com.zapks.saltuk.domain.PrayerCalculator
 import dagger.hilt.android.qualifiers.ApplicationContext
+import java.time.ZoneId
 import java.time.ZonedDateTime
 import javax.inject.Inject
 import javax.inject.Singleton
 
-/** يجدول تنبيهاً واحداً للصلاة القادمة، وبعد إطلاقه يُجدول الذي يليه. */
+/**
+ * يجدول تنبيهات الصلوات لسبعة أيام قادمة، ولكل خانة (يوم + صلاة + نوع) طلب مستقل.
+ *
+ * قاعدة حاسمة: أندرويد يعتبر طلبين متساويين إذا اتفق مكوّنهما ورقم الطلب، ويتجاهل الإضافات،
+ * والطلب الجديد يلغي القديم. لذلك لا بد أن يدخل رقم اليوم في رقم الطلب، وإلا صارت الأيام
+ * السبعة خانة واحدة تبقى في آخر يوم، فلا يصل تنبيه اليوم ولا الغد.
+ */
 @Singleton
 class AlarmScheduler @Inject constructor(@ApplicationContext private val ctx: Context) {
     private val am get() = ctx.getSystemService(Context.ALARM_SERVICE) as AlarmManager
 
     fun canScheduleExact(): Boolean = Build.VERSION.SDK_INT < 31 || am.canScheduleExactAlarms()
 
-    private companion object { const val REQUEST_BASE = 100 }
+    companion object {
+        /** منبّه صيانة يومي يعيد بناء الجدول بلا فتح التطبيق. */
+        const val ACTION_REFRESH = "com.zapks.saltuk.action.REFRESH_ALARMS"
+    }
 
-    /**
-     * يجدول كل صلوات الأيام الثلاثة القادمة، كل واحدة بطلب مستقل.
-     * لم تعد السلسلة تعتمد على وصول تنبيه واحد: فقدان رابط لم يُسقط بقية الصلوات.
-     */
     fun schedule(city: SavedCity, s: AppSettings, from: ZonedDateTime = ZonedDateTime.now()) {
         val z = PrayerCalculator.zone(s, city)
         val today = from.withZoneSameInstant(z).toLocalDate()
-        // إلغاء الطلب القديم المفرد من الإصدارات السابقة
+        // إلغاء الطلب المفرد القديم من الإصدارات السابقة
         am.cancel(legacyPending())
-        for (offset in 0..2) {
+        for (offset in 0 until AlarmSlots.DAYS_AHEAD) {
             val day = PrayerCalculator.compute(city, s, today.plusDays(offset.toLong()))
             for (p in Prayer.values()) {
                 val t = day.times.getValue(p)
                 val a = s.alerts.getValue(p)
-                if (a.enabled) {
-                    val fire = t.minusMinutes(a.advanceMinutes.toLong())
-                    if (fire.isAfter(from)) set(fire, p, a.advanceMinutes, false)
-                }
+                val fire = t.minusMinutes(a.advanceMinutes.toLong())
+                // الإلغاء قبل الضبط: إطفاء التنبيه أو تغيير وقته لا يترك منبهاً قديماً حياً
+                if (a.enabled && fire.isAfter(from)) set(fire, p, a.advanceMinutes, false, offset)
+                else am.cancel(pending(p, a.advanceMinutes, false, offset))
+
                 val r = s.reminders[p]
                 if (r != null && r.on && p != Prayer.SUNRISE) {
-                    val fire = t.minusMinutes(r.minutes.toLong())
-                    if (fire.isAfter(from)) set(fire, p, r.minutes, true)
+                    val remind = t.minusMinutes(r.minutes.toLong())
+                    if (remind.isAfter(from)) set(remind, p, r.minutes, true, offset)
+                    else am.cancel(pending(p, r.minutes, true, offset))
                 }
             }
         }
+        armDailyRefresh(z, from)
     }
 
-    private fun set(at: ZonedDateTime, prayer: Prayer, advance: Int, reminder: Boolean) {
-        val pi = pending(prayer, advance, reminder)
+    private fun set(at: ZonedDateTime, prayer: Prayer, advance: Int, reminder: Boolean, dayOffset: Int) {
+        val pi = pending(prayer, advance, reminder, dayOffset)
         val ms = at.toInstant().toEpochMilli()
         if (canScheduleExact()) am.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, ms, pi)
         else am.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, ms, pi)
     }
 
-    private fun pending(p: Prayer, advance: Int, reminder: Boolean = false): PendingIntent {
-        val i = Intent(ctx, PrayerAlarmReceiver::class.java).putExtra("advance", advance).putExtra("reminder", reminder)
-        i.putExtra("prayer", p.name)
-        val code = REQUEST_BASE + p.ordinal * 2 + if (reminder) 1 else 0
-        return PendingIntent.getBroadcast(ctx, code, i, PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
+    private fun pending(p: Prayer, advance: Int, reminder: Boolean, dayOffset: Int): PendingIntent {
+        val i = Intent(ctx, PrayerAlarmReceiver::class.java)
+            .putExtra("advance", advance)
+            .putExtra("reminder", reminder)
+            .putExtra("prayer", p.name)
+        val code = AlarmSlots.code(dayOffset, p.ordinal, reminder)
+        return PendingIntent.getBroadcast(
+            ctx, code, i, PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+        )
     }
 
-    private fun legacyPending(): PendingIntent =
-        PendingIntent.getBroadcast(
-            ctx, 7, Intent(ctx, PrayerAlarmReceiver::class.java),
-            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
-        )
+    /**
+     * منبّه واحد يومياً بعد منتصف الليل يعيد بناء الجدول من داخل التطبيق نفسه،
+     * فتمتلئ نافذة الأيام السبعة من جديد دون أن يفتح المستخدم التطبيق.
+     */
+    private fun armDailyRefresh(z: ZoneId, from: ZonedDateTime) {
+        val now = from.withZoneSameInstant(z)
+        var at = now.toLocalDate().atTime(0, 5).atZone(z)
+        if (!at.isAfter(now)) at = at.plusDays(1)
+        val pi = refreshPending()
+        val ms = at.toInstant().toEpochMilli()
+        if (canScheduleExact()) am.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, ms, pi)
+        else am.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, ms, pi)
+    }
+
+    private fun refreshPending() = PendingIntent.getBroadcast(
+        ctx, AlarmSlots.REQUEST_MAINTENANCE,
+        Intent(ctx, PrayerAlarmReceiver::class.java).setAction(ACTION_REFRESH),
+        PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+    )
+
+    private fun legacyPending(): PendingIntent = PendingIntent.getBroadcast(
+        ctx, 7, Intent(ctx, PrayerAlarmReceiver::class.java),
+        PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+    )
+}
+
+/**
+ * أرقام طلبات المنبهات، حساب نقي بلا أندرويد حتى يُختبر مباشرة.
+ * كل (يوم + صلاة + تنبيه/تذكير) له رقم فريد، لأن أندرويد يلغي المنبه القديم
+ * إذا جاء طلب مساوٍ له: نفس المكوّن ونفس رقم الطلب، والإضافات لا تُحتسب.
+ */
+object AlarmSlots {
+    const val REQUEST_BASE = 100
+    /** منبّه الصيانة اليومي، خارج نطاق الصلوات. */
+    const val REQUEST_MAINTENANCE = 900
+    /** 64 = 6 صلوات × (تنبيه + تذكير) مع هامش. */
+    const val DAY_STRIDE = 64
+    const val DAYS_AHEAD = 7
+
+    fun code(dayOffset: Int, prayerOrdinal: Int, reminder: Boolean): Int =
+        REQUEST_BASE + dayOffset * DAY_STRIDE + prayerOrdinal * 2 + if (reminder) 1 else 0
 }

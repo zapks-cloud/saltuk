@@ -9,6 +9,9 @@
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
     <!-- جدولة التنبيهات في وقتها بالضبط -->
     <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM" />
+    <!-- تطبيق مواقيت صلاة يعمل كمنبّه: يمنح النظام إذن المنبه الدقيق عند التثبيت بلا رحلة في الإعدادات.
+         يبقى SCHEDULE_EXACT_ALARM وطريق البديل احتياطاً لأن بعض الشركات لا تمنحه. -->
+    <uses-permission android:name="android.permission.USE_EXACT_ALARM" />
     <!-- إعادة جدولة التنبيهات بعد إعادة تشغيل الجهاز -->
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
     <!-- الإنترنت لصفحة التحديث فقط (HTTPS إلى GitHub عند ضغط المستخدم على "بحث عن تحديث")؛ بقية التطبيق يعمل دون اتصال -->
