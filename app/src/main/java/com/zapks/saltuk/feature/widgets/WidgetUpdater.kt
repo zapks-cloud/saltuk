@@ -28,10 +28,15 @@ import java.util.concurrent.TimeUnit
 object WidgetUpdater {
     private const val NOW = "widget_update_now"
     private const val NEXT = "widget_update_next"
+    private const val HEARTBEAT = "widget_heartbeat"
 
     /** تحديث فوري (بعد تغيير المدينة أو الإعدادات)، ثم يجدول العامل الموعد التالي بنفسه. */
     fun scheduleNext(ctx: Context) {
         WorkManager.getInstance(ctx).enqueueUniqueWork(NOW, ExistingWorkPolicy.REPLACE, OneTimeWorkRequestBuilder<WidgetUpdateWorker>().build())
+        // شبكة أمان: نبضة كل ربع ساعة تُبقي تظليل الصلاة الحالية صحيحاً
+        // حتى لو تأخّر العامل المجدول عند وقت الصلاة أو أوقفه النظام
+        WorkManager.getInstance(ctx).enqueueUniquePeriodicWork(HEARTBEAT, ExistingPeriodicWorkPolicy.KEEP,
+            PeriodicWorkRequestBuilder<WidgetUpdateWorker>(15, TimeUnit.MINUTES).build())
     }
 
     fun enqueueAt(ctx: Context, at: ZonedDateTime) {

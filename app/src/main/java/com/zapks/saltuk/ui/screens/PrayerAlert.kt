@@ -22,7 +22,6 @@ import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.NotificationsActive
 import androidx.compose.material.icons.filled.NotificationsOff
 import androidx.compose.material.icons.outlined.Schedule
 import androidx.compose.material3.Icon
@@ -44,21 +43,20 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.zapks.saltuk.R
 import com.zapks.saltuk.domain.Prayer
-import com.zapks.saltuk.ui.theme.AmiriFont
+import com.zapks.saltuk.ui.theme.AppFont
 import com.zapks.saltuk.ui.theme.Spacing
 
 /**
  * شاشة تنبيه وقت الصلاة بملء الشاشة: صورة خلفية للسماء في وقت الصلاة نفسها،
- * شعار التطبيق في الأعلى، البطاقة في النصف السفلي، وزر «إيقاف الأذان».
- * الصلاة التي تُبنى منها الصورة هي نفسها التي تُبنى منها الاسم والوقت،
- * وإن كانت غير معروفة فسماء العشاء.
+ * شعار التطبيق في الأعلى، البطاقة في النصف السفلي، وزر «إيقاف الأذان» تحته مباشرة.
+ * الزر ظاهر دائماً في كل الحالات؛ لا يوجد أي إعداد يخفيه.
+ * ترتيب النصف السفلي: اسم الصلاة، ثم الزر، ثم كبسولة الوقت الصغيرة أسفله.
  */
 @Composable
 fun PrayerAlertScreen(
     prayer: Prayer?,
     prayerName: String,
     timeText: String,
-    locked: Boolean = false,
     onClose: () -> Unit
 ) {
     val sky = skyFor(prayer)
@@ -75,18 +73,19 @@ fun PrayerAlertScreen(
             alignment = Alignment.Center,
             modifier = Modifier.fillMaxSize()
         )
-        // تعتيم تدريجي أسفل الصورة ليقرأ النص والبطاقة بوضوح
+        // تعتيم متدرّج من منتصف الشاشة إلى أسفلها، فيُقرأ النص على أي صورة سماء
         Box(
             Modifier
                 .fillMaxSize()
                 .background(
                     Brush.verticalGradient(
                         *listOf(
-                            0f to Color.Transparent,
-                            0.38f to Color.Transparent,
-                            0.58f to dark.copy(alpha = 0.55f),
-                            0.72f to dark.copy(alpha = 0.88f),
-                            1f to dark
+                            0.00f to Color.Transparent,
+                            0.44f to Color.Transparent,
+                            0.56f to dark.copy(alpha = 0.38f),
+                            0.68f to dark.copy(alpha = 0.74f),
+                            0.82f to dark.copy(alpha = 0.92f),
+                            1.00f to dark
                         ).toTypedArray()
                     )
                 )
@@ -120,15 +119,15 @@ fun PrayerAlertScreen(
             Spacer(Modifier.height(Spacing.xl))
             Spacer(Modifier.weight(1f))
 
-            // البطاقة في النصف السفلي: قوس عريض ضحل ورمزه الصغير في القمة
+            // البطاقة: سطر «حان الآن وقت الصلاة» ثم اسم الصلاة، ولا شيء بعده حتى الزر
             val archShape = ArchCardShape(cornerPx = with(density) { 30.dp.toPx() }, archPx = with(density) { 26.dp.toPx() })
             Box(Modifier.fillMaxWidth().padding(horizontal = 20.dp)) {
                 Column(
                     Modifier
                         .fillMaxWidth()
-                        .background(dark.copy(alpha = 0.55f), archShape)
+                        .background(dark.copy(alpha = 0.58f), archShape)
                         .border(1.dp, accent.copy(alpha = sky.borderAlpha), archShape)
-                        .padding(start = 22.dp, end = 22.dp, top = 34.dp, bottom = 22.dp),
+                        .padding(start = 22.dp, end = 22.dp, top = 34.dp, bottom = 24.dp),
                     horizontalAlignment = Alignment.CenterHorizontally
                 ) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
@@ -146,26 +145,13 @@ fun PrayerAlertScreen(
                     Text(
                         text = prayerName,
                         color = Color.White,
-                        fontFamily = AmiriFont,
+                        fontFamily = AppFont,
                         fontWeight = FontWeight.Bold,
                         fontSize = nameSize,
-                        lineHeight = nameSize * 1.45f,
+                        lineHeight = nameSize * 1.3f,
                         maxLines = 1,
                         textAlign = TextAlign.Center
                     )
-                    Spacer(Modifier.height(Spacing.s))
-                    // الوقت داخل كبسولة داكنة مع أيقونة ساعة
-                    Row(
-                        Modifier
-                            .background(dark.copy(alpha = 0.75f), RoundedCornerShape(percent = 50))
-                            .border(1.dp, accent.copy(alpha = 0.45f), RoundedCornerShape(percent = 50))
-                            .padding(horizontal = 18.dp, vertical = 8.dp),
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        Icon(Icons.Outlined.Schedule, null, tint = accent, modifier = Modifier.size(22.dp))
-                        Spacer(Modifier.width(Spacing.s))
-                        Text(timeText, color = Color.White, fontWeight = FontWeight.Medium, fontSize = 26.sp)
-                    }
                 }
                 // زخرفة صغيرة في قمة القوس
                 Box(
@@ -178,9 +164,11 @@ fun PrayerAlertScreen(
                 )
             }
 
-            Spacer(Modifier.height(18.dp))
-            if (locked) RunningLine(accent, prayerName, Modifier.padding(horizontal = 32.dp))
-            else StopButton(accent, onClose, Modifier.padding(horizontal = 32.dp))
+            Spacer(Modifier.height(14.dp))
+            StopButton(accent, onClose, Modifier.padding(horizontal = 32.dp))
+            Spacer(Modifier.height(10.dp))
+            // كبسولة الوقت: أسفل الزر، أصغر وأهدأ، لا تنافس الاسم والزر
+            TimeCapsule(accent, timeText)
             Spacer(Modifier.height(Spacing.xl))
         }
     }
@@ -191,7 +179,7 @@ private fun RuleLine(accent: Color) {
     Box(Modifier.height(1.dp).width(70.dp).background(accent.copy(alpha = 0.45f)))
 }
 
-/** زر واحد يوقف الأذان ويغلق الصفحة. */
+/** زر واحد يوقف الأذان ويغلق الصفحة، بنفس الشكل في كل الشاشات. */
 @Composable
 private fun StopButton(accent: Color, onClose: () -> Unit, modifier: Modifier = Modifier) {
     val label = Color(0xFF04101A)
@@ -215,20 +203,23 @@ private fun StopButton(accent: Color, onClose: () -> Unit, modifier: Modifier = 
     }
 }
 
-/** سطر غير تفاعلي أثناء القفل: «الأذان جارٍ» مع اسم الصلاة، بدل زر الإيقاف. */
+/** وقت الصلاة في كبسولة صغيرة هادئة تحت الزر. */
 @Composable
-private fun RunningLine(accent: Color, prayerName: String, modifier: Modifier = Modifier) {
+private fun TimeCapsule(accent: Color, timeText: String) {
     Row(
-        modifier.fillMaxWidth().heightIn(min = 58.dp),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.Center
+        Modifier
+            .background(Color(0xFF04101A).copy(alpha = 0.62f), RoundedCornerShape(percent = 50))
+            .border(1.dp, accent.copy(alpha = 0.28f), RoundedCornerShape(percent = 50))
+            .padding(horizontal = 14.dp, vertical = 6.dp),
+        verticalAlignment = Alignment.CenterVertically
     ) {
-        Icon(Icons.Filled.NotificationsActive, null, tint = accent, modifier = Modifier.size(20.dp))
-        Spacer(Modifier.width(Spacing.s))
+        Icon(Icons.Outlined.Schedule, null, tint = accent.copy(alpha = 0.85f), modifier = Modifier.size(16.dp))
+        Spacer(Modifier.width(6.dp))
         Text(
-            text = stringResource(R.string.adhan_running) + " · " + prayerName,
-            color = Color.White.copy(alpha = 0.92f),
-            style = MaterialTheme.typography.titleMedium
+            timeText,
+            color = Color.White.copy(alpha = 0.88f),
+            fontWeight = FontWeight.Medium,
+            fontSize = 15.sp
         )
     }
 }

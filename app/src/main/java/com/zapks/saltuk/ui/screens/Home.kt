@@ -18,7 +18,9 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
 import com.zapks.saltuk.R
 import com.zapks.saltuk.domain.AlertType
@@ -43,7 +45,7 @@ fun HomeScreen(onChangeCity: () -> Unit, onRefresh: () -> Unit, onNoCity: () -> 
     LaunchedEffect(ui) { if (ui is HomeUi.NoCity) onNoCity() }
     Column(Modifier.fillMaxSize().background(MintBg)) {
         SaltukTopBar(stringResource(R.string.nav_prayers), actions = {
-            Surface(shape = CircleShape, color = Color.White, border = androidx.compose.foundation.BorderStroke(1.dp, MintLine), modifier = Modifier.padding(end = 12.dp).size(40.dp)) {
+            Surface(shape = CircleShape, color = DarkCard, border = androidx.compose.foundation.BorderStroke(1.dp, CardLine), modifier = Modifier.padding(end = 12.dp).size(40.dp)) {
                 IconButton(onClick = onRefresh) { Icon(Icons.Filled.Refresh, stringResource(R.string.common_refresh), tint = InkText) }
             }
         })
@@ -74,8 +76,10 @@ fun HomeScreen(onChangeCity: () -> Unit, onRefresh: () -> Unit, onNoCity: () -> 
                         Text(stringResource(prayerNameRes(r.next)), color = Color.White, style = MaterialTheme.typography.displayLarge)
                         Spacer(Modifier.height(Spacing.xs))
                         Row(verticalAlignment = Alignment.Bottom, horizontalArrangement = Arrangement.spacedBy(Spacing.s)) {
-                            Text(formatCountdown(r.remainingSeconds, ar), color = Color.White, style = MaterialTheme.typography.headlineMedium)
-                            Text(stringResource(R.string.home_remaining), color = OnDarkMuted, style = MaterialTheme.typography.bodySmall, modifier = Modifier.padding(bottom = 4.dp))
+                            // العدّاد أبيض ناصع وثقيل، لا رمادي
+                            Text(formatCountdown(r.remainingSeconds, ar), color = Color.White,
+                                style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Bold, fontSize = 32.sp)
+                            Text(stringResource(R.string.home_remaining), color = MutedTextStrong, style = MaterialTheme.typography.bodySmall, modifier = Modifier.padding(bottom = 5.dp))
                         }
                         Spacer(Modifier.height(Spacing.xs))
                         Text(formatTime(r.nextAt, ar), color = Gold, style = MaterialTheme.typography.titleLarge)
@@ -96,7 +100,7 @@ fun HomeScreen(onChangeCity: () -> Unit, onRefresh: () -> Unit, onNoCity: () -> 
                 val alert = r.settings.alerts.getValue(p)
                 val bg = if (isNext) Teal else DarkCard
                 val nameColor = Color.White
-                val timeColor = if (isNext) Color.White else GoldLight
+                val timeColor = if (isNext) Color.White else GoldBright
                 val bellOn = alert.enabled
                 val alertLabel = stringResource(R.string.home_alert_for, stringResource(prayerNameRes(p)))
                 Surface(shape = RoundedCornerShape(20.dp), color = bg) {

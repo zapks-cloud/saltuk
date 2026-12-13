@@ -2,6 +2,7 @@ package com.zapks.saltuk.ui.screens
 
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.*
@@ -93,9 +94,9 @@ fun TimetableScreen(onNoCity: () -> Unit, vm: SettingsViewModel = hiltViewModel(
         }
         Text(stringResource(R.string.tt_tap_hint), style = MaterialTheme.typography.bodySmall, color = MutedText, modifier = Modifier.padding(16.dp))
         // رأس الجدول
-        Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp).background(MintCard, RoundedCornerShape(14.dp)).padding(vertical = 8.dp)) {
-            Text(stringResource(R.string.tt_day), Modifier.weight(1.3f), style = MaterialTheme.typography.labelMedium, color = DeepTeal, textAlign = TextAlign.Center)
-            cols.forEach { Text(stringResource(prayerNameRes(it)), Modifier.weight(1f), style = MaterialTheme.typography.labelSmall, color = DeepTeal, textAlign = TextAlign.Center, maxLines = 1) }
+        Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp).background(DarkCardAlt, RoundedCornerShape(14.dp)).border(1.dp, CardLine, RoundedCornerShape(14.dp)).padding(vertical = 9.dp)) {
+            Text(stringResource(R.string.tt_day), Modifier.weight(1.3f), style = MaterialTheme.typography.labelMedium, color = MutedTextStrong, textAlign = TextAlign.Center)
+            cols.forEach { Text(stringResource(prayerNameRes(it)), Modifier.weight(1f), style = MaterialTheme.typography.labelSmall, color = MutedTextStrong, textAlign = TextAlign.Center, maxLines = 1) }
         }
         Spacer(Modifier.height(6.dp))
         LazyColumn(contentPadding = PaddingValues(horizontal = 16.dp, vertical = 4.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
@@ -103,19 +104,25 @@ fun TimetableScreen(onNoCity: () -> Unit, vm: SettingsViewModel = hiltViewModel(
                 val d = days[i]
                 val isToday = d.date == today
                 Row(
-                    Modifier.fillMaxWidth().background(if (isToday) Teal else DarkCard, RoundedCornerShape(14.dp))
+                    Modifier.fillMaxWidth()
+                        .background(if (isToday) DeepTeal else DarkCard, RoundedCornerShape(14.dp))
+                        .then(if (isToday) Modifier.border(1.5.dp, Gold, RoundedCornerShape(14.dp)) else Modifier)
                         .clickable { detailIndex = i }.padding(vertical = 10.dp),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     Column(Modifier.weight(1.3f), horizontalAlignment = Alignment.CenterHorizontally) {
-                        Text(gregorianString(d.date, ar, "EEE"), style = MaterialTheme.typography.labelMedium, color = Color.White)
-                        Text(gregorianString(d.date, ar, "d/M"), style = MaterialTheme.typography.bodySmall, color = if (isToday) Color.White.copy(alpha = 0.8f) else OnDarkMuted)
+                        // اليوم الحالي: اسم اليوم ذهبي وإطار ذهبي حول الصف
+                        Text(gregorianString(d.date, ar, "EEE"), style = MaterialTheme.typography.labelMedium,
+                            color = if (isToday) GoldBright else Color.White,
+                            fontWeight = if (isToday) androidx.compose.ui.text.font.FontWeight.Bold else null)
+                        Text(gregorianString(d.date, ar, "d/M"), style = MaterialTheme.typography.bodySmall,
+                            color = if (isToday) Color.White else MutedText)
                     }
                     cols.forEach { p ->
                         Text(
                             formatTime(d.times.getValue(p), ar).substringBefore(' '), Modifier.weight(1f),
                             style = MaterialTheme.typography.bodySmall,
-                            color = if (p == Prayer.MAGHRIB && !isToday) GoldLight else Color.White,
+                            color = if (p == Prayer.MAGHRIB && !isToday) GoldBright else Color.White,
                             textAlign = TextAlign.Center, maxLines = 1
                         )
                     }
@@ -135,7 +142,7 @@ private fun DayDetailDialog(days: List<DayTimes>, startIndex: Int, ar: Boolean, 
     val pager = rememberPagerState(initialPage = startIndex) { days.size }
     val scope = rememberCoroutineScope()
     Dialog(onDismissRequest = onClose) {
-        Surface(shape = RoundedCornerShape(24.dp), color = MintBg) {
+        Surface(shape = RoundedCornerShape(24.dp), color = DarkCard) {
             Column(Modifier.padding(16.dp)) {
                 HorizontalPager(pager) { page ->
                     val d = days[page]
@@ -149,7 +156,7 @@ private fun DayDetailDialog(days: List<DayTimes>, startIndex: Int, ar: Boolean, 
                                 IconCircle(prayerIcon(p), size = 34.dp)
                                 Spacer(Modifier.width(10.dp))
                                 Text(stringResource(prayerNameRes(p)), Modifier.weight(1f), style = MaterialTheme.typography.titleMedium, color = InkText)
-                                Text(formatTime(d.times.getValue(p), ar), style = MaterialTheme.typography.titleMedium, color = DeepTeal)
+                                Text(formatTime(d.times.getValue(p), ar), style = MaterialTheme.typography.titleMedium, color = GoldLight)
                             }
                             HorizontalDivider(color = MintLine)
                         }

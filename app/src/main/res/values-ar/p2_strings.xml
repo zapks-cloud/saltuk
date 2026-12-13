@@ -99,11 +99,6 @@
     <!-- ثيمات صفحة تنبيه الصلاة -->
     <string name="adhan_stop_alarm">إيقاف الأذان</string>
     <string name="adhan_running">الأذان جارٍ</string>
-    <string name="lock_title">قفل شاشة الأذان</string>
-    <string name="lock_sub">تبقى شاشة الأذان مفتوحة حتى ينتهي الأذان. يمكنك دائماً الوصول إلى الطوارئ.</string>
-    <string name="lock_confirm_title">قفل شاشة الأذان؟</string>
-    <string name="lock_confirm_body">عند التفعيل يختفي زر الإيقاف وتبقى شاشة الأذان مفتوحة حتى ينتهي الأذان، أو خمس دقائق كحد أقصى. زر الرئيسية وقائمة الطاقة وأزرار الصوت والطوارئ تعمل دائماً.</string>
-    <string name="lock_enable">تفعيل</string>
     <string name="update_state_current">أنت على أحدث إصدار</string>
     <string name="update_state_available">يوجد تحديث جديد</string>
     <string name="update_state_failed">تعذّر التحقق من التحديث</string>
@@ -128,4 +123,6 @@
     <string name="ready_open">فتح الإعداد</string>
     <string name="ready_close">إغلاق</string>
     <string name="ready_link_failed">تعذّر فتح إعدادات النظام على هذا الجهاز، افتحها يدوياً من إعدادات الهاتف.</string>
+    <string name="set_alerts_section">التنبيهات والأذان</string>
+    <string name="set_system_section">النظام والمعلومات</string>
 </resources>

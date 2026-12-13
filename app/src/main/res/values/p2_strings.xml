@@ -93,11 +93,6 @@
     <!-- Prayer alert themes -->
     <string name="adhan_stop_alarm">Stop adhan</string>
     <string name="adhan_running">Adhan is playing</string>
-    <string name="lock_title">Lock adhan screen</string>
-    <string name="lock_sub">The adhan screen stays open until the adhan ends. Emergency access always works.</string>
-    <string name="lock_confirm_title">Lock the adhan screen?</string>
-    <string name="lock_confirm_body">When on, the stop button is hidden and the screen stays open until the adhan ends, or five minutes at most. Home, the power menu, the volume keys and emergency calls always work.</string>
-    <string name="lock_enable">Turn on</string>
     <string name="update_state_current">You are up to date</string>
     <string name="update_state_available">A new update is available</string>
     <string name="update_state_failed">Update check failed</string>
@@ -119,4 +114,6 @@
     <string name="ready_open">Open settings</string>
     <string name="ready_close">Close</string>
     <string name="ready_link_failed">Could not open the system settings on this device; open them manually.</string>
+    <string name="set_alerts_section">Alerts and adhan</string>
+    <string name="set_system_section">System and info</string>
 </resources>

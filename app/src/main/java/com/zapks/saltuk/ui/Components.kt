@@ -61,7 +61,7 @@ fun SaltukTopBar(title: String, onBack: (() -> Unit)? = null, actions: @Composab
         title = { Text(title, color = InkText, style = MaterialTheme.typography.titleLarge) },
         navigationIcon = {
             if (onBack != null) Surface(
-                shape = CircleShape, color = Color.White, border = BorderStroke(1.dp, MintLine),
+                shape = CircleShape, color = DarkCard, border = BorderStroke(1.dp, CardLine),
                 modifier = Modifier.padding(start = 12.dp).size(40.dp)
             ) {
                 IconButton(onClick = onBack) {
@@ -100,11 +100,11 @@ fun SecondaryButton(text: String, icon: ImageVector? = null, onClick: () -> Unit
 
 /** بطاقة فاتحة عادية. */
 @Composable
-fun SoftCard(modifier: Modifier = Modifier, container: Color = Color.White, content: @Composable ColumnScope.() -> Unit) {
+fun SoftCard(modifier: Modifier = Modifier, container: Color = DarkCard, content: @Composable ColumnScope.() -> Unit) {
     Card(
         modifier = modifier.fillMaxWidth(), shape = RoundedCornerShape(20.dp),
         colors = CardDefaults.cardColors(containerColor = container),
-        border = BorderStroke(1.dp, MintLine)
+        border = BorderStroke(1.dp, CardLine)
     ) { Column(Modifier.padding(16.dp), content = content) }
 }
 

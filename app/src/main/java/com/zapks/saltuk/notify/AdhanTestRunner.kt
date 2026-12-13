@@ -35,7 +35,7 @@ object AdhanTestRunner {
             )
         }
         val name = NotificationHelper.prayerName(ctx, prayer)
-        // زر الإيقاف في إشعار التجربة موجود دائماً، حتى لو كان قفل الشاشة مفعّلاً
+        // زر الإيقاف في إشعار التجربة موجود دائماً
         val stop = PendingIntent.getService(
             ctx, 22,
             Intent(ctx, AdhanPlayerService::class.java).setAction(AdhanPlayerService.ACTION_STOP),

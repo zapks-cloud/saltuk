@@ -5,10 +5,8 @@ import android.os.Build
 import android.os.Bundle
 import android.view.WindowManager
 import androidx.activity.ComponentActivity
-import androidx.activity.OnBackPressedCallback
 import androidx.activity.compose.setContent
 import androidx.compose.runtime.*
-import androidx.compose.runtime.mutableIntStateOf
 import androidx.core.view.WindowCompat
 import com.zapks.saltuk.data.SettingsRepository
 import com.zapks.saltuk.domain.Prayer
@@ -24,7 +22,6 @@ import dagger.hilt.InstallIn
 import dagger.hilt.android.EntryPointAccessors
 import dagger.hilt.components.SingletonComponent
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.withContext
 import java.time.Duration
@@ -41,7 +38,8 @@ interface AlertDataEntryPoint {
 
 /**
  * شاشة كاملة تظهر فوق القفل عند بدء الأذان: اسم الصلاة ووقتها الحقيقي من
- * مواقيت التطبيق نفسها، بالثيم الذي اختاره المستخدم، وزر إغلاق واحد يوقف الأذان.
+ * مواقيت التطبيق نفسها، بالثيم الذي اختاره المستخدم، وزر إيقاف واحد يوقف الأذان.
+ * لا يوجد قفل للشاشة ولا أي إعداد يخفي الزر.
  */
 class AdhanActivity : ComponentActivity() {
     override fun attachBaseContext(newBase: Context) = super.attachBaseContext(localized(newBase))
@@ -63,18 +61,9 @@ class AdhanActivity : ComponentActivity() {
             .settingsRepository()
         val prayer = intent.getStringExtra(AdhanPlayerService.EXTRA_PRAYER)?.let { runCatching { Prayer.valueOf(it) }.getOrNull() }
         val name = prayer?.let { NotificationHelper.prayerName(this, it) } ?: ""
-        // أثناء القفل يُستهلك زر الرجوع بكل طرقه، ويبقى زر الرئيسية والقائمة والطوارئ كما هي
-        val backCallback = object : OnBackPressedCallback(AdhanLock.isLockedNow(this)) {
-            override fun handleOnBackPressed() { /* لا شيء أثناء القفل */ }
-        }
-        onBackPressedDispatcher.addCallback(this, backCallback)
         setContent {
             SaltukTheme {
                 val running by AdhanPlayerService.running.collectAsState()
-                // نبضة كل ثانية: القفل يُقرأ من التخزين لا من حالة عابرة في الذاكرة
-                var tick by remember { mutableIntStateOf(0) }
-                LaunchedEffect(Unit) { while (true) { delay(1000); tick++ } }
-                val locked = remember(tick) { AdhanLock.isLockedNow(this@AdhanActivity) }
                 var seenRunning by remember { mutableStateOf(false) }
                 // الثيم والأرقام يُقرآن من الإعدادات مباشرة، فأي تغيير يظهر فوراً
                 val prefs by repo.rawPrefs.collectAsState(initial = emptyMap())
@@ -91,36 +80,14 @@ class AdhanActivity : ComponentActivity() {
                     }
                 }
                 LaunchedEffect(running) { if (running) seenRunning = true else if (seenRunning) finish() }
-                // زر الرجوع يُستهلك فقط أثناء القفل
-                LaunchedEffect(locked) { backCallback.isEnabled = locked }
-                // سقف زمني مستقل في الشاشة: يغلقها حتى لو تعطّلت الخدمة
-                LaunchedEffect(Unit) {
-                    while (AdhanLock.isLockedNow(this@AdhanActivity)) delay(2000)
-                    if (AdhanLock.isEnabled(this@AdhanActivity)) finish()
-                }
                 PrayerAlertScreen(
                     prayer = prayer,
                     prayerName = name,
                     timeText = timeText,
-                    locked = locked,
                     onClose = { AdhanPlayerService.stop(this@AdhanActivity); finish() }
                 )
             }
         }
-    }
-
-    /**
-     * إذا غادر المستخدم الشاشة بالرئيسية أو بسحب التطبيق من التطبيقات الأخيرة أثناء القفل،
-     * تطلب الشاشة من الخدمة إعادتها فوراً. لا تُطلب الإعادة إذا كانت الشاشة تُغلق نفسها،
-     * ولا إذا كانت الشاشة مطفأة.
-     */
-    override fun onPause() {
-        super.onPause()
-        if (isFinishing) return
-        if (!AdhanLock.isLockedNow(this)) return
-        val pm = getSystemService(Context.POWER_SERVICE) as android.os.PowerManager
-        if (!pm.isInteractive) return
-        AdhanPlayerService.requestReturn(this)
     }
 
     /** وقت الصلاة من حساب المواقيت المحلي، بأقرب يوم للّحظة الحالية. */

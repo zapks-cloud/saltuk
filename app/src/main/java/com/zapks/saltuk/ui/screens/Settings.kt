@@ -46,8 +46,6 @@ import com.zapks.saltuk.data.SavedCity
 import com.zapks.saltuk.domain.AppSettings
 import com.zapks.saltuk.notify.AdhanTestRunner
 import com.zapks.saltuk.notify.SystemReadiness
-import com.zapks.saltuk.feature.adhan.AdhanLock
-import com.zapks.saltuk.feature.adhan.lockAfterConfirmation
 import com.zapks.saltuk.feature.adhan.AdhanManifest
 import com.zapks.saltuk.feature.adhan.AdhanPlayerService
 import com.zapks.saltuk.domain.PrayerCalculator
@@ -91,7 +89,7 @@ internal fun DarkRow(
     onClick: (() -> Unit)? = null, trailing: (@Composable () -> Unit)? = null
 ) {
     Row(
-        Modifier.fillMaxWidth().then(if (onClick != null) Modifier.clickable(onClick = onClick) else Modifier).padding(vertical = 10.dp),
+        Modifier.fillMaxWidth().then(if (onClick != null) Modifier.clickable(onClick = onClick) else Modifier).padding(vertical = 13.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
         IconCircle(icon, bg = Color.White, size = 40.dp)
@@ -144,13 +142,11 @@ fun SettingsScreen(
     var showDigits by remember { mutableStateOf(false) }
     var showHl by remember { mutableStateOf(false) }
     var showAngles by remember { mutableStateOf(false) }
-    var showLockConfirm by remember { mutableStateOf(false) }
     var showReady by remember { mutableStateOf(false) }
     var testLeft by remember { mutableIntStateOf(-1) }
     var readyTick by remember { mutableIntStateOf(0) }
     var linkFailed by remember { mutableStateOf(false) }
     val scope = rememberCoroutineScope()
-    var lockOn by remember { mutableStateOf(AdhanLock.isEnabled(ctx)) }
     val countryCode = city?.countryCode ?: ""
     val effective = s.method ?: PrayerCalculator.defaultMethod(countryCode)
     val defaults = remember(effective) { effective.parameters }
@@ -208,7 +204,7 @@ fun SettingsScreen(
                     sub = stringResource(R.string.set_high_lat_sub),
                     value = stringResource(hlNameRes(s.highLatitudeRule)), onClick = { showHl = true })
             }
-            SectionLabel(stringResource(R.string.set_more))
+            SectionLabel(stringResource(R.string.set_alerts_section))
             DarkCard {
                 DarkRow(Icons.Filled.NotificationsActive, stringResource(R.string.adhan_test_title),
                     sub = if (testLeft >= 0) pluralStringResource(R.plurals.adhan_test_countdown_pl, testLeft, testLeft)
@@ -238,26 +234,14 @@ fun SettingsScreen(
                     onClick = { showReady = true }
                 )
                 HorizontalDivider(color = Color.White.copy(alpha = 0.12f))
-                DarkRow(Icons.Filled.Lock, stringResource(R.string.lock_title),
-                    sub = stringResource(R.string.lock_sub),
-                    trailing = {
-                        Switch(
-                            checked = lockOn,
-                            onCheckedChange = { want ->
-                                // التفعيل يحتاج تأكيداً صريحاً، والإطفاء فوري
-                                if (want) showLockConfirm = true
-                                else vm.set(AdhanLock.PREF_KEY, "0")
-                            },
-                            colors = SwitchDefaults.colors(checkedTrackColor = Teal, uncheckedTrackColor = Color.White.copy(alpha = 0.25f))
-                        )
-                    })
-                HorizontalDivider(color = Color.White.copy(alpha = 0.12f))
                 DarkRow(Icons.Filled.Campaign, stringResource(R.string.adhan_page_title),
                     sub = stringResource(R.string.adhan_page_sub), onClick = onAdhan)
                 HorizontalDivider(color = Color.White.copy(alpha = 0.12f))
                 DarkRow(Icons.Filled.NotificationsActive, stringResource(R.string.rem_page_title),
                     sub = stringResource(R.string.rem_page_sub), onClick = onReminder)
-                HorizontalDivider(color = Color.White.copy(alpha = 0.12f))
+            }
+            SectionLabel(stringResource(R.string.set_system_section))
+            DarkCard {
                 DarkRow(Icons.Filled.Security, stringResource(R.string.set_permissions),
                     sub = stringResource(R.string.set_permissions_sub), onClick = onPermissions)
                 HorizontalDivider(color = Color.White.copy(alpha = 0.12f))
@@ -319,28 +303,6 @@ fun SettingsScreen(
                 vm.set(SettingsRepository.KEY_METHOD, m.name); vm.set(SettingsRepository.KEY_FAJR, null); vm.set(SettingsRepository.KEY_ISHA, null)
             },
             onDismiss = { showMethods = false }
-        )
-    }
-    if (showLockConfirm) {
-        AlertDialog(
-            onDismissRequest = { showLockConfirm = false; lockOn = AdhanLock.isEnabled(ctx) },
-            containerColor = DarkCard,
-            title = { Text(stringResource(R.string.lock_confirm_title), color = Color.White, style = MaterialTheme.typography.titleLarge) },
-            text = { Text(stringResource(R.string.lock_confirm_body), color = OnDarkMuted, style = MaterialTheme.typography.bodyMedium) },
-            confirmButton = {
-                TextButton(onClick = {
-                    showLockConfirm = false
-                    lockOn = lockAfterConfirmation(confirmed = true, previous = false)
-                    vm.set(AdhanLock.PREF_KEY, "1")
-                }) { Text(stringResource(R.string.lock_enable), color = GoldLight, fontWeight = androidx.compose.ui.text.font.FontWeight.Bold) }
-            },
-            dismissButton = {
-                TextButton(onClick = {
-                    showLockConfirm = false
-                    // الإلغاء لا يفعّل الإعداد
-                    lockOn = lockAfterConfirmation(confirmed = false, previous = false)
-                }) { Text(stringResource(R.string.common_cancel), color = OnDarkMuted) }
-            }
         )
     }
     if (showReady) {

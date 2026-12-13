@@ -4,6 +4,7 @@ import android.Manifest
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -39,8 +40,13 @@ fun SplashScreen(onDone: (hasCity: Boolean) -> Unit, vm: SplashViewModel = hiltV
             Modifier.fillMaxSize().padding(32.dp),
             horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center
         ) {
-            Box(Modifier.size(130.dp).background(Color.White, RoundedCornerShape(34.dp)), contentAlignment = Alignment.Center) {
-                androidx.compose.foundation.Image(androidx.compose.ui.res.painterResource(R.drawable.saltuk_logo), null, modifier = Modifier.size(96.dp))
+            Box(
+                Modifier.size(130.dp)
+                    .background(Color.White.copy(alpha = 0.06f), RoundedCornerShape(34.dp))
+                    .border(1.dp, Gold.copy(alpha = 0.45f), RoundedCornerShape(34.dp)),
+                contentAlignment = Alignment.Center
+            ) {
+                androidx.compose.foundation.Image(androidx.compose.ui.res.painterResource(R.drawable.saltuk_logo_light), null, modifier = Modifier.size(96.dp))
             }
             Spacer(Modifier.height(28.dp))
             Text(stringResource(R.string.app_name), style = MaterialTheme.typography.displayLarge, color = Color.White)
@@ -95,7 +101,7 @@ fun OnboardingScreen(onFinished: () -> Unit, onSearchCity: () -> Unit, locVm: Lo
             }
         }
         // الورقة البيضاء السفلية
-        Surface(Modifier.fillMaxWidth().weight(1.1f), shape = RoundedCornerShape(topStart = 32.dp, topEnd = 32.dp), color = Color.White) {
+        Surface(Modifier.fillMaxWidth().weight(1.1f), shape = RoundedCornerShape(topStart = 32.dp, topEnd = 32.dp), color = DarkCard) {
             Column(Modifier.padding(horizontal = 24.dp, vertical = 20.dp)) {
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.Center) {
                     repeat(3) { i ->

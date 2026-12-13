@@ -10,8 +10,8 @@ from the GeoNames "cities15000" dump by tools/build_cities_db.py.
 Prayer times are calculated with the Adhan library (com.batoulapps.adhan),
 MIT License, https://github.com/batoulapps/adhan-java
 
-Font: Noto Sans Arabic, SIL Open Font License 1.1,
-https://github.com/notofonts/arabic
+Font: IBM Plex Sans Arabic (Regular, Medium, SemiBold, Bold), SIL Open Font License 1.1,
+https://github.com/IBM/plex  ·  https://github.com/google/fonts/tree/main/ofl/ibmplexsansarabic
 
 Other libraries: AndroidX, Jetpack Compose, Room, Navigation (Apache 2.0),
 Dagger Hilt (Apache 2.0), Kotlin and kotlinx.coroutines (Apache 2.0).
@@ -19,9 +19,6 @@ Dagger Hilt (Apache 2.0), Kotlin and kotlinx.coroutines (Apache 2.0).
 UI design based on the "Islamic Provider" UI kit by LeoBoy 22,
 Figma Community (https://www.figma.com/community/file/1701476943029774379),
 licensed under CC BY 4.0: https://creativecommons.org/licenses/by/4.0/
-
-Fonts: Lora and Amiri, SIL Open Font License 1.1,
-https://github.com/google/fonts
 
 Quran text (Q&A quotations): Tanzil Quran Text (simple), obtained via api.alquran.cloud. Tanzil text is distributed under a license that requires it to be kept unchanged and attributed to tanzil.net.
 Hadith text (Sahih al-Bukhari, Q&A quotations): from the fawazahmed0/hadith-api editions (Unlicense / public domain dedication). Hadith numbering follows that edition (sunnah.com reference numbering).

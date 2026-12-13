@@ -147,7 +147,7 @@ class AllPrayersWidget : GlanceAppWidget() {
                         }
                         Box(GlanceModifier.fillMaxWidth().height(1.dp).padding(end = 6.dp).background(Color(0x66F0D98C))) {}
                         snap.today.forEachIndexed { idx, l ->
-                            val next = l.name == snap.nextName
+                            val next = idx == snap.currentIndex
                             val rowMod = GlanceModifier.fillMaxWidth().defaultWeight().let { if (next) it.background(SurfaceSoft) else it }
                             Row(rowMod.padding(horizontal = 12.dp), verticalAlignment = Alignment.CenterVertically) {
                                 val time: @Composable RowScope.() -> Unit = {
@@ -182,7 +182,7 @@ class CompactRowWidget : GlanceAppWidget() {
                 val rtl = isRtl(context)
                 Row(GlanceModifier.fillMaxSize().padding(start = 12.dp, end = 12.dp, top = 6.dp, bottom = 6.dp), verticalAlignment = Alignment.CenterVertically) {
                     snap.today.mapIndexed { i, l -> i to l }.ph(rtl).forEach { (i, l) ->
-                        val next = l.name == snap.nextName
+                        val next = i == snap.currentIndex
                         val mod = GlanceModifier.defaultWeight().fillMaxHeight().let { if (next) it.background(SurfaceSoft) else it }
                         Column(mod, horizontalAlignment = Alignment.CenterHorizontally, verticalAlignment = Alignment.CenterVertically) {
                             Image(img(if (next) R.drawable.wi_dome else RowIcons[i]), null, GlanceModifier.size(20.dp))

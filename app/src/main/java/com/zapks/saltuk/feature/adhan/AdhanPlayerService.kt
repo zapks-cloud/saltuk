@@ -35,10 +35,7 @@ class AdhanPlayerService : Service() {
     private var wasPausedByFocus = false
     private var volume = 1f
     private var inSilent = false
-    /** قفل شاشة الأذان: يُقرأ مرة واحدة عند بدء التشغيل */
-    private var locked = false
     private val handler = Handler(Looper.getMainLooper())
-    private var screenOn: android.content.BroadcastReceiver? = null
     private var lastPrayer: String? = null
     private var lastReturnMs = 0L
     private var isTest = false
@@ -71,13 +68,7 @@ class AdhanPlayerService : Service() {
         val ctx = localized(this)
         // يُقرأ الإعداد الآن فقط، فلا يتغيّر السلوك في منتصف الأذان
         lastPrayer = prayer?.name
-        locked = !preview && prayer != null && AdhanLock.isEnabled(this)
-        _locked.value = locked
         handler.postDelayed(notifWatchdog, NOTIF_CHECK_MS)
-        if (locked) {
-            AdhanLock.markStarted(this)
-            registerScreenOn()
-        } else AdhanLock.clearStarted(this)
         val item = AdhanManifest.find(this, adhanId)
         // لا بد من إظهار إشعار الخدمة أولاً حتى لو لم نشغّل شيئاً
         startInForeground(ctx, prayer, preview)
@@ -88,14 +79,10 @@ class AdhanPlayerService : Service() {
         if (item == null || dnd) {
             // لا صوت (عدم إزعاج أو ملف أذان مفقود): يبقى الإشعار وشاشة التنبيه ظاهرين
             // بدل أن يختفيا تماماً، وتُغلق الخدمة بعد المدة القصوى
-            handler.postDelayed({ stopAll() }, AdhanLock.MAX_DURATION_MS)
+            handler.postDelayed({ stopAll() }, MAX_PLAY_MS)
             return START_NOT_STICKY
         }
         play(AdhanManifest.resId(this, item))
-        if (locked) {
-            // سقف زمني صارم داخل الخدمة نفسها، لا يعتمد على الشاشة
-            handler.postDelayed({ if (_locked.value) { _locked.value = false; stopAll() } }, AdhanLock.MAX_DURATION_MS)
-        }
         return START_NOT_STICKY
     }
 
@@ -112,9 +99,8 @@ class AdhanPlayerService : Service() {
             .setContentText(ctx.getString(R.string.adhan_playing))
             .setOngoing(true).setCategory(NotificationCompat.CATEGORY_ALARM)
             .setPriority(NotificationCompat.PRIORITY_HIGH)
-        // أثناء القفل يبقى الإشعار بلا زر إيقاف، ويظل يبيّن أن الأذان جارٍ
-        // في التجربة يبقى زر الإيقاف دائماً، وفي الصلاة الحقيقية يختفي أثناء القفل
-        if (isTest || !(locked && !AdhanLock.NOTIFICATION_KEEPS_STOP)) b.addAction(0, ctx.getString(R.string.adhan_stop), stop)
+        // زر الإيقاف في الإشعار ظاهر دائماً، في الصلاة الحقيقية وفي التجربة
+        b.addAction(0, ctx.getString(R.string.adhan_stop), stop)
         if (!preview && prayer != null) {
             // شاشة كاملة فوق القفل. عند رفض الإذن يبقى إشعاراً عالي الأولوية
             val open = PendingIntent.getActivity(this, 2,
@@ -137,7 +123,7 @@ class AdhanPlayerService : Service() {
             p.setAudioAttributes(AudioAttributes.Builder().setUsage(if (inSilent) AudioAttributes.USAGE_ALARM else AudioAttributes.USAGE_MEDIA).setContentType(AudioAttributes.CONTENT_TYPE_MUSIC).build())
             p.setVolume(volume, volume)
             resources.openRawResourceFd(resId).use { p.setDataSource(it.fileDescriptor, it.startOffset, it.length) }
-            p.setOnCompletionListener { _locked.value = false; stopAll() }
+            p.setOnCompletionListener { stopAll() }
             p.setOnErrorListener { _, _, _ -> stopAll(); true }
             p.setOnPreparedListener { it.start() }
             p.prepareAsync()
@@ -163,7 +149,6 @@ class AdhanPlayerService : Service() {
      * عبر مسار النية بملء الشاشة، وبمعدل لا يزيد عن محاولة كل ١٫٥ ثانية.
      */
     private fun returnBack() {
-        if (!AdhanLock.isLockedNow(this)) return
         val now = System.currentTimeMillis()
         if (now - lastReturnMs < RETURN_INTERVAL_MS) return
         lastReturnMs = now
@@ -191,36 +176,8 @@ class AdhanPlayerService : Service() {
         }
     }
 
-    /** أثناء القفل: إذا أُضيئت الشاشة بعد زر الرئيسية، تعود شاشة التنبيه إلى المقدمة. */
-    private fun registerScreenOn() {
-        if (screenOn != null) return
-        val r = object : android.content.BroadcastReceiver() {
-            override fun onReceive(c: Context?, i: Intent?) {
-                if (i?.action != Intent.ACTION_SCREEN_ON) return
-                if (!AdhanLock.isLockedNow(this@AdhanPlayerService)) return
-                runCatching {
-                    startActivity(
-                        Intent(this@AdhanPlayerService, AdhanActivity::class.java)
-                            .putExtra(EXTRA_PRAYER, lastPrayer)
-                            .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_SINGLE_TOP)
-                    )
-                }
-            }
-        }
-        screenOn = r
-        registerReceiver(r, android.content.IntentFilter(Intent.ACTION_SCREEN_ON))
-    }
-
-    private fun unregisterScreenOn() {
-        screenOn?.let { runCatching { unregisterReceiver(it) } }
-        screenOn = null
-    }
-
     private fun stopAll() {
         handler.removeCallbacksAndMessages(null)
-        _locked.value = false
-        AdhanLock.clearStarted(this)
-        unregisterScreenOn()
         runCatching { player?.stop() }
         runCatching { player?.release() }
         player = null
@@ -235,7 +192,6 @@ class AdhanPlayerService : Service() {
         runCatching { player?.release() }
         player = null
         _running.value = false
-        unregisterScreenOn()
         super.onDestroy()
     }
 
@@ -254,9 +210,8 @@ class AdhanPlayerService : Service() {
         private const val NOTIF_ID = 4201
         private val _running = MutableStateFlow(false)
         val running: StateFlow<Boolean> = _running
-        private val _locked = MutableStateFlow(false)
-        /** هل القفل نشط الآن؟ تقرأه شاشة الأذان لإخفاء زر الإيقاف */
-        val lockedState: StateFlow<Boolean> = _locked
+        /** أقصى مدة يبقى فيها الإشعار بلا صوت قبل أن تُغلق الخدمة نفسها. */
+        private const val MAX_PLAY_MS = 5 * 60 * 1000L
 
         fun play(ctx: Context, adhanId: String, prayer: Prayer?, preview: Boolean = false, volume: Float = 1f, inSilent: Boolean = false, test: Boolean = false) {
             val i = Intent(ctx, AdhanPlayerService::class.java).putExtra(EXTRA_ADHAN, adhanId).putExtra(EXTRA_PREVIEW, preview)

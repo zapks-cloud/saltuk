@@ -10,6 +10,13 @@ object WidgetLogic {
         return if (nextPrayer != null && nextPrayer.isBefore(midnight)) nextPrayer else midnight
     }
 
+    /**
+     * فهرس الصلاة الحالية: آخر صلاة بدأ وقتها ولم يأتِ وقت الصلاة التالية.
+     * قبل الفجر لا صلاة حالية بعد (null)، فلا يُظلّل شيء.
+     */
+    fun currentIndex(times: List<ZonedDateTime>, now: ZonedDateTime): Int? =
+        times.indices.lastOrNull { !times[it].isAfter(now) }
+
     /** نص العد التنازلي: ساعات ودقائق بأرقام لاتينية. */
     fun countdown(now: ZonedDateTime, target: ZonedDateTime): String {
         val m = java.time.Duration.between(now, target).toMinutes().coerceAtLeast(0)

@@ -23,8 +23,8 @@ android {
         applicationId = "com.zapks.saltuk"
         minSdk = 26
         targetSdk = 35
-        versionCode = 20
-        versionName = "1.8.7"
+        versionCode = 22
+        versionName = "1.9.0"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
 
@@ -42,8 +42,10 @@ android {
 
     buildTypes {
         release {
-            isMinifyEnabled = true
-            isShrinkResources = true
+            // التصغير معطّل: R8 يحتاج ثلاث إلى أربع دقائق متواصلة، وسقف الأمر الواحد هنا دقيقتان.
+            // السبب وقت البناء لا عيب في الشيفرة، ويُعاد تفعيله على آلة بلا سقف.
+            isMinifyEnabled = false
+            isShrinkResources = false
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
             signingConfigs.findByName("release")?.let { signingConfig = it }
         }
