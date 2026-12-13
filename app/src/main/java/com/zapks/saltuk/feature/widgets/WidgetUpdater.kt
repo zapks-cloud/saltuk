@@ -2,6 +2,7 @@ package com.zapks.saltuk.feature.widgets
 
 import android.app.Activity
 import android.appwidget.AppWidgetManager
+import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
 import android.os.Bundle
@@ -13,7 +14,8 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
-import androidx.glance.appwidget.updateAll
+import androidx.glance.appwidget.GlanceAppWidget
+import androidx.glance.appwidget.GlanceAppWidgetManager
 import androidx.work.*
 import com.zapks.saltuk.R
 import com.zapks.saltuk.localized
@@ -41,7 +43,18 @@ object WidgetUpdater {
 
 class WidgetUpdateWorker(private val ctx: Context, params: WorkerParameters) : CoroutineWorker(ctx, params) {
     override suspend fun doWork(): Result {
-        ClockWidget().updateAll(ctx); NextPrayerWidget().updateAll(ctx); AllPrayersWidget().updateAll(ctx); CompactRowWidget().updateAll(ctx)
+        // تحديث بمزوّد محدّد: تُقرأ الأرقام من مكوّن المزوّد نفسه، فلا يمكن أن يستلم
+        // ودجت تخطيط ودجت آخر عبر وسيط أو ذاكرة مؤقتة.
+        val awm = ctx.getSystemService(AppWidgetManager::class.java)
+        val glance = GlanceAppWidgetManager(ctx)
+        suspend fun refresh(provider: Class<*>, widget: GlanceAppWidget) {
+            val ids = runCatching { awm.getAppWidgetIds(ComponentName(ctx, provider)) }.getOrDefault(IntArray(0))
+            ids.forEach { id -> runCatching { widget.update(ctx, glance.getGlanceIdBy(id)) } }
+        }
+        refresh(ClockWidgetReceiver::class.java, ClockWidget())
+        refresh(NextPrayerWidgetReceiver::class.java, NextPrayerWidget())
+        refresh(AllPrayersWidgetReceiver::class.java, AllPrayersWidget())
+        refresh(CompactRowWidgetReceiver::class.java, CompactRowWidget())
         val snap = WidgetData.load(ctx) ?: return Result.success()
         WidgetUpdater.enqueueAt(ctx, WidgetLogic.nextUpdate(ZonedDateTime.now(), snap.allTimes).plusSeconds(2))
         return Result.success()

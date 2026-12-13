@@ -1,5 +1,7 @@
 package com.zapks.saltuk.feature.widgets
 
+import android.appwidget.AppWidgetManager
+import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
 import android.os.Build
@@ -195,7 +197,21 @@ class CompactRowWidget : GlanceAppWidget() {
     }
 }
 
-class ClockWidgetReceiver : GlanceAppWidgetReceiver() { override val glanceAppWidget = ClockWidget() }
-class NextPrayerWidgetReceiver : GlanceAppWidgetReceiver() { override val glanceAppWidget = NextPrayerWidget() }
-class AllPrayersWidgetReceiver : GlanceAppWidgetReceiver() { override val glanceAppWidget = AllPrayersWidget() }
-class CompactRowWidgetReceiver : GlanceAppWidgetReceiver() { override val glanceAppWidget = CompactRowWidget() }
+/**
+ * أساس كل مستقبل ودجت: لا يرسم إلا الأرقام التي يملكها هو.
+ * يمنع أن يكتب مزوّد تخطيطه داخل رقم مزوّد آخر فيتحوّل الودجت الموضوع إلى نوع آخر.
+ */
+abstract class OwnedWidgetReceiver : GlanceAppWidgetReceiver() {
+    override fun onUpdate(context: Context, appWidgetManager: AppWidgetManager, appWidgetIds: IntArray) {
+        val me = ComponentName(context, this::class.java).flattenToString()
+        val mine = WidgetIds.owned(appWidgetIds, me) { id ->
+            appWidgetManager.getAppWidgetInfo(id)?.provider?.flattenToString()
+        }
+        if (mine.isNotEmpty()) super.onUpdate(context, appWidgetManager, mine)
+    }
+}
+
+class ClockWidgetReceiver : OwnedWidgetReceiver() { override val glanceAppWidget = ClockWidget() }
+class NextPrayerWidgetReceiver : OwnedWidgetReceiver() { override val glanceAppWidget = NextPrayerWidget() }
+class AllPrayersWidgetReceiver : OwnedWidgetReceiver() { override val glanceAppWidget = AllPrayersWidget() }
+class CompactRowWidgetReceiver : OwnedWidgetReceiver() { override val glanceAppWidget = CompactRowWidget() }
