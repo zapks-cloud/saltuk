@@ -16,7 +16,10 @@
     <string name="fajr_alarm_title">Fajr alarm</string>
     <string name="fajr_alarm_text">Your Fajr alarm is ringing</string>
     <string name="fajr_stop">Stop</string>
-    <string name="fajr_snooze">Snooze %1$d min (%2$d left)</string>
+    <plurals name="fajr_snooze_pl">
+        <item quantity="one">Snooze %1$d minute (left %2$d)</item>
+        <item quantity="other">Snooze %1$d minutes (left %2$d)</item>
+    </plurals>
 
     <!-- Dhikr -->
     <string name="dhikr_reminder_morning">Morning dhikr reminder</string>
@@ -70,7 +73,10 @@
     <string name="p2_dhikr_section">Dhikr reminders</string>
     <string name="p2_dhikr_morning">Morning reminder</string>
     <string name="p2_dhikr_evening">Evening reminder</string>
-    <string name="p2_minutes">%1$d min</string>
+    <plurals name="p2_minutes_pl">
+        <item quantity="one">%1$d minute</item>
+        <item quantity="other">%1$d minutes</item>
+    </plurals>
 
     <!-- Widgets -->
     <string name="widget_no_city">No city chosen yet</string>
@@ -98,7 +104,10 @@
     <string name="update_state_unknown">Not checked yet</string>
     <string name="adhan_test_title">Test the adhan</string>
     <string name="adhan_test_sub">A notification now, then the adhan and the alert after ten seconds</string>
-    <string name="adhan_test_countdown">The adhan starts in %1$d seconds</string>
+    <plurals name="adhan_test_countdown_pl">
+        <item quantity="one">The adhan starts in one second</item>
+        <item quantity="other">The adhan starts in %1$d seconds</item>
+    </plurals>
     <string name="ready_title">Alerts arriving on time</string>
     <string name="ready_ok">All set: alerts arrive on time</string>
     <string name="ready_exact">Exact alarms are not allowed, alerts may be late</string>

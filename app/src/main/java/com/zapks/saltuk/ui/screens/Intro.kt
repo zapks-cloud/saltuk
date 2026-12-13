@@ -69,11 +69,17 @@ fun OnboardingScreen(onFinished: () -> Unit, onSearchCity: () -> Unit, locVm: Lo
         Box(Modifier.fillMaxWidth().weight(0.9f).background(Brush.verticalGradient(listOf(Teal, DeepTeal)))) {
             StarPattern(Modifier.fillMaxSize())
             Row(Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 16.dp), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
-                Surface(shape = CircleShape, color = Color.White.copy(alpha = 0.2f)) {
+                // شريحة معتمة صلبة: الأبيض فوق طبقة شفافة على الفيروزي كان 2.45:1
+                Surface(shape = CircleShape, color = DeepTeal) {
                     Text(stringResource(R.string.onb_step_fmt, "${step + 1}".localDigits(ar), "3".localDigits(ar)),
                         Modifier.padding(horizontal = 14.dp, vertical = 6.dp), style = MaterialTheme.typography.labelMedium, color = Color.White)
                 }
-                if (step < 2) TextButton(onClick = { step = 2 }) { Text(stringResource(R.string.onb_skip), color = Color.White.copy(alpha = 0.85f)) }
+                // «تخطي» على كبسولة داكنة صلبة: 6.1:1 بدل 2.61:1 فوق الفيروزي
+                if (step < 2) TextButton(
+                    onClick = { step = 2 },
+                    shape = CircleShape,
+                    colors = ButtonDefaults.textButtonColors(containerColor = DeepTeal, contentColor = Color.White)
+                ) { Text(stringResource(R.string.onb_skip), color = Color.White) }
             }
             val icon = when (step) {
                 0 -> Icons.Filled.Mosque

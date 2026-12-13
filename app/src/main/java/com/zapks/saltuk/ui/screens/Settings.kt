@@ -29,6 +29,9 @@ import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import java.time.ZonedDateTime
 import java.time.format.DateTimeFormatter
+import androidx.compose.ui.res.pluralStringResource
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
@@ -101,7 +104,17 @@ internal fun DarkRow(
         else {
             if (value != null) {
                 Spacer(Modifier.width(8.dp))
-                Text(value, style = MaterialTheme.typography.bodyMedium, color = GoldLight)
+                // النص لا يأخذ عرضه الكامل على حساب العمود النصي: لكل منهما حصته،
+                // وإلا انضغط العنوان حتى ينكسر حرفاً حرفاً في الشاشات الضيقة.
+                Text(
+                    value,
+                    modifier = Modifier.weight(1f, fill = false),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = GoldLight,
+                    textAlign = TextAlign.End,
+                    maxLines = 2,
+                    overflow = TextOverflow.Ellipsis
+                )
             }
             if (onClick != null) {
                 Spacer(Modifier.width(4.dp))
@@ -198,7 +211,7 @@ fun SettingsScreen(
             SectionLabel(stringResource(R.string.set_more))
             DarkCard {
                 DarkRow(Icons.Filled.NotificationsActive, stringResource(R.string.adhan_test_title),
-                    sub = if (testLeft >= 0) stringResource(R.string.adhan_test_countdown, testLeft)
+                    sub = if (testLeft >= 0) pluralStringResource(R.plurals.adhan_test_countdown_pl, testLeft, testLeft)
                     else stringResource(R.string.adhan_test_sub),
                     onClick = {
                         if (testLeft < 0) {

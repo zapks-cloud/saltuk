@@ -51,6 +51,8 @@ class AdhanActivity : ComponentActivity() {
         if (Build.VERSION.SDK_INT >= 27) { setShowWhenLocked(true); setTurnScreenOn(true) }
         else @Suppress("DEPRECATION") window.addFlags(WindowManager.LayoutParams.FLAG_SHOW_WHEN_LOCKED or WindowManager.LayoutParams.FLAG_TURN_SCREEN_ON)
         window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
+        // الشاشة ترسم خلف شريط الحالة وشريط التنقل: صورة السماء تصل إلى الحافة بلا شريط أبيض
+        WindowCompat.setDecorFitsSystemWindows(window, false)
         // أيقونات شريط الحالة فاتحة فوق الخلفية الداكنة
         WindowCompat.getInsetsController(window, window.decorView).apply {
             isAppearanceLightStatusBars = false

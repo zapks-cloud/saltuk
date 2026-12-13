@@ -86,7 +86,7 @@ fun HomeScreen(onChangeCity: () -> Unit, onRefresh: () -> Unit, onNoCity: () -> 
             item {
                 Row(Modifier.fillMaxWidth().padding(top = 8.dp), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
                     Text(stringResource(R.string.home_today), style = MaterialTheme.typography.titleLarge, color = InkText)
-                    Text(stringResource(R.string.home_local_tz), style = MaterialTheme.typography.bodySmall, color = MutedText)
+                    Text(stringResource(R.string.home_local_tz), style = MaterialTheme.typography.bodySmall, color = MutedTextStrong)
                 }
             }
             val order = listOf(Prayer.FAJR, Prayer.SUNRISE, Prayer.DHUHR, Prayer.ASR, Prayer.MAGHRIB, Prayer.ISHA)

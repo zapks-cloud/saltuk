@@ -16,7 +16,13 @@
     <string name="fajr_alarm_title">منبه الفجر</string>
     <string name="fajr_alarm_text">حان وقت منبه الفجر</string>
     <string name="fajr_stop">إيقاف</string>
-    <string name="fajr_snooze">غفوة %1$d دقيقة (متبقٍ %2$d)</string>
+    <plurals name="fajr_snooze_pl">
+        <item quantity="one">غفوة دقيقة واحدة (متبقٍ %2$d)</item>
+        <item quantity="two">غفوة دقيقتين (متبقٍ %2$d)</item>
+        <item quantity="few">غفوة %1$d دقائق (متبقٍ %2$d)</item>
+        <item quantity="many">غفوة %1$d دقيقة (متبقٍ %2$d)</item>
+        <item quantity="other">غفوة %1$d دقيقة (متبقٍ %2$d)</item>
+    </plurals>
 
     <!-- الأذكار -->
     <string name="dhikr_reminder_morning">تذكير أذكار الصباح</string>
@@ -70,7 +76,13 @@
     <string name="p2_dhikr_section">تذكير الأذكار</string>
     <string name="p2_dhikr_morning">تذكير الصباح</string>
     <string name="p2_dhikr_evening">تذكير المساء</string>
-    <string name="p2_minutes">%1$d دقيقة</string>
+    <plurals name="p2_minutes_pl">
+        <item quantity="one">دقيقة واحدة</item>
+        <item quantity="two">دقيقتان</item>
+        <item quantity="few">%1$d دقائق</item>
+        <item quantity="many">%1$d دقيقة</item>
+        <item quantity="other">%1$d دقيقة</item>
+    </plurals>
 
     <!-- الودجات -->
     <string name="widget_no_city">لم تُختر مدينة بعد</string>
@@ -98,7 +110,13 @@
     <string name="update_state_unknown">لم يُتحقق بعد</string>
     <string name="adhan_test_title">تجربة الأذان</string>
     <string name="adhan_test_sub">إشعار الآن، ثم الأذان وشاشة التنبيه بعد عشر ثوانٍ</string>
-    <string name="adhan_test_countdown">يبدأ الأذان بعد %1$d ثانية</string>
+    <plurals name="adhan_test_countdown_pl">
+        <item quantity="one">يبدأ الأذان بعد ثانية واحدة</item>
+        <item quantity="two">يبدأ الأذان بعد ثانيتين</item>
+        <item quantity="few">يبدأ الأذان بعد %1$d ثوانٍ</item>
+        <item quantity="many">يبدأ الأذان بعد %1$d ثانية</item>
+        <item quantity="other">يبدأ الأذان بعد %1$d ثانية</item>
+    </plurals>
     <string name="ready_title">وصول التنبيه في وقته</string>
     <string name="ready_ok">مضبوط: التنبيه يصل في وقته</string>
     <string name="ready_exact">المنبه الدقيق غير مسموح، وقد تتأخر التنبيهات</string>

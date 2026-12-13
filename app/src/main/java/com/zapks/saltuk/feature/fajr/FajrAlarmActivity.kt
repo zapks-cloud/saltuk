@@ -13,6 +13,7 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.lifecycleScope
@@ -67,7 +68,7 @@ class FajrAlarmActivity : ComponentActivity() {
                                 counter = counter.snooze(); prefs.edit().putInt("count", counter.count).apply()
                                 scheduler.scheduleSnooze(p2.fajrSnoozeMin); FajrAlarmService.stop(this@FajrAlarmActivity); finish()
                             }, colors = ButtonDefaults.outlinedButtonColors(contentColor = Color.White), modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp)) {
-                                Text(com.zapks.saltuk.ui.digits(stringResource(R.string.fajr_snooze, p2.fajrSnoozeMin, counter.max - counter.count)))
+                                Text(com.zapks.saltuk.ui.digits(pluralStringResource(R.plurals.fajr_snooze_pl, p2.fajrSnoozeMin, p2.fajrSnoozeMin, counter.max - counter.count)))
                             }
                         }
                     }

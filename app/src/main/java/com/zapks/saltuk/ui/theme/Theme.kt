@@ -28,6 +28,7 @@ val MintSoft = Color(0xFFE8F3EF)      // عناصر فاتحة
 val MintLine = Color(0xFFDCEBE6)      // حدود فاتحة
 val InkText = Color(0xFF12302D)       // نص داكن
 val MutedText = Color(0xFF5E7673)     // نص ثانوي
+val MutedTextStrong = Color(0xFF3F5754) // نص ثانوي بتباين 7.4:1 على الخلفية الفاتحة
 val Cream = Color(0xFFFDF6E3)         // بطاقات كريمية
 val ErrorRed = Color(0xFFE2573E)      // أحمر الأخطاء
 val AccessibleTeal = Color(0xFF0B6E64) // فيروزي أغمق للنص على الأبيض (تباين أعلى من 4.5)

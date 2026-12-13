@@ -44,7 +44,10 @@ object AdhanTestRunner {
         val n = NotificationCompat.Builder(ctx, TEST_CHANNEL)
             .setSmallIcon(R.drawable.ic_stat_prayer)
             .setContentTitle(name)
-            .setContentText(ctx.getString(R.string.adhan_test_countdown, COUNTDOWN_SECONDS))
+            .setContentText(ctx.resources.getQuantityString(R.plurals.adhan_test_countdown_pl, COUNTDOWN_SECONDS, COUNTDOWN_SECONDS))
+            // الطابع الزمني الذي يرسمه النظام بجانب العنوان يظهر بالإنجليزية («• now»)
+            // على نظام لغته غير عربية، والعدّاد نفسه يغني عنه
+            .setShowWhen(false)
             .setPriority(NotificationCompat.PRIORITY_HIGH)
             .setOngoing(true)
             .addAction(0, ctx.getString(R.string.adhan_stop), stop)
