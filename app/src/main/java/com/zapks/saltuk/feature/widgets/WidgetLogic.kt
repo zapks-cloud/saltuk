@@ -11,11 +11,18 @@ object WidgetLogic {
     }
 
     /**
-     * فهرس الصلاة الحالية: آخر صلاة بدأ وقتها ولم يأتِ وقت الصلاة التالية.
-     * قبل الفجر لا صلاة حالية بعد (null)، فلا يُظلّل شيء.
+     * فهرس الصلاة القادمة: أول صلاة لم يدخل وقتها بعد.
+     * بعد العشاء لا صلاة قادمة في قائمة اليوم، فالقادمة هي فجر الغد (الفهرس ٠).
      */
-    fun currentIndex(times: List<ZonedDateTime>, now: ZonedDateTime): Int? =
-        times.indices.lastOrNull { !times[it].isAfter(now) }
+    fun nextIndex(times: List<ZonedDateTime>, now: ZonedDateTime): Int =
+        times.indexOfFirst { it.isAfter(now) }.let { if (it >= 0) it else 0 }
+
+    /**
+     * فهرس الصلاة المظللة: الصلاة التي يُرفع أذانها الآن، وإلا الصلاة القادمة.
+     * بعد انتهاء الأذان يُمسح المؤشر فتنتقل التظليلة إلى الصلاة التالية.
+     */
+    fun highlightIndex(times: List<ZonedDateTime>, now: ZonedDateTime, activeOrdinal: Int?): Int =
+        activeOrdinal?.takeIf { it in times.indices } ?: nextIndex(times, now)
 
     /** نص العد التنازلي: ساعات ودقائق بأرقام لاتينية. */
     fun countdown(now: ZonedDateTime, target: ZonedDateTime): String {

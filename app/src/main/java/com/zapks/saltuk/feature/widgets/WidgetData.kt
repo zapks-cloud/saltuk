@@ -3,6 +3,7 @@ package com.zapks.saltuk.feature.widgets
 import android.content.Context
 import com.zapks.saltuk.data.SettingsRepository
 import com.zapks.saltuk.domain.Prayer
+import com.zapks.saltuk.feature.adhan.AdhanNow
 import com.zapks.saltuk.domain.PrayerCalculator
 import com.zapks.saltuk.localized
 import com.zapks.saltuk.notify.NotificationHelper
@@ -25,8 +26,12 @@ data class WidgetSnapshot(
     val city: String,
     val nextName: String, val nextTime: String, val nextAtMs: Long,
     val today: List<PrayerLine>, val allTimes: List<ZonedDateTime>, val dateText: String,
-    /** فهرس الصلاة الحالية في [today]: التظليل يتبع الوقت، لا الصلاة القادمة. */
-    val currentIndex: Int?
+    /** فهرس الصلاة المظللة: المؤذَّن لها الآن، وإلا القادمة. */
+    val highlightIndex: Int,
+    /** هل يُرفع أذان الآن؟ عندها يُعرض «الآن» بدل عدّاد الصفر. */
+    val adhanNow: Boolean,
+    /** لحظة بدء الصلاة المظللة، لحساب العدّاد التنازلي. */
+    val highlightAtMs: Long
 )
 
 object WidgetData {
@@ -45,12 +50,17 @@ object WidgetData {
         val order = listOf(Prayer.FAJR, Prayer.DHUHR, Prayer.ASR, Prayer.MAGHRIB, Prayer.ISHA)
         val nowZ = now.withZoneSameInstant(z)
         val todayTimes = order.map { today.times.getValue(it) }
+        // الصلاة التي يُؤذَّن لها الآن (تكتبها خدمة الأذان) تُظلَّل حتى ينتهي صوتها
+        val activeOrdinal = AdhanNow.active(base)?.let { name -> order.indexOfFirst { it.name == name } }?.takeIf { it >= 0 }
+        val hl = WidgetLogic.highlightIndex(todayTimes, nowZ, activeOrdinal)
         return WidgetSnapshot(
             city = city.nameAr.takeIf { s.language == "ar" } ?: city.name,
             nextName = NotificationHelper.prayerName(ctx, np), nextTime = nt.format(fmt), nextAtMs = nt.toInstant().toEpochMilli(),
             today = order.map { PrayerLine(NotificationHelper.prayerName(ctx, it), today.times.getValue(it).format(fmt)) },
             allTimes = (today.times.values + tomorrow.times.values).toList(),
-            currentIndex = WidgetLogic.currentIndex(todayTimes, nowZ),
+            highlightIndex = hl,
+            adhanNow = activeOrdinal != null,
+            highlightAtMs = todayTimes[hl].toInstant().toEpochMilli(),
             dateText = if (s.language == "ar") DateTimeFormatter.ofPattern("EEEE، d MMMM", Locale.forLanguageTag("ar-u-nu-latn")).format(now.withZoneSameInstant(z))
                        else DateTimeFormatter.ofPattern("EEEE, d MMMM", Locale.ENGLISH).format(now.withZoneSameInstant(z))
         )

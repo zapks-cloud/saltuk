@@ -78,7 +78,7 @@ fun MainNavigationBar(current: String?, onNavigate: (String) -> Unit) {
 
 /** الملاحة بين الشاشات الإحدى عشرة، مع شريط سفلي لثلاث شاشات رئيسية. */
 @Composable
-fun SaltukNav() {
+fun SaltukNav(openUpdate: Boolean = false) {
     val nav = rememberNavController()
     val route by nav.currentBackStackEntryAsState()
     val current = route?.destination?.route
@@ -95,6 +95,8 @@ fun SaltukNav() {
             composable(Routes.SPLASH) {
                 SplashScreen(onDone = { has ->
                     nav.navigate(if (has) Routes.HOME else Routes.ONBOARDING) { popUpTo(Routes.SPLASH) { inclusive = true } }
+                    // جاء من إشعار التحديث: افتح صفحة التحديث مباشرة
+                    if (has && openUpdate) nav.navigate(Routes.UPDATE)
                 })
             }
             composable(Routes.ONBOARDING) {

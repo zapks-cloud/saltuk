@@ -39,20 +39,32 @@ class AlarmScheduler @Inject constructor(@ApplicationContext private val ctx: Co
         // إلغاء الطلب المفرد القديم من الإصدارات السابقة
         am.cancel(legacyPending())
         for (offset in 0 until AlarmSlots.DAYS_AHEAD) {
-            val day = PrayerCalculator.compute(city, s, today.plusDays(offset.toLong()))
+            val date = today.plusDays(offset.toLong())
+            val day = PrayerCalculator.compute(city, s, date)
+            // الرمز مشتق من اليوم التقويمي نفسه لا من موضعه في الحلقة:
+            // جدول أمس كان يضع صلاة الغد برمز ١ وجدول اليوم برمز ٠، فينطلق المنبّهان معاً وأذانان.
+            val slot = Math.floorMod(date.toEpochDay(), AlarmSlots.DAYS_AHEAD.toLong()).toInt()
             for (p in Prayer.values()) {
                 val t = day.times.getValue(p)
                 val a = s.alerts.getValue(p)
                 val fire = t.minusMinutes(a.advanceMinutes.toLong())
                 // الإلغاء قبل الضبط: إطفاء التنبيه أو تغيير وقته لا يترك منبهاً قديماً حياً
-                if (a.enabled && fire.isAfter(from)) set(fire, p, a.advanceMinutes, false, offset)
-                else am.cancel(pending(p, a.advanceMinutes, false, offset))
+                if (a.enabled && fire.isAfter(from)) set(fire, p, a.advanceMinutes, false, slot)
+                else am.cancel(pending(p, a.advanceMinutes, false, slot))
+
+                // منبّه تحديث الودجة: يُضبط لكل صلاة مهما كانت إعدادات التنبيه أو الأذان،
+                // وإلا لم تنتقل الصلاة القادمة في الودجة عند من أطفأ التنبيهات
+                if (p != Prayer.SUNRISE) {
+                    val wp = widgetPending(p, slot)
+                    if (t.isAfter(from)) am.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, t.toInstant().toEpochMilli(), wp)
+                    else am.cancel(wp)
+                }
 
                 val r = s.reminders[p]
                 if (r != null && r.on && p != Prayer.SUNRISE) {
                     val remind = t.minusMinutes(r.minutes.toLong())
-                    if (remind.isAfter(from)) set(remind, p, r.minutes, true, offset)
-                    else am.cancel(pending(p, r.minutes, true, offset))
+                    if (remind.isAfter(from)) set(remind, p, r.minutes, true, slot)
+                    else am.cancel(pending(p, r.minutes, true, slot))
                 }
             }
         }
@@ -97,6 +109,18 @@ class AlarmScheduler @Inject constructor(@ApplicationContext private val ctx: Co
         PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
     )
 
+    private fun widgetPending(p: Prayer, slot: Int): PendingIntent {
+        val i = Intent(ctx, PrayerAlarmReceiver::class.java)
+            .putExtra("prayer", p.name)
+            .putExtra("advance", 0)
+            .putExtra("reminder", false)
+            .putExtra("widget_only", true)
+        return PendingIntent.getBroadcast(
+            ctx, AlarmSlots.widgetCode(slot, p.ordinal), i,
+            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+        )
+    }
+
     private fun legacyPending(): PendingIntent = PendingIntent.getBroadcast(
         ctx, 7, Intent(ctx, PrayerAlarmReceiver::class.java),
         PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
@@ -112,10 +136,16 @@ object AlarmSlots {
     const val REQUEST_BASE = 100
     /** منبّه الصيانة اليومي، خارج نطاق الصلوات. */
     const val REQUEST_MAINTENANCE = 900
+    /** منبّهات تحديث الودجة: مساحة أرقام مستقلة عن التنبيهات والتذكيرات. */
+    const val REQUEST_WIDGET_BASE = 600
     /** 64 = 6 صلوات × (تنبيه + تذكير) مع هامش. */
     const val DAY_STRIDE = 64
     const val DAYS_AHEAD = 7
 
     fun code(dayOffset: Int, prayerOrdinal: Int, reminder: Boolean): Int =
         REQUEST_BASE + dayOffset * DAY_STRIDE + prayerOrdinal * 2 + if (reminder) 1 else 0
+
+    /** رقم منبّه تحديث الودجة عند دخول وقت الصلاة، خارج مساحة التنبيهات. */
+    fun widgetCode(daySlot: Int, prayerOrdinal: Int): Int =
+        REQUEST_WIDGET_BASE + daySlot * 8 + prayerOrdinal
 }

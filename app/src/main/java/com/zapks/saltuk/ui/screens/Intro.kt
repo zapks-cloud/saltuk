@@ -40,14 +40,11 @@ fun SplashScreen(onDone: (hasCity: Boolean) -> Unit, vm: SplashViewModel = hiltV
             Modifier.fillMaxSize().padding(32.dp),
             horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center
         ) {
-            Box(
-                Modifier.size(130.dp)
-                    .background(Color.White.copy(alpha = 0.06f), RoundedCornerShape(34.dp))
-                    .border(1.dp, Gold.copy(alpha = 0.45f), RoundedCornerShape(34.dp)),
-                contentAlignment = Alignment.Center
-            ) {
-                androidx.compose.foundation.Image(androidx.compose.ui.res.painterResource(R.drawable.saltuk_logo_light), null, modifier = Modifier.size(96.dp))
-            }
+            // الشعار الأصلي وحده بلا إطار ولا خلفية: الإطار الأبيض كان يغطي القمر والنجمة
+            androidx.compose.foundation.Image(
+                androidx.compose.ui.res.painterResource(R.drawable.saltuk_logo), null,
+                modifier = Modifier.size(132.dp)
+            )
             Spacer(Modifier.height(28.dp))
             Text(stringResource(R.string.app_name), style = MaterialTheme.typography.displayLarge, color = Color.White)
             Spacer(Modifier.height(8.dp))

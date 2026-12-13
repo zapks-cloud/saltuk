@@ -30,13 +30,25 @@ object WidgetUpdater {
     private const val NEXT = "widget_update_next"
     private const val HEARTBEAT = "widget_heartbeat"
 
+    /** تُعيد جدولة نبضة ربع الساعة، فلا تموت إن أُعيد تثبيت التطبيق أو انقطعت السلسلة. */
+    fun armHeartbeat(ctx: Context) {
+        runCatching {
+            WorkManager.getInstance(ctx).enqueueUniquePeriodicWork(HEARTBEAT, ExistingPeriodicWorkPolicy.KEEP,
+                PeriodicWorkRequestBuilder<WidgetUpdateWorker>(15, TimeUnit.MINUTES).build())
+        }
+    }
+
+    /** تحديث فوري الآن، يُستدعى عند وقت الصلاة نفسه وعند تغيير الإعدادات. */
+    fun refreshNow(ctx: Context) {
+        WorkManager.getInstance(ctx).enqueueUniqueWork(NOW, ExistingWorkPolicy.REPLACE, OneTimeWorkRequestBuilder<WidgetUpdateWorker>().build())
+    }
+
     /** تحديث فوري (بعد تغيير المدينة أو الإعدادات)، ثم يجدول العامل الموعد التالي بنفسه. */
     fun scheduleNext(ctx: Context) {
         WorkManager.getInstance(ctx).enqueueUniqueWork(NOW, ExistingWorkPolicy.REPLACE, OneTimeWorkRequestBuilder<WidgetUpdateWorker>().build())
-        // شبكة أمان: نبضة كل ربع ساعة تُبقي تظليل الصلاة الحالية صحيحاً
+        // شبكة أمان: نبضة كل ربع ساعة تُبقي تظليل الصلاة القادمة صحيحاً
         // حتى لو تأخّر العامل المجدول عند وقت الصلاة أو أوقفه النظام
-        WorkManager.getInstance(ctx).enqueueUniquePeriodicWork(HEARTBEAT, ExistingPeriodicWorkPolicy.KEEP,
-            PeriodicWorkRequestBuilder<WidgetUpdateWorker>(15, TimeUnit.MINUTES).build())
+        armHeartbeat(ctx)
     }
 
     fun enqueueAt(ctx: Context, at: ZonedDateTime) {
@@ -60,6 +72,8 @@ class WidgetUpdateWorker(private val ctx: Context, params: WorkerParameters) : C
         refresh(NextPrayerWidgetReceiver::class.java, NextPrayerWidget())
         refresh(AllPrayersWidgetReceiver::class.java, AllPrayersWidget())
         refresh(CompactRowWidgetReceiver::class.java, CompactRowWidget())
+        // النبضة تُعاد جدولتها مع كل تحديث، فلا تموت إن أُعيد تثبيت التطبيق أو أُوقفت السلسلة
+        WidgetUpdater.armHeartbeat(ctx)
         val snap = WidgetData.load(ctx) ?: return Result.success()
         WidgetUpdater.enqueueAt(ctx, WidgetLogic.nextUpdate(ZonedDateTime.now(), snap.allTimes).plusSeconds(2))
         return Result.success()

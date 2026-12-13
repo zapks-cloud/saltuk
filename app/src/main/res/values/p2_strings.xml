@@ -116,4 +116,9 @@
     <string name="ready_link_failed">Could not open the system settings on this device; open them manually.</string>
     <string name="set_alerts_section">Alerts and adhan</string>
     <string name="set_system_section">System and info</string>
+    <string name="widget_until">%1$s in</string>
+    <string name="update_notif_channel">App updates</string>
+    <string name="update_notif_title">SALATUK %1$s is available</string>
+    <string name="update_notif_body">Tap to open the update page and download the new version. Nothing installs automatically.</string>
+    <string name="widget_now">%1$s now</string>
 </resources>

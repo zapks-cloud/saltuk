@@ -33,7 +33,13 @@ class PrayerAlarmReceiver : BroadcastReceiver() {
                 val city = repo.currentCity() ?: return@launch
                 val s = repo.settings.first()
                 runCatching { scheduler.schedule(city, s) }
-                if (intent.action != AlarmScheduler.ACTION_REFRESH) {
+                // دخول وقت الصلاة يحرّك تظليل الودجة إلى الصلاة القادمة فوراً، بلا فتح التطبيق
+                if (com.zapks.saltuk.feature.FeatureFlags.WIDGETS) {
+                    runCatching { com.zapks.saltuk.feature.widgets.WidgetUpdater.refreshNow(context) }
+                }
+                // منبّه الودجة لا يُشعر ولا يشغّل أذاناً، وظيفته فقط تحريك التظليل
+                val widgetOnly = intent.getBooleanExtra("widget_only", false)
+                if (intent.action != AlarmScheduler.ACTION_REFRESH && !widgetOnly) {
                     runCatching { deliver(context, intent, city, s) }
                 }
             } finally {

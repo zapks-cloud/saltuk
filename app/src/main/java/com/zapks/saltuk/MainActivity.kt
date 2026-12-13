@@ -18,6 +18,8 @@ import javax.inject.Inject
 
 @AndroidEntryPoint
 class MainActivity : ComponentActivity() {
+    companion object { const val EXTRA_OPEN_UPDATE = "open_update" }
+
     @Inject lateinit var settingsRepo: SettingsRepository
 
     override fun attachBaseContext(newBase: Context) = super.attachBaseContext(localized(newBase))
@@ -30,7 +32,8 @@ class MainActivity : ComponentActivity() {
             val raw by settingsRepo.rawPrefs.collectAsState(initial = emptyMap())
             val system = DigitSystem.parse(raw[DigitSystem.PREF_KEY])
             SideEffect { DigitState.system = system }
-            SaltukTheme { SaltukNav() }
+            val openUpdate = intent?.getBooleanExtra(EXTRA_OPEN_UPDATE, false) == true
+            SaltukTheme { SaltukNav(openUpdate = openUpdate) }
         }
     }
 }

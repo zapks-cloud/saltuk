@@ -25,6 +25,8 @@ class SaltukApp : Application() {
     override fun onCreate() {
         super.onCreate()
         NotificationHelper.createChannels(this)
+        // فحص التحديث: فوري عند الفتح ثم يومي، ويُشعر مرة واحدة لكل إصدار أحدث
+        com.zapks.saltuk.update.UpdateCheckScheduler.start(this)
         // أي تغيير في المدينة أو الإعدادات يعيد جدولة التنبيه القادم
         scope.launch {
             combine(repo.savedCity, repo.settings, repo.rawPrefs) { c, s, raw -> Triple(c, s, raw) }

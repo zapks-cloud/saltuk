@@ -125,4 +125,9 @@
     <string name="ready_link_failed">تعذّر فتح إعدادات النظام على هذا الجهاز، افتحها يدوياً من إعدادات الهاتف.</string>
     <string name="set_alerts_section">التنبيهات والأذان</string>
     <string name="set_system_section">النظام والمعلومات</string>
+    <string name="widget_until">%1$s بعد</string>
+    <string name="update_notif_channel">تحديثات التطبيق</string>
+    <string name="update_notif_title">تحديث SALATUK %1$s متوفر</string>
+    <string name="update_notif_body">اضغط لفتح صفحة التحديث وتنزيل الإصدار الجديد. لا يُثبَّت شيء تلقائياً.</string>
+    <string name="widget_now">%1$s الآن</string>
 </resources>

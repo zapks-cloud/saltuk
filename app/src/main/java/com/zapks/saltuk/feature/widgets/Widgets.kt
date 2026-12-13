@@ -54,6 +54,16 @@ private fun Empty(ctx: Context) = Box(
     GlanceModifier.fillMaxSize().background(Surface).then(open(ctx)), contentAlignment = Alignment.Center
 ) { Text(ctx.getString(R.string.widget_no_city), style = TextStyle(color = Cream, fontSize = 13.sp, textAlign = TextAlign.Center)) }
 
+private fun rowCountdownViews(ctx: Context, atMs: Long, label: String): RemoteViews {
+    val rv = RemoteViews(ctx.packageName, R.layout.widget_row_countdown)
+    rv.setTextViewText(R.id.widget_row_label, label)
+    if (Build.VERSION.SDK_INT >= 24) {
+        rv.setChronometerCountDown(R.id.widget_row_countdown, true)
+        rv.setChronometer(R.id.widget_row_countdown, SystemClock.elapsedRealtime() + (atMs - System.currentTimeMillis()), null, true)
+    }
+    return rv
+}
+
 private fun countdownViews(ctx: Context, atMs: Long): RemoteViews {
     val rv = RemoteViews(ctx.packageName, R.layout.widget_countdown)
     if (Build.VERSION.SDK_INT >= 24) {
@@ -147,7 +157,7 @@ class AllPrayersWidget : GlanceAppWidget() {
                         }
                         Box(GlanceModifier.fillMaxWidth().height(1.dp).padding(end = 6.dp).background(Color(0x66F0D98C))) {}
                         snap.today.forEachIndexed { idx, l ->
-                            val next = idx == snap.currentIndex
+                            val next = idx == snap.highlightIndex
                             val rowMod = GlanceModifier.fillMaxWidth().defaultWeight().let { if (next) it.background(SurfaceSoft) else it }
                             Row(rowMod.padding(horizontal = 12.dp), verticalAlignment = Alignment.CenterVertically) {
                                 val time: @Composable RowScope.() -> Unit = {
@@ -180,15 +190,28 @@ class CompactRowWidget : GlanceAppWidget() {
         provideContent {
             if (snap == null) Empty(context) else Card(context, R.drawable.wbg_row) {
                 val rtl = isRtl(context)
-                Row(GlanceModifier.fillMaxSize().padding(start = 12.dp, end = 12.dp, top = 6.dp, bottom = 6.dp), verticalAlignment = Alignment.CenterVertically) {
+                Column(GlanceModifier.fillMaxSize().padding(start = 12.dp, end = 12.dp, top = 4.dp, bottom = 4.dp)) {
+                Row(GlanceModifier.fillMaxWidth().defaultWeight(), verticalAlignment = Alignment.CenterVertically) {
                     snap.today.mapIndexed { i, l -> i to l }.ph(rtl).forEach { (i, l) ->
-                        val next = i == snap.currentIndex
+                        val next = i == snap.highlightIndex
                         val mod = GlanceModifier.defaultWeight().fillMaxHeight().let { if (next) it.background(SurfaceSoft) else it }
                         Column(mod, horizontalAlignment = Alignment.CenterHorizontally, verticalAlignment = Alignment.CenterVertically) {
                             Image(img(if (next) R.drawable.wi_dome else RowIcons[i]), null, GlanceModifier.size(20.dp))
                             Spacer(GlanceModifier.height(2.dp))
                             Text(l.name, style = TextStyle(color = Cream, fontSize = 11.sp, fontWeight = if (next) FontWeight.Bold else FontWeight.Normal), maxLines = 1)
                             Text(l.time, style = TextStyle(color = if (next) Gold else White, fontSize = 13.sp, fontWeight = if (next) FontWeight.Bold else FontWeight.Normal), maxLines = 1)
+                        }
+                    }
+                }
+                    // أثناء الأذان: «المغرب الآن». بعده: عدّاد تنازلي للصلاة القادمة ينقص وحده
+                    Box(GlanceModifier.fillMaxWidth().height(17.dp), contentAlignment = Alignment.Center) {
+                        if (snap.adhanNow) {
+                            Text(
+                                context.getString(R.string.widget_now, snap.today[snap.highlightIndex].name),
+                                style = TextStyle(color = Gold, fontSize = 12.sp, fontWeight = FontWeight.Bold)
+                            )
+                        } else if (Build.VERSION.SDK_INT >= 24) {
+                            AndroidRemoteViews(rowCountdownViews(context, snap.highlightAtMs, context.getString(R.string.widget_until, snap.today[snap.highlightIndex].name)))
                         }
                     }
                 }

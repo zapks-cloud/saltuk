@@ -20,6 +20,7 @@ import androidx.core.app.NotificationCompat
 import androidx.core.app.ServiceCompat
 import com.zapks.saltuk.R
 import com.zapks.saltuk.localized
+import com.zapks.saltuk.feature.widgets.WidgetUpdater
 import com.zapks.saltuk.notify.NotificationHelper
 import com.zapks.saltuk.domain.Prayer
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -39,6 +40,9 @@ class AdhanPlayerService : Service() {
     private var lastPrayer: String? = null
     private var lastReturnMs = 0L
     private var isTest = false
+    /** آخر بدء أذان: مفتاحه ولحظته، لمنع تشغيل صوتين لنفس الوقت. */
+    private var lastStartKey: String? = null
+    private var lastStartAtMs = 0L
     private val audio get() = getSystemService(Context.AUDIO_SERVICE) as AudioManager
 
     private val focusListener = AudioManager.OnAudioFocusChangeListener { change ->
@@ -68,6 +72,16 @@ class AdhanPlayerService : Service() {
         val ctx = localized(this)
         // يُقرأ الإعداد الآن فقط، فلا يتغيّر السلوك في منتصف الأذان
         lastPrayer = prayer?.name
+        // وصلتان لنفس الصلاة ونفس الملف خلال ١٥ ثانية = تكرار من منبّهين أو منبّه وتجربة
+        val startKey = "${prayer?.name}|$adhanId|$isTest"
+        if (AdhanStartGuard.isDuplicate(lastStartKey, lastStartAtMs, startKey, System.currentTimeMillis())) {
+            return START_NOT_STICKY
+        }
+        lastStartKey = startKey
+        lastStartAtMs = System.currentTimeMillis()
+        // علامة «يُؤذَّن الآن»: تُظلّل الودجة هذه الصلاة حتى ينتهي صوتها.
+        // التجربة والاستماع المسبق لا يكتبانها، فلا يتحرك جدول المستخدم.
+        if (!isTest && !preview && prayer != null) AdhanNow.mark(this, prayer)
         handler.postDelayed(notifWatchdog, NOTIF_CHECK_MS)
         val item = AdhanManifest.find(this, adhanId)
         // لا بد من إظهار إشعار الخدمة أولاً حتى لو لم نشغّل شيئاً
@@ -116,6 +130,10 @@ class AdhanPlayerService : Service() {
 
     private fun play(resId: Int) {
         if (!requestFocus()) { stopAll(); return }
+        // لا يبقى مشغّل سابق حياً: تشغيل اثنين معاً كان يسمع أذانين
+        runCatching { player?.stop() }
+        runCatching { player?.release() }
+        player = null
         val p = MediaPlayer()
         player = p
         try {
@@ -178,6 +196,9 @@ class AdhanPlayerService : Service() {
 
     private fun stopAll() {
         handler.removeCallbacksAndMessages(null)
+        // انتهاء الأذان أو إيقافه: امسح العلامة فوراً وحرّك تظليل الودجة إلى الصلاة التالية
+        runCatching { AdhanNow.clear(this) }
+        runCatching { WidgetUpdater.refreshNow(this) }
         runCatching { player?.stop() }
         runCatching { player?.release() }
         player = null
