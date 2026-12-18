@@ -25,7 +25,11 @@ data class PrayerLine(val name: String, val time: String)
 data class WidgetSnapshot(
     val city: String,
     val nextName: String, val nextTime: String, val nextAtMs: Long,
-    val today: List<PrayerLine>, val allTimes: List<ZonedDateTime>, val dateText: String,
+    val today: List<PrayerLine>, val allTimes: List<ZonedDateTime>,
+    /** التاريخ الهجري المختصر: «الأحد، 13 جمادى الآخرة» */
+    val dateText: String,
+    /** نفسه مع السنة، يُستخدم إن اتسع السطر */
+    val dateTextFull: String,
     /** فهرس الصلاة المظللة: المؤذَّن لها الآن، وإلا القادمة. */
     val highlightIndex: Int,
     /** هل يُرفع أذان الآن؟ عندها يُعرض «الآن» بدل عدّاد الصفر. */
@@ -33,6 +37,15 @@ data class WidgetSnapshot(
     /** لحظة بدء الصلاة المظللة، لحساب العدّاد التنازلي. */
     val highlightAtMs: Long
 )
+
+/** تاريخ الودجت بالهجري بأسماء الأشهر الصحيحة (جمادى الأولى / جمادى الآخرة)، ومع السنة عند الطلب. */
+internal fun widgetDate(date: java.time.LocalDate, ar: Boolean, withYear: Boolean): String {
+    val day = com.zapks.saltuk.ui.hijriDayMonth(date, ar)
+    val wd = com.zapks.saltuk.ui.weekdayName(date, ar)
+    if (!withYear) return if (ar) "$wd، $day" else "$wd, $day"
+    val year = com.zapks.saltuk.ui.hijriYear(date, ar)
+    return if (ar) "$wd، $day $year هـ" else "$wd, $day $year AH"
+}
 
 object WidgetData {
     private val fmt = DateTimeFormatter.ofPattern("HH:mm", Locale.ENGLISH)
@@ -61,8 +74,8 @@ object WidgetData {
             highlightIndex = hl,
             adhanNow = activeOrdinal != null,
             highlightAtMs = todayTimes[hl].toInstant().toEpochMilli(),
-            dateText = if (s.language == "ar") DateTimeFormatter.ofPattern("EEEE، d MMMM", Locale.forLanguageTag("ar-u-nu-latn")).format(now.withZoneSameInstant(z))
-                       else DateTimeFormatter.ofPattern("EEEE, d MMMM", Locale.ENGLISH).format(now.withZoneSameInstant(z))
+            dateText = widgetDate(now.withZoneSameInstant(z).toLocalDate(), s.language == "ar", false),
+            dateTextFull = widgetDate(now.withZoneSameInstant(z).toLocalDate(), s.language == "ar", true)
         )
     }
 }

@@ -24,7 +24,7 @@ object AppModule {
      * ليبقى حجم التطبيق معقولاً، وتُفك إلى التخزين الداخلي عند أول تشغيل،
      * فيعمل البحث بعدها دون اتصال بالكامل. يُعاد الفك عند تغيّر نسخة القاعدة.
      */
-    private const val CITIES_DB_VERSION = "2"
+    private const val CITIES_DB_VERSION = "3"
 
     private fun extractCitiesDb(c: Context): File {
         val out = c.getDatabasePath("cities_full.db")

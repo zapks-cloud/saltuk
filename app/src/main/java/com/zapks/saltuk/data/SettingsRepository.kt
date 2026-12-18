@@ -18,6 +18,7 @@ import javax.inject.Singleton
 @Singleton
 class SettingsRepository @Inject constructor(
     private val dao: UserDao,
+    private val cityDao: CityDao,
     @ApplicationContext private val context: Context
 ) {
     val settings: Flow<AppSettings> = dao.observePrefs().map { list ->
@@ -28,7 +29,17 @@ class SettingsRepository @Inject constructor(
     val rawPrefs: Flow<Map<String, String>> = dao.observePrefs().map { l -> l.associate { it.key to it.value } }
     suspend fun rawPrefsNow(): Map<String, String> = rawPrefs.first()
 
-    suspend fun currentCity(): SavedCity? = dao.getCity()
+    suspend fun currentCity(): SavedCity? {
+        val saved = dao.getCity() ?: return null
+        // المدينة المحفوظة قبل إضافة الاسم العربي تبقى بلا اسم عربي في الودجت،
+        // فنكمله من قاعدة المدن مرة واحدة ثم نحفظه.
+        if (!saved.nameAr.isNullOrBlank()) return saved
+        val ar = runCatching { cityDao.find(saved.name, saved.countryCode)?.nameAr }.getOrNull()
+        if (ar.isNullOrBlank()) return saved
+        val fixed = saved.copy(nameAr = ar)
+        runCatching { dao.putCity(fixed) }
+        return fixed
+    }
 
     suspend fun set(key: String, value: String?) {
         // القيمة الفارغة تعني الرجوع للوضع الافتراضي

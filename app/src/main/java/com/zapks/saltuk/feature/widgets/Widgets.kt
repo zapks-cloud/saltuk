@@ -124,6 +124,14 @@ private fun rowCountdownViews(ctx: Context, atMs: Long, prayerName: String): Rem
     return rv
 }
 
+
+/** يختار أطول صيغة للتاريخ تتسع لعرض الودجت بلا قص. */
+private fun fitDate(ctx: Context, short: String, full: String, maxDp: Int = 90): String {
+    val dm = ctx.resources.displayMetrics
+    val paint = android.graphics.Paint().apply { textSize = 11f * dm.scaledDensity }
+    return if (paint.measureText(full) <= maxDp * dm.density) full else short
+}
+
 /** ودجت الساعة: الوقت الرقمي والتاريخ والمدينة فقط، بلا ساعة تناظرية مكررة. */
 class ClockWidget : GlanceAppWidget() {
     override suspend fun provideGlance(context: Context, id: GlanceId) {
@@ -140,7 +148,7 @@ class ClockWidget : GlanceAppWidget() {
                         AndroidRemoteViews(RemoteViews(ctx.packageName, R.layout.widget_clock_text))
                         Spacer(GlanceModifier.height(4.dp))
                         Text(
-                            snap.dateText,
+                            fitDate(ctx, snap.dateText, snap.dateTextFull),
                             style = TextStyle(color = Cream, fontSize = 11.sp),
                             maxLines = 1
                         )
