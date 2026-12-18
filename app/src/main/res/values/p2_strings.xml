@@ -80,7 +80,7 @@
 
     <!-- Widgets -->
     <string name="widget_no_city">No city chosen yet</string>
-    <string name="widget_all_title">Prayer times</string>
+    <string name="widget_all_title">Today’s times</string>
     <string name="widget_config_title">Widget setup</string>
     <string name="widget_config_city">City: %1$s</string>
     <string name="widget_config_note">The widget shows prayer times for the city saved in the app.</string>
@@ -117,6 +117,7 @@
     <string name="set_alerts_section">Alerts and adhan</string>
     <string name="set_system_section">System and info</string>
     <string name="widget_until">%1$s in</string>
+    <string name="widget_remaining">%1$s left</string>
     <string name="update_notif_channel">App updates</string>
     <string name="update_notif_title">SALATUK %1$s is available</string>
     <string name="update_notif_body">Tap to open the update page and download the new version. Nothing installs automatically.</string>

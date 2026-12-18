@@ -23,8 +23,8 @@ android {
         applicationId = "com.zapks.saltuk"
         minSdk = 26
         targetSdk = 35
-        versionCode = 23
-        versionName = "1.9.1"
+        versionCode = 24
+        versionName = "1.9.2"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
 
@@ -38,6 +38,10 @@ android {
                 keyPassword = secret("SALTUK_KEY_PASSWORD") ?: secret("SALTUK_STORE_PASSWORD")
             }
         }
+    }
+
+    testOptions {
+        unitTests.isIncludeAndroidResources = true
     }
 
     buildTypes {
@@ -96,6 +100,7 @@ dependencies {
     androidTestImplementation("androidx.test.ext:junit:1.2.1")
     androidTestImplementation("androidx.test:runner:1.6.2")
     testImplementation("junit:junit:4.13.2")
+    testImplementation("org.robolectric:robolectric:4.13")
     androidTestImplementation(platform("androidx.compose:compose-bom:2024.12.01"))
     androidTestImplementation("androidx.compose.ui:ui-test-junit4")
     debugImplementation("androidx.compose.ui:ui-test-manifest")

@@ -1,11 +1,19 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- معاينة ثابتة لودجت الساعة في منتقي الودجات: نفس شكل الودجت الحقيقي ببيانات نموذجية -->
+<!-- معاينة ودجت الساعة: وقت رقمي + تاريخ + مدينة، بلا ساعة تناظرية -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent" android:layout_height="match_parent"
     android:background="@drawable/widget_preview_bg" android:orientation="vertical"
-    android:gravity="center" android:padding="12dp">
+    android:gravity="center" android:layoutDirection="rtl" android:padding="10dp">
     <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
-        android:text="15:02" android:textColor="#FFFFFF" android:textSize="30sp" android:textStyle="bold" />
+        android:text="15:02" android:textColor="#F6F6F6" android:textSize="30sp" android:textStyle="bold" />
     <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
-        android:text="العصر" android:textColor="#F5B83D" android:textSize="14sp" />
+        android:layout_marginTop="4dp" android:maxLines="1"
+        android:text="الأحد، 13 جمادى" android:textColor="#F6EED6" android:textSize="11sp" />
+    <LinearLayout android:layout_width="wrap_content" android:layout_height="wrap_content"
+        android:orientation="horizontal" android:gravity="center_vertical" android:layout_marginTop="2dp">
+        <ImageView android:layout_width="14dp" android:layout_height="14dp"
+            android:layout_marginEnd="6dp" android:src="@drawable/wi_pin" />
+        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:maxLines="1"
+            android:text="الدار البيضاء" android:textColor="#F6EED6" android:textSize="11sp" />
+    </LinearLayout>
 </LinearLayout>

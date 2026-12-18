@@ -11,7 +11,7 @@
         android:layout_height="wrap_content"
         android:includeFontPadding="false"
         android:textColor="#FFF6EED6"
-        android:textSize="11sp"
+        android:textSize="13sp"
         android:textStyle="bold" />
     <Chronometer
         android:id="@+id/widget_row_countdown"

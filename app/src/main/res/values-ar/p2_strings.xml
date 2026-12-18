@@ -86,7 +86,7 @@
 
     <!-- الودجات -->
     <string name="widget_no_city">لم تُختر مدينة بعد</string>
-    <string name="widget_all_title">أوقات الصلاة</string>
+    <string name="widget_all_title">مواقيت اليوم</string>
     <string name="widget_config_title">إعداد الودجت</string>
     <string name="widget_config_city">المدينة: %1$s</string>
     <string name="widget_config_note">يعرض الودجت أوقات الصلاة لمدينتك المحفوظة في التطبيق.</string>
@@ -126,6 +126,7 @@
     <string name="set_alerts_section">التنبيهات والأذان</string>
     <string name="set_system_section">النظام والمعلومات</string>
     <string name="widget_until">%1$s بعد</string>
+    <string name="widget_remaining">متبقٍ %1$s</string>
     <string name="update_notif_channel">تحديثات التطبيق</string>
     <string name="update_notif_title">تحديث SALATUK %1$s متوفر</string>
     <string name="update_notif_body">اضغط لفتح صفحة التحديث وتنزيل الإصدار الجديد. لا يُثبَّت شيء تلقائياً.</string>

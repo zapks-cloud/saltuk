@@ -31,69 +31,122 @@ import androidx.glance.text.TextStyle
 import androidx.glance.unit.ColorProvider
 import com.zapks.saltuk.MainActivity
 import com.zapks.saltuk.R
+import com.zapks.saltuk.localized
 
-private val Cream = ColorProvider(Color(0xFFF6EED6))
-private val White = ColorProvider(Color(0xFFF6F6F6))
-private val Gold = ColorProvider(Color(0xFFE9C05C))
+/**
+ * نظام تصميم واحد لكل الودجات الأربعة: نفس الألوان، ونفس مقاسات الخط، ونفس المسافات،
+ * ونفس مجموعة الأيقونات. كل تغيير بصري في الودجات يبدأ من هنا، لا من كل ودجت على حدة.
+ */
+private object W {
+    const val SURFACE = 0xFF12302D.toInt()
+    const val SOFT = 0x33E9C05C
+    const val CREAM = 0xFFF6EED6.toInt()
+    const val WHITE = 0xFFF6F6F6.toInt()
+    const val GOLD = 0xFFE9C05C.toInt()
+
+    /** مقاسات الخط الوحيدة المستخدمة في الودجات. */
+    const val TITLE_SP = 15
+    const val NAME_SP = 13
+    const val TIME_SP = 12
+    const val BODY_SP = 12
+    const val ICON_DP = 18
+
+    /** المسافة الداخلية الموحدة لكل الودجات. */
+    const val PAD_DP = 10
+
+    /**
+     * أيقونة واحدة ثابتة لكل صلاة، تُستخدم في كل الودجات وفي التطبيق.
+     * الترتيب: الفجر، الظهر، العصر، المغرب، العشاء.
+     */
+    val PRAYER_ICONS = listOf(
+        R.drawable.wi_sunrise,
+        R.drawable.wi_dome,
+        R.drawable.wi_sun,
+        R.drawable.wi_sunset,
+        R.drawable.wi_crescent
+    )
+}
+
+private val Cream = ColorProvider(Color(W.CREAM))
+private val White = ColorProvider(Color(W.WHITE))
+private val Gold = ColorProvider(Color(W.GOLD))
+private val Surface = ColorProvider(Color(W.SURFACE))
+private val SurfaceSoft = ColorProvider(Color(W.SOFT))
 
 private fun isRtl(ctx: Context) = ctx.resources.configuration.layoutDirection == View.LAYOUT_DIRECTION_RTL
 private fun <T> List<T>.ph(rtl: Boolean) = if (rtl) reversed() else this
 private fun img(id: Int) = ImageProvider(id)
-// سطح بسيط بلون التطبيق الداكن: لا صور ولا زخارف في الودجات
-private val Surface = ColorProvider(Color(0xFF12302D))
-private val SurfaceSoft = ColorProvider(Color(0x33E9C05C))
 private fun open(ctx: Context) = GlanceModifier.clickable(actionStartActivity(Intent(ctx, MainActivity::class.java)))
 
+/** غلاف موحد: خلفية واحدة ونقرة واحدة تفتح التطبيق. */
 @Composable
-private fun Card(ctx: Context, bg: Int, content: @Composable () -> Unit) {
+private fun Card(ctx: Context, content: @Composable () -> Unit) {
     Box(GlanceModifier.fillMaxSize().background(Surface).then(open(ctx))) { content() }
 }
 
 @Composable
 private fun Empty(ctx: Context) = Box(
     GlanceModifier.fillMaxSize().background(Surface).then(open(ctx)), contentAlignment = Alignment.Center
-) { Text(ctx.getString(R.string.widget_no_city), style = TextStyle(color = Cream, fontSize = 13.sp, textAlign = TextAlign.Center)) }
+) {
+    Text(
+        ctx.getString(R.string.widget_no_city),
+        style = TextStyle(color = Cream, fontSize = W.BODY_SP.sp, textAlign = TextAlign.Center)
+    )
+}
 
-private fun rowCountdownViews(ctx: Context, atMs: Long, label: String): RemoteViews {
+/** عدّاد تنازلي واحد الشكل، بنص واضح يسبق الرقم: «متبقٍ 00:56:02». */
+private fun countdownViews(ctx: Context, atMs: Long, layout: Int, id: Int): RemoteViews {
+    val rv = RemoteViews(ctx.packageName, layout)
+    if (Build.VERSION.SDK_INT >= 24) {
+        rv.setChronometerCountDown(id, true)
+        rv.setChronometer(
+            id,
+            SystemClock.elapsedRealtime() + (atMs - System.currentTimeMillis()),
+            ctx.getString(R.string.widget_remaining),
+            true
+        )
+    }
+    return rv
+}
+
+private fun rowCountdownViews(ctx: Context, atMs: Long, prayerName: String): RemoteViews {
     val rv = RemoteViews(ctx.packageName, R.layout.widget_row_countdown)
-    rv.setTextViewText(R.id.widget_row_label, label)
+    rv.setTextViewText(R.id.widget_row_label, prayerName)
     if (Build.VERSION.SDK_INT >= 24) {
         rv.setChronometerCountDown(R.id.widget_row_countdown, true)
-        rv.setChronometer(R.id.widget_row_countdown, SystemClock.elapsedRealtime() + (atMs - System.currentTimeMillis()), null, true)
+        rv.setChronometer(
+            R.id.widget_row_countdown,
+            SystemClock.elapsedRealtime() + (atMs - System.currentTimeMillis()),
+            ctx.getString(R.string.widget_remaining),
+            true
+        )
     }
     return rv
 }
 
-private fun countdownViews(ctx: Context, atMs: Long): RemoteViews {
-    val rv = RemoteViews(ctx.packageName, R.layout.widget_countdown)
-    if (Build.VERSION.SDK_INT >= 24) {
-        rv.setChronometerCountDown(R.id.widget_countdown, true)
-        rv.setChronometer(R.id.widget_countdown, SystemClock.elapsedRealtime() + (atMs - System.currentTimeMillis()), null, true)
-    }
-    return rv
-}
-
-/** ودجت الساعة: الوقت (TextClock) والساعة التناظرية من النظام، والتاريخ والمدينة. */
+/** ودجت الساعة: الوقت الرقمي والتاريخ والمدينة فقط، بلا ساعة تناظرية مكررة. */
 class ClockWidget : GlanceAppWidget() {
     override suspend fun provideGlance(context: Context, id: GlanceId) {
         val snap = WidgetData.load(context)
         provideContent {
-            if (snap == null) Empty(context) else Card(context, R.drawable.wbg_clock) {
-                val rtl = isRtl(context)
-                Row(GlanceModifier.fillMaxSize().padding(start = 16.dp, end = 14.dp, top = 12.dp, bottom = 34.dp), verticalAlignment = Alignment.Top) {
-                    val left: @Composable RowScope.() -> Unit = {
-                        Column(GlanceModifier.defaultWeight(), horizontalAlignment = if (rtl) Alignment.End else Alignment.Start) {
-                            AndroidRemoteViews(RemoteViews(context.packageName, R.layout.widget_clock_text))
-                            Spacer(GlanceModifier.height(6.dp))
-                            InfoLine(context, rtl, R.drawable.wi_cal, snap.dateText)
-                            Spacer(GlanceModifier.height(4.dp))
-                            InfoLine(context, rtl, R.drawable.wi_pin, snap.city)
-                        }
+            if (snap == null) Empty(localized(context)) else {
+                val ctx = localized(context)
+                Card(ctx) {
+                    Column(
+                        GlanceModifier.fillMaxSize().padding(W.PAD_DP.dp),
+                        horizontalAlignment = Alignment.CenterHorizontally,
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        AndroidRemoteViews(RemoteViews(ctx.packageName, R.layout.widget_clock_text))
+                        Spacer(GlanceModifier.height(4.dp))
+                        Text(
+                            snap.dateText,
+                            style = TextStyle(color = Cream, fontSize = 11.sp),
+                            maxLines = 1
+                        )
+                        Spacer(GlanceModifier.height(2.dp))
+                        InfoLine(ctx, R.drawable.wi_pin, snap.city)
                     }
-                    val dial: @Composable RowScope.() -> Unit = {
-                        AndroidRemoteViews(RemoteViews(context.packageName, R.layout.widget_analog), GlanceModifier.size(52.dp))
-                    }
-                    listOf(left, dial).ph(rtl).forEach { it() }
                 }
             }
         }
@@ -101,77 +154,59 @@ class ClockWidget : GlanceAppWidget() {
 }
 
 @Composable
-private fun InfoLine(ctx: Context, rtl: Boolean, icon: Int, text: String) {
-    // مرجع التصميم: النص ثم الأيقونة على يمينه (ترتيب فيزيائي ثابت)
+private fun InfoLine(ctx: Context, icon: Int, text: String) {
+    // في العربية تقف الأيقونة على يمين النص، وفي الإنجليزية على يساره
     Row(verticalAlignment = Alignment.CenterVertically) {
-        val t: @Composable RowScope.() -> Unit = { Text(text, style = TextStyle(color = Cream, fontSize = 12.sp), maxLines = 1) }
-        val i: @Composable RowScope.() -> Unit = { Spacer(GlanceModifier.width(6.dp)); Image(img(icon), null, GlanceModifier.size(15.dp)) }
-        listOf(t, i).ph(rtl).forEach { it() }
+        val t: @Composable androidx.glance.layout.RowScope.() -> Unit = {
+            Text(text, style = TextStyle(color = Cream, fontSize = 11.sp), maxLines = 1)
+        }
+        val i: @Composable androidx.glance.layout.RowScope.() -> Unit = {
+            Spacer(GlanceModifier.width(6.dp))
+            Image(img(icon), null, GlanceModifier.size(14.dp))
+        }
+        listOf(i, t).forEach { it() }
     }
 }
 
-/** الصلاة القادمة: الاسم، الوقت في شارة ذهبية، وعدّ تنازلي حيّ (Chronometer من النظام). */
+/** الصلاة القادمة: الاسم، الوقت في شارة ذهبية، وعدّ تنازلي حيّ بتسمية واضحة. */
 class NextPrayerWidget : GlanceAppWidget() {
     override suspend fun provideGlance(context: Context, id: GlanceId) {
         val snap = WidgetData.load(context)
         provideContent {
-            if (snap == null) Empty(context) else Card(context, R.drawable.wbg_next) {
-                Column(GlanceModifier.fillMaxSize().padding(top = 22.dp, bottom = 24.dp, start = 10.dp, end = 10.dp),
-                    horizontalAlignment = Alignment.CenterHorizontally, verticalAlignment = Alignment.CenterVertically) {
-                    Text(snap.nextName, style = TextStyle(color = Cream, fontSize = 18.sp, fontWeight = FontWeight.Bold))
-                    Spacer(GlanceModifier.height(2.dp))
-                    Box(GlanceModifier.fillMaxWidth().height(46.dp).background(SurfaceSoft), contentAlignment = Alignment.Center) {
-                        Text(snap.nextTime, style = TextStyle(color = Gold, fontSize = 22.sp, fontWeight = FontWeight.Bold))
-                    }
-                    Spacer(GlanceModifier.height(2.dp))
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        Image(img(R.drawable.wi_timer), null, GlanceModifier.size(18.dp))
-                        Spacer(GlanceModifier.width(6.dp))
-                        if (Build.VERSION.SDK_INT >= 24) AndroidRemoteViews(countdownViews(context, snap.nextAtMs))
-                        else Text(snap.nextTime, style = TextStyle(color = Cream, fontSize = 15.sp, fontWeight = FontWeight.Bold))
-                    }
-                }
-            }
-        }
-    }
-}
-
-private val AllIcons = listOf(R.drawable.wi_sunrise, R.drawable.wi_sun, R.drawable.wi_sunrise, R.drawable.wi_sunset, R.drawable.wi_crescent)
-
-/** الصلوات الخمس لليوم، مع إبراز الصلاة القادمة. */
-class AllPrayersWidget : GlanceAppWidget() {
-    override suspend fun provideGlance(context: Context, id: GlanceId) {
-        val snap = WidgetData.load(context)
-        provideContent {
-            if (snap == null) Empty(context) else Card(context, R.drawable.wbg_all) {
-                val rtl = isRtl(context)
-                Row(GlanceModifier.fillMaxSize()) {
-                    Box(GlanceModifier.defaultWeight().fillMaxHeight()) {}
-                    Column(GlanceModifier.defaultWeight().defaultWeight().fillMaxHeight().padding(top = 6.dp, bottom = 10.dp, end = 4.dp)) {
-                        // العنوان: الأيقونة يمين النص (ترتيب فيزيائي)
-                        Row(GlanceModifier.fillMaxWidth().defaultWeight().padding(end = 12.dp), verticalAlignment = Alignment.CenterVertically) {
-                            val sp: @Composable RowScope.() -> Unit = { Spacer(GlanceModifier.defaultWeight()) }
-                            val t: @Composable RowScope.() -> Unit = { Text(context.getString(R.string.widget_all_title), style = TextStyle(color = Cream, fontSize = 17.sp, fontWeight = FontWeight.Bold)) }
-                            val i: @Composable RowScope.() -> Unit = { Spacer(GlanceModifier.width(8.dp)); Image(img(R.drawable.wi_dome), null, GlanceModifier.size(24.dp)) }
-                            listOf(sp, t, i).ph(rtl).forEach { it() }
+            if (snap == null) Empty(localized(context)) else {
+                val ctx = localized(context)
+                Card(ctx) {
+                    Column(
+                        GlanceModifier.fillMaxSize().padding(W.PAD_DP.dp),
+                        horizontalAlignment = Alignment.CenterHorizontally,
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Text(
+                            snap.nextName,
+                            style = TextStyle(color = Cream, fontSize = 17.sp, fontWeight = FontWeight.Bold),
+                            maxLines = 1
+                        )
+                        Spacer(GlanceModifier.height(4.dp))
+                        Box(
+                            GlanceModifier.fillMaxWidth().height(40.dp).background(SurfaceSoft),
+                            contentAlignment = Alignment.Center
+                        ) {
+                            Text(
+                                snap.nextTime,
+                                style = TextStyle(color = Gold, fontSize = 20.sp, fontWeight = FontWeight.Bold)
+                            )
                         }
-                        Box(GlanceModifier.fillMaxWidth().height(1.dp).padding(end = 6.dp).background(Color(0x66F0D98C))) {}
-                        snap.today.forEachIndexed { idx, l ->
-                            val next = idx == snap.highlightIndex
-                            val rowMod = GlanceModifier.fillMaxWidth().defaultWeight().let { if (next) it.background(SurfaceSoft) else it }
-                            Row(rowMod.padding(horizontal = 12.dp), verticalAlignment = Alignment.CenterVertically) {
-                                val time: @Composable RowScope.() -> Unit = {
-                                    Box(GlanceModifier.defaultWeight(), contentAlignment = if (rtl) Alignment.CenterEnd else Alignment.CenterStart) {
-                                        Text(l.time, style = TextStyle(color = if (next) Gold else White, fontSize = 17.sp, fontWeight = if (next) FontWeight.Bold else FontWeight.Normal))
-                                    }
-                                }
-                                val name: @Composable RowScope.() -> Unit = {
-                                    Text(l.name, style = TextStyle(color = Cream, fontSize = 16.sp, fontWeight = if (next) FontWeight.Bold else FontWeight.Normal))
-                                }
-                                val icon: @Composable RowScope.() -> Unit = {
-                                    Spacer(GlanceModifier.width(8.dp)); Image(img(AllIcons[idx]), null, GlanceModifier.size(22.dp))
-                                }
-                                listOf(time, name, icon).ph(rtl).forEach { it() }
+                        Spacer(GlanceModifier.height(6.dp))
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            if (Build.VERSION.SDK_INT >= 24) {
+                                AndroidRemoteViews(
+                                    countdownViews(ctx, snap.nextAtMs, R.layout.widget_countdown, R.id.widget_countdown)
+                                )
+                            } else {
+                                Text(
+                                    snap.nextTime,
+                                    style = TextStyle(color = Cream, fontSize = W.NAME_SP.sp, fontWeight = FontWeight.Bold)
+                                )
                             }
                         }
                     }
@@ -181,37 +216,123 @@ class AllPrayersWidget : GlanceAppWidget() {
     }
 }
 
-private val RowIcons = listOf(R.drawable.wi_crescent, R.drawable.wi_sun, R.drawable.wi_sunrise, R.drawable.wi_sunset, R.drawable.wi_sunrise)
+/** الصلوات الخمس لليوم في جدول يملأ المساحة، مع إبراز الصلاة القادمة بخلفية ذهبية شفافة. */
+class AllPrayersWidget : GlanceAppWidget() {
+    override suspend fun provideGlance(context: Context, id: GlanceId) {
+        val snap = WidgetData.load(context)
+        provideContent {
+            if (snap == null) Empty(localized(context)) else {
+                val ctx = localized(context)
+                val rtl = isRtl(ctx)
+                Card(ctx) {
+                    Column(
+                        GlanceModifier.fillMaxSize().padding(W.PAD_DP.dp),
+                        horizontalAlignment = Alignment.CenterHorizontally
+                    ) {
+                        Row(
+                            GlanceModifier.fillMaxWidth(),
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            Text(
+                                ctx.getString(R.string.widget_all_title),
+                                style = TextStyle(color = Cream, fontSize = W.TITLE_SP.sp, fontWeight = FontWeight.Bold)
+                            )
+                            Spacer(GlanceModifier.defaultWeight())
+                            Image(img(R.drawable.wi_dome), null, GlanceModifier.size(W.ICON_DP.dp))
+                        }
+                        Spacer(GlanceModifier.height(4.dp))
+                        Box(GlanceModifier.fillMaxWidth().height(1.dp).background(Color(0x66F0D98C))) {}
+                        Spacer(GlanceModifier.height(4.dp))
+                        snap.today.forEachIndexed { idx, line ->
+                            val next = idx == snap.highlightIndex
+                            val rowMod = GlanceModifier.fillMaxWidth().defaultWeight()
+                                .let { if (next) it.background(SurfaceSoft) else it }
+                            Row(rowMod.padding(horizontal = 6.dp), verticalAlignment = Alignment.CenterVertically) {
+                                val icon: @Composable RowScope.() -> Unit = {
+                                    Image(img(W.PRAYER_ICONS[idx]), null, GlanceModifier.size(W.ICON_DP.dp))
+                                    Spacer(GlanceModifier.width(6.dp))
+                                }
+                                val name: @Composable RowScope.() -> Unit = {
+                                    Text(
+                                        line.name,
+                                        style = TextStyle(
+                                            color = Cream, fontSize = W.NAME_SP.sp,
+                                            fontWeight = if (next) FontWeight.Bold else FontWeight.Normal
+                                        ),
+                                        maxLines = 1
+                                    )
+                                }
+                                val time: @Composable RowScope.() -> Unit = {
+                                    Spacer(GlanceModifier.defaultWeight())
+                                    Text(
+                                        line.time,
+                                        style = TextStyle(
+                                            color = if (next) Gold else White, fontSize = W.TIME_SP.sp,
+                                            fontWeight = if (next) FontWeight.Bold else FontWeight.Normal
+                                        )
+                                    )
+                                }
+                                listOf(icon, name, time).forEach { it() }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
 
-/** الصلوات الخمس في صف واحد. */
+/** الصلوات الخمس في صف واحد، وتحته سطر واحد: «متبقٍ …» أو «المغرب الآن». */
 class CompactRowWidget : GlanceAppWidget() {
     override suspend fun provideGlance(context: Context, id: GlanceId) {
         val snap = WidgetData.load(context)
         provideContent {
-            if (snap == null) Empty(context) else Card(context, R.drawable.wbg_row) {
-                val rtl = isRtl(context)
-                Column(GlanceModifier.fillMaxSize().padding(start = 12.dp, end = 12.dp, top = 4.dp, bottom = 4.dp)) {
-                Row(GlanceModifier.fillMaxWidth().defaultWeight(), verticalAlignment = Alignment.CenterVertically) {
-                    snap.today.mapIndexed { i, l -> i to l }.ph(rtl).forEach { (i, l) ->
-                        val next = i == snap.highlightIndex
-                        val mod = GlanceModifier.defaultWeight().fillMaxHeight().let { if (next) it.background(SurfaceSoft) else it }
-                        Column(mod, horizontalAlignment = Alignment.CenterHorizontally, verticalAlignment = Alignment.CenterVertically) {
-                            Image(img(if (next) R.drawable.wi_dome else RowIcons[i]), null, GlanceModifier.size(20.dp))
-                            Spacer(GlanceModifier.height(2.dp))
-                            Text(l.name, style = TextStyle(color = Cream, fontSize = 11.sp, fontWeight = if (next) FontWeight.Bold else FontWeight.Normal), maxLines = 1)
-                            Text(l.time, style = TextStyle(color = if (next) Gold else White, fontSize = 13.sp, fontWeight = if (next) FontWeight.Bold else FontWeight.Normal), maxLines = 1)
+            if (snap == null) Empty(localized(context)) else {
+                val ctx = localized(context)
+                val rtl = isRtl(ctx)
+                Card(ctx) {
+                    Column(GlanceModifier.fillMaxSize().padding(horizontal = W.PAD_DP.dp, vertical = 6.dp)) {
+                        Row(GlanceModifier.fillMaxWidth().defaultWeight(), verticalAlignment = Alignment.CenterVertically) {
+                            snap.today.mapIndexed { i, line -> i to line }.forEach { (i, line) ->
+                                val next = i == snap.highlightIndex
+                                val mod = GlanceModifier.defaultWeight().fillMaxHeight()
+                                    .let { if (next) it.background(SurfaceSoft) else it }
+                                Column(
+                                    mod,
+                                    horizontalAlignment = Alignment.CenterHorizontally,
+                                    verticalAlignment = Alignment.CenterVertically
+                                ) {
+                                    Image(img(W.PRAYER_ICONS[i]), null, GlanceModifier.size(W.ICON_DP.dp))
+                                    Spacer(GlanceModifier.height(2.dp))
+                                    Text(
+                                        line.name,
+                                        style = TextStyle(
+                                            color = Cream, fontSize = W.NAME_SP.sp,
+                                            fontWeight = if (next) FontWeight.Bold else FontWeight.Normal
+                                        ),
+                                        maxLines = 1
+                                    )
+                                    Text(
+                                        line.time,
+                                        style = TextStyle(
+                                            color = if (next) Gold else White, fontSize = W.TIME_SP.sp
+                                        ),
+                                        maxLines = 1
+                                    )
+                                }
+                            }
                         }
-                    }
-                }
-                    // أثناء الأذان: «المغرب الآن». بعده: عدّاد تنازلي للصلاة القادمة ينقص وحده
-                    Box(GlanceModifier.fillMaxWidth().height(17.dp), contentAlignment = Alignment.Center) {
-                        if (snap.adhanNow) {
-                            Text(
-                                context.getString(R.string.widget_now, snap.today[snap.highlightIndex].name),
-                                style = TextStyle(color = Gold, fontSize = 12.sp, fontWeight = FontWeight.Bold)
-                            )
-                        } else if (Build.VERSION.SDK_INT >= 24) {
-                            AndroidRemoteViews(rowCountdownViews(context, snap.highlightAtMs, context.getString(R.string.widget_until, snap.today[snap.highlightIndex].name)))
+                        Box(GlanceModifier.fillMaxWidth().height(18.dp), contentAlignment = Alignment.Center) {
+                            if (snap.adhanNow) {
+                                Text(
+                                    ctx.getString(R.string.widget_now, snap.today[snap.highlightIndex].name),
+                                    style = TextStyle(color = Gold, fontSize = W.BODY_SP.sp, fontWeight = FontWeight.Bold)
+                                )
+                            } else if (Build.VERSION.SDK_INT >= 24) {
+                                AndroidRemoteViews(
+                                    rowCountdownViews(ctx, snap.highlightAtMs, snap.today[snap.highlightIndex].name)
+                                )
+                            }
                         }
                     }
                 }

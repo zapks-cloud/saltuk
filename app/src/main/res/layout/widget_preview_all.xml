@@ -1,15 +1,41 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- معاينة ودجت المواقيت الكبير: عنوان عربي وجدول يملأ العرض -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent" android:layout_height="match_parent"
-    android:background="@drawable/widget_preview_bg" android:orientation="vertical" android:padding="10dp">
-    <TextView android:layout_width="match_parent" android:layout_height="wrap_content"
-        android:text="الفجر     05:12" android:textColor="#FFFFFF" android:textSize="12sp" android:paddingBottom="3dp" />
-    <TextView android:layout_width="match_parent" android:layout_height="wrap_content"
-        android:text="الظهر     12:30" android:textColor="#FFFFFF" android:textSize="12sp" android:paddingBottom="3dp" />
-    <TextView android:layout_width="match_parent" android:layout_height="wrap_content"
-        android:text="العصر     15:45" android:textColor="#F5B83D" android:textSize="12sp" android:paddingBottom="3dp" />
-    <TextView android:layout_width="match_parent" android:layout_height="wrap_content"
-        android:text="المغرب    17:20" android:textColor="#FFFFFF" android:textSize="12sp" android:paddingBottom="3dp" />
-    <TextView android:layout_width="match_parent" android:layout_height="wrap_content"
-        android:text="العشاء    19:10" android:textColor="#FFFFFF" android:textSize="12sp" />
+    android:background="@drawable/widget_preview_bg" android:orientation="vertical"
+    android:layoutDirection="rtl" android:padding="10dp">
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:orientation="horizontal" android:gravity="center_vertical">
+        <TextView android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content"
+            android:text="مواقيت اليوم" android:textColor="#F6EED6" android:textSize="15sp" android:textStyle="bold" />
+        <ImageView android:layout_width="18dp" android:layout_height="18dp" android:src="@drawable/wi_dome" />
+    </LinearLayout>
+    <View android:layout_width="match_parent" android:layout_height="1dp" android:layout_marginTop="4dp" android:background="#66F0D98C" />
+    <LinearLayout android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1" android:layout_marginTop="4dp" android:orientation="vertical">
+        <LinearLayout android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1" android:orientation="horizontal" android:gravity="center_vertical">
+            <ImageView android:layout_width="18dp" android:layout_height="18dp" android:src="@drawable/wi_sunrise" />
+            <TextView android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content" android:layout_marginStart="6dp" android:text="الفجر" android:textColor="#F6EED6" android:textSize="13sp" />
+            <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="05:12" android:textColor="#F6F6F6" android:textSize="12sp" />
+        </LinearLayout>
+        <LinearLayout android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1" android:orientation="horizontal" android:gravity="center_vertical">
+            <ImageView android:layout_width="18dp" android:layout_height="18dp" android:src="@drawable/wi_dome" />
+            <TextView android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content" android:layout_marginStart="6dp" android:text="الظهر" android:textColor="#F6EED6" android:textSize="13sp" />
+            <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="12:30" android:textColor="#F6F6F6" android:textSize="12sp" />
+        </LinearLayout>
+        <LinearLayout android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1" android:orientation="horizontal" android:gravity="center_vertical">
+            <ImageView android:layout_width="18dp" android:layout_height="18dp" android:src="@drawable/wi_sun" />
+            <TextView android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content" android:layout_marginStart="6dp" android:text="العصر" android:textColor="#F6EED6" android:textSize="13sp" />
+            <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="15:45" android:textColor="#F6F6F6" android:textSize="12sp" />
+        </LinearLayout>
+        <LinearLayout android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1" android:orientation="horizontal" android:gravity="center_vertical" android:background="#33E9C05C">
+            <ImageView android:layout_width="18dp" android:layout_height="18dp" android:src="@drawable/wi_sunset" />
+            <TextView android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content" android:layout_marginStart="6dp" android:text="المغرب" android:textColor="#F6EED6" android:textSize="13sp" android:textStyle="bold" />
+            <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="17:20" android:textColor="#E9C05C" android:textSize="12sp" android:textStyle="bold" />
+        </LinearLayout>
+        <LinearLayout android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1" android:orientation="horizontal" android:gravity="center_vertical">
+            <ImageView android:layout_width="18dp" android:layout_height="18dp" android:src="@drawable/wi_crescent" />
+            <TextView android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content" android:layout_marginStart="6dp" android:text="العشاء" android:textColor="#F6EED6" android:textSize="13sp" />
+            <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="19:10" android:textColor="#F6F6F6" android:textSize="12sp" />
+        </LinearLayout>
+    </LinearLayout>
 </LinearLayout>
