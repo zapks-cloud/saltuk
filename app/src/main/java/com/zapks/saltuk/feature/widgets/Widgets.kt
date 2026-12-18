@@ -260,7 +260,8 @@ class AllPrayersWidget : GlanceAppWidget() {
                                         line.name,
                                         style = TextStyle(
                                             color = Cream, fontSize = W.NAME_SP.sp,
-                                            fontWeight = if (next) FontWeight.Bold else FontWeight.Normal
+                                            fontWeight = if (next) FontWeight.Bold else FontWeight.Normal,
+                                            textAlign = TextAlign.Center
                                         ),
                                         maxLines = 1
                                     )
@@ -299,6 +300,7 @@ class CompactRowWidget : GlanceAppWidget() {
                             snap.today.mapIndexed { i, line -> i to line }.forEach { (i, line) ->
                                 val next = i == snap.highlightIndex
                                 val mod = GlanceModifier.defaultWeight().fillMaxHeight()
+                                    .padding(horizontal = 2.dp)
                                     .let { if (next) it.background(SurfaceSoft) else it }
                                 Column(
                                     mod,
@@ -311,14 +313,16 @@ class CompactRowWidget : GlanceAppWidget() {
                                         line.name,
                                         style = TextStyle(
                                             color = Cream, fontSize = W.NAME_SP.sp,
-                                            fontWeight = if (next) FontWeight.Bold else FontWeight.Normal
+                                            fontWeight = if (next) FontWeight.Bold else FontWeight.Normal,
+                                            textAlign = TextAlign.Center
                                         ),
                                         maxLines = 1
                                     )
                                     Text(
                                         line.time,
                                         style = TextStyle(
-                                            color = if (next) Gold else White, fontSize = W.TIME_SP.sp
+                                            color = if (next) Gold else White, fontSize = W.TIME_SP.sp,
+                                            textAlign = TextAlign.Center
                                         ),
                                         maxLines = 1
                                     )

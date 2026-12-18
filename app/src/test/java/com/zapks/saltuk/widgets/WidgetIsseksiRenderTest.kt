@@ -81,9 +81,9 @@ class WidgetIsseksiRenderTest {
     }
 
     @Test fun rowSizes() {
-        shoot(preview(R.layout.widget_preview_row), 180, 110, "row-3x2")
         shoot(preview(R.layout.widget_preview_row), 250, 110, "row-4x2")
         shoot(preview(R.layout.widget_preview_row), 320, 110, "row-5x2")
+        shoot(preview(R.layout.widget_preview_row), 390, 110, "row-6x2")
     }
 
     @Test fun allSizes() {
