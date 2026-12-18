@@ -136,25 +136,20 @@ private fun fitDate(ctx: Context, short: String, full: String, maxDp: Int = 90):
 class ClockWidget : GlanceAppWidget() {
     override suspend fun provideGlance(context: Context, id: GlanceId) {
         val snap = WidgetData.load(context)
+        val ctx = localized(context)
         provideContent {
-            if (snap == null) Empty(localized(context)) else {
-                val ctx = localized(context)
-                Card(ctx) {
-                    Column(
-                        GlanceModifier.fillMaxSize().padding(W.PAD_DP.dp),
-                        horizontalAlignment = Alignment.CenterHorizontally,
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        AndroidRemoteViews(RemoteViews(ctx.packageName, R.layout.widget_clock_text))
-                        Spacer(GlanceModifier.height(4.dp))
-                        Text(
-                            fitDate(ctx, snap.dateText, snap.dateTextFull),
-                            style = TextStyle(color = Cream, fontSize = 11.sp),
-                            maxLines = 1
-                        )
-                        Spacer(GlanceModifier.height(2.dp))
-                        InfoLine(ctx, R.drawable.wi_pin, snap.city)
-                    }
+            if (snap == null) Empty(ctx) else {
+                // الوقت والتاريخ والمدينة في RemoteViews واحد: يضمن ظهور الثلاثة معاً
+                // عند كل الأحجام، ويجعل النص يتحدّث دون انتظار تحديث الودجت.
+                val rv = RemoteViews(ctx.packageName, R.layout.widget_clock_text).apply {
+                    setTextViewText(R.id.widget_date, fitDate(ctx, snap.dateText, snap.dateTextFull))
+                    setTextViewText(R.id.widget_city, snap.city)
+                }
+                Box(
+                    GlanceModifier.fillMaxSize().background(Surface).then(open(ctx)),
+                    contentAlignment = Alignment.Center
+                ) {
+                    AndroidRemoteViews(rv, GlanceModifier.fillMaxWidth())
                 }
             }
         }
