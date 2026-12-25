@@ -220,4 +220,16 @@
     <string name="nav_tab_more">المزيد</string>
     <string name="nav_tab_settings">الإعدادات</string>
     <string name="home_alert_for">تنبيه %1$s</string>
+
+    <!-- صيغة الوقت في كل التطبيق -->
+    <string name="set_time_format">صيغة الوقت</string>
+    <string name="set_time_format_sub">طريقة عرض الساعة في كل الشاشات والإشعارات والودجات</string>
+    <string name="set_time_12">12 ساعة (ص/م)</string>
+    <string name="set_time_24">24 ساعة</string>
+    <string name="set_time_system">حسب إعداد النظام</string>
+    <string-array name="whatsnew_current">
+        <item>لا نصوص غير مقروءة في الأسئلة والأذكار والإعدادات</item>
+        <item>أيقونات شريط الحالة ظاهرة في كل الشاشات</item>
+        <item>اختيار صيغة الوقت: 12 أو 24 ساعة</item>
+    </string-array>
 </resources>

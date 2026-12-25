@@ -220,4 +220,16 @@
     <string name="nav_tab_more">More</string>
     <string name="nav_tab_settings">Settings</string>
     <string name="home_alert_for">Alert for %1$s</string>
+
+    <!-- Time format across the app -->
+    <string name="set_time_format">Time format</string>
+    <string name="set_time_format_sub">How the clock is shown in screens, notifications and widgets</string>
+    <string name="set_time_12">12-hour (AM/PM)</string>
+    <string name="set_time_24">24-hour</string>
+    <string name="set_time_system">System setting</string>
+    <string-array name="whatsnew_current">
+        <item>No more unreadable text in questions, adhkar and settings</item>
+        <item>Status bar icons are visible on every screen</item>
+        <item>Choose a 12-hour or 24-hour clock</item>
+    </string-array>
 </resources>

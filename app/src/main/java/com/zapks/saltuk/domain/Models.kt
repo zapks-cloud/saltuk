@@ -5,6 +5,16 @@ import com.batoulapps.adhan.HighLatitudeRule
 
 enum class Prayer { FAJR, SUNRISE, DHUHR, ASR, MAGHRIB, ISHA }
 
+/** صيغة عرض الوقت في كل التطبيق: 12 ساعة، 24 ساعة، أو حسب إعداد النظام. */
+enum class TimeFormat(val key: String) {
+    TWELVE("12"), TWENTY_FOUR("24"), SYSTEM("system");
+
+    companion object {
+        const val PREF_KEY = "time_format"
+        fun parse(v: String?): TimeFormat = values().firstOrNull { it.key == v } ?: TWELVE
+    }
+}
+
 /** نوع التنبيه لكل صلاة. */
 enum class AlertType { NOTIFICATION, SOUND, SILENT }
 
@@ -34,5 +44,7 @@ data class AppSettings(
     /** نوع تنبيه «بقرب الأذان»: إشعار أو صوت أو صامت */
     val reminderType: AlertType = AlertType.SOUND,
     /** وقت آخر حساب ناجح بالميلي ثانية، 0 = لم يحدث */
-    val lastCalculation: Long = 0L
+    val lastCalculation: Long = 0L,
+    /** صيغة الوقت المختارة (12 أو 24 أو حسب النظام) */
+    val timeFormat: TimeFormat = TimeFormat.TWELVE
 )

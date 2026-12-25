@@ -5,7 +5,9 @@ import android.os.Build
 import android.os.Bundle
 import android.view.WindowManager
 import androidx.activity.ComponentActivity
+import androidx.activity.SystemBarStyle
 import androidx.activity.compose.setContent
+import androidx.activity.enableEdgeToEdge
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.material3.*
@@ -21,6 +23,7 @@ import com.zapks.saltuk.R
 import com.zapks.saltuk.data.SettingsRepository
 import com.zapks.saltuk.feature.Phase2Settings
 import com.zapks.saltuk.localized
+import com.zapks.saltuk.ui.formatTime
 import com.zapks.saltuk.ui.theme.*
 import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.launch
@@ -43,7 +46,11 @@ class FajrAlarmActivity : ComponentActivity() {
         if (Build.VERSION.SDK_INT >= 27) { setShowWhenLocked(true); setTurnScreenOn(true) }
         else @Suppress("DEPRECATION") window.addFlags(WindowManager.LayoutParams.FLAG_SHOW_WHEN_LOCKED or WindowManager.LayoutParams.FLAG_TURN_SCREEN_ON)
         window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
-        val time = DateFormat.getTimeInstance(DateFormat.SHORT).format(Date())
+        // الخلفية داكنة: أيقونات شريط الحالة فاتحة بدل الأبيض على الأبيض
+        enableEdgeToEdge(
+            statusBarStyle = SystemBarStyle.dark(android.graphics.Color.TRANSPARENT),
+            navigationBarStyle = SystemBarStyle.dark(android.graphics.Color.TRANSPARENT)
+        )
         lifecycleScope.launch {
             val p2 = Phase2Settings.parse(repo.rawPrefsNow())
             setContent {
@@ -52,10 +59,11 @@ class FajrAlarmActivity : ComponentActivity() {
                     val ringing by FajrAlarmService.ringing.collectAsState()
                     var seen by remember { mutableStateOf(false) }
                     LaunchedEffect(ringing) { if (ringing) seen = true else if (seen) finish() }
-                    Column(Modifier.fillMaxSize().background(Primary).padding(32.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
+                    Column(Modifier.fillMaxSize().background(Primary).statusBarsPadding().padding(32.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
                         Text(stringResource(R.string.fajr_alarm_title), color = Color.White, style = MaterialTheme.typography.displaySmall)
                         Spacer(Modifier.height(8.dp))
-                        Text(time, color = OnPrimaryContainer, style = MaterialTheme.typography.headlineMedium)
+                        // الوقت بنفس منسّق التطبيق: صيغة الوقت والأرقام من الإعدادات
+                        Text(formatTime(java.time.ZonedDateTime.now(), com.zapks.saltuk.ui.isArabic()), color = OnPrimaryContainer, style = MaterialTheme.typography.headlineMedium)
                         Spacer(Modifier.height(40.dp))
                         Button(onClick = {
                             prefs.edit().putInt("count", 0).apply(); scheduler.cancelSnooze(); FajrAlarmService.stop(this@FajrAlarmActivity); finish()

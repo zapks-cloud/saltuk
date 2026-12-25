@@ -8,6 +8,10 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.filled.KeyboardArrowLeft
+import androidx.compose.material.icons.filled.KeyboardArrowRight
+import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -139,4 +143,37 @@ fun GoldChip(text: String, modifier: Modifier = Modifier) {
 @Composable
 fun SectionLabel(text: String) {
     Text(text.uppercase(), style = MaterialTheme.typography.labelMedium, color = MutedText, modifier = Modifier.padding(top = 18.dp, bottom = 8.dp))
+}
+
+/** اتجاه الواجهة الحالي: العربية من اليمين إلى اليسار. */
+@Composable
+fun isRtlLayout(): Boolean = LocalLayoutDirection.current == LayoutDirection.Rtl
+
+/** سهم «إلى الأمام» في صفوف القوائم: يشير يميناً في الإنجليزية ويساراً في العربية. */
+@Composable
+fun chevronForward(): ImageVector =
+    if (isRtlLayout()) Icons.Filled.KeyboardArrowLeft else Icons.Filled.KeyboardArrowRight
+
+/** سهم «السابق» في الجداول: عكس سهم الأمام في الاتجاهين. */
+@Composable
+fun chevronBack(): ImageVector =
+    if (isRtlLayout()) Icons.Filled.KeyboardArrowRight else Icons.Filled.KeyboardArrowLeft
+
+/** مفتاح تبديل واحد بنمط موحد في كل الشاشات: فيروزي عند التشغيل، ورمادي واضح عند الإيقاف. */
+@Composable
+fun SaltukSwitch(
+    checked: Boolean,
+    onCheckedChange: ((Boolean) -> Unit)?,
+    enabled: Boolean = true,
+    modifier: Modifier = Modifier
+) {
+    Switch(
+        checked = checked, onCheckedChange = onCheckedChange, enabled = enabled, modifier = modifier,
+        colors = SwitchDefaults.colors(
+            checkedThumbColor = AppBgDeep, checkedTrackColor = Teal, checkedBorderColor = Teal,
+            uncheckedThumbColor = MutedTextStrong, uncheckedTrackColor = CardLine,
+            uncheckedBorderColor = Outline,
+            disabledUncheckedTrackColor = CardLine.copy(alpha = 0.6f), disabledUncheckedThumbColor = MutedText
+        )
+    )
 }

@@ -31,6 +31,7 @@ import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.material.icons.filled.Verified
 import com.zapks.saltuk.ui.digits
+import com.zapks.saltuk.ui.chevronForward
 import com.zapks.saltuk.R
 import com.zapks.saltuk.ui.theme.*
 
@@ -65,11 +66,11 @@ fun SampleBanner(hasPlaceholder: Boolean = true, isDebug: Boolean = com.zapks.sa
     if (!shouldShowSampleBanner(hasPlaceholder, isDebug)) return
     Row(
         Modifier.fillMaxWidth().padding(horizontal = Spacing.page, vertical = Spacing.s).testTag("sample_banner")
-            .background(Color(0xFFFFDDB8), RoundedCornerShape(16.dp)).padding(Spacing.m),
+            .background(WarningContainer, RoundedCornerShape(16.dp)).padding(Spacing.m),
         verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Spacing.m)
     ) {
-        Icon(Icons.Filled.Info, null, tint = Color(0xFF7A4A00))
-        Text(stringResource(R.string.qa_sample_banner), style = MaterialTheme.typography.bodyMedium, color = Color(0xFF2C1600))
+        Icon(Icons.Filled.Info, null, tint = OnWarningContainer)
+        Text(stringResource(R.string.qa_sample_banner), style = MaterialTheme.typography.bodyMedium, color = OnWarningContainer)
     }
 }
 
@@ -77,9 +78,9 @@ fun SampleBanner(hasPlaceholder: Boolean = true, isDebug: Boolean = com.zapks.sa
 @Composable
 fun ReviewBadgeView(state: ReviewBadge) {
     val (container, content, icon) = when (state) {
-        ReviewBadge.Placeholder -> Triple(Color(0xFFFFDDB8), Color(0xFF2C1600), Icons.Filled.Info)
+        ReviewBadge.Placeholder -> Triple(WarningContainer, OnWarningContainer, Icons.Filled.Info)
         ReviewBadge.Unreviewed -> Triple(SurfaceHighest, InkText, Icons.Filled.Info)
-        is ReviewBadge.Reviewed -> Triple(SecondaryContainer, Color(0xFF00201D), Icons.Filled.Verified)
+        is ReviewBadge.Reviewed -> Triple(SecondaryContainer, OnTeal, Icons.Filled.Verified)
     }
     val label = when (state) {
         ReviewBadge.Placeholder -> stringResource(R.string.qa_sample_banner)
@@ -99,7 +100,7 @@ fun MadhabBadge(id: String) {
     val label = madhabLabel(id)
     val desc = stringResource(R.string.qa_madhab_desc, label)
     Surface(shape = CircleShape, color = SecondaryContainer, modifier = Modifier.semantics { contentDescription = desc }) {
-        Text(label, Modifier.padding(horizontal = 10.dp, vertical = 2.dp), style = MaterialTheme.typography.labelSmall, color = Color(0xFF00201D))
+        Text(label, Modifier.padding(horizontal = 10.dp, vertical = 2.dp), style = MaterialTheme.typography.labelSmall, color = OnTeal)
     }
 }
 
@@ -120,7 +121,7 @@ private fun MadhabChip(label: String, selected: Boolean, onClick: () -> Unit) {
         selected, onClick, label = { Text(label, maxLines = 1) },
         // حجم الشريحة يمنح هدف لمس 48dp على الأقل (الحد الأدنى للمكوّنات التفاعلية في Material 3)
         modifier = Modifier.heightIn(min = 48.dp).semantics { contentDescription = desc },
-        colors = FilterChipDefaults.filterChipColors(selectedContainerColor = Primary, selectedLabelColor = Color.White),
+        colors = FilterChipDefaults.filterChipColors(selectedContainerColor = Primary, selectedLabelColor = OnTeal),
         border = FilterChipDefaults.filterChipBorder(enabled = true, selected = selected, borderColor = Outline, selectedBorderColor = Primary)
     )
 }
@@ -140,7 +141,7 @@ fun QuestionCard(
 ) {
     Surface(
         Modifier.fillMaxWidth().padding(horizontal = Spacing.page, vertical = Spacing.cardGap / 2).clickable(role = Role.Button, onClick = onClick),
-        shape = RoundedCornerShape(20.dp), color = Color.White, border = BorderStroke(1.dp, OutlineVariant), tonalElevation = 0.dp
+        shape = RoundedCornerShape(20.dp), color = MaterialTheme.colorScheme.surfaceContainer, border = BorderStroke(1.dp, OutlineVariant), tonalElevation = 0.dp
     ) {
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
@@ -163,7 +164,7 @@ fun QuestionCard(
             if (path.isNotBlank()) Text(path, style = contentStyle(MaterialTheme.typography.bodySmall.copy(fontSize = 14.sp)), color = AccessibleTeal)
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Text(footer ?: stringResource(R.string.qa_show_answer), Modifier.weight(1f), style = MaterialTheme.typography.labelMedium, color = OnSurfaceVariant)
-                Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, stringResource(R.string.qa_open_question), tint = Primary)
+                Icon(chevronForward(), stringResource(R.string.qa_open_question), tint = Primary)
             }
         }
     }

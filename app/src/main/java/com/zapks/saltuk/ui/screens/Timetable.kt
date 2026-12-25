@@ -78,7 +78,7 @@ fun TimetableScreen(onNoCity: () -> Unit, vm: SettingsViewModel = hiltViewModel(
             }
             Row(Modifier.fillMaxWidth().padding(top = 8.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween) {
                 IconButton(onClick = { anchor = if (monthly) start.minusMonths(1) else start.minusDays(7) }) {
-                    Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, stringResource(R.string.tt_prev), tint = Color.White)
+                    Icon(chevronBack(), stringResource(R.string.tt_prev), tint = MaterialTheme.colorScheme.onSurface)
                 }
                 Column(horizontalAlignment = Alignment.CenterHorizontally) {
                     Text(
@@ -88,7 +88,7 @@ fun TimetableScreen(onNoCity: () -> Unit, vm: SettingsViewModel = hiltViewModel(
                     Text(hijriString(start, ar), style = MaterialTheme.typography.bodySmall, color = GoldLight)
                 }
                 IconButton(onClick = { anchor = if (monthly) start.plusMonths(1) else start.plusDays(7) }) {
-                    Icon(Icons.AutoMirrored.Filled.KeyboardArrowLeft, stringResource(R.string.tt_next), tint = Color.White)
+                    Icon(chevronForward(), stringResource(R.string.tt_next), tint = MaterialTheme.colorScheme.onSurface)
                 }
             }
         }
@@ -165,11 +165,11 @@ private fun DayDetailDialog(days: List<DayTimes>, startIndex: Int, ar: Boolean, 
                 Spacer(Modifier.height(8.dp))
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
                     IconButton(enabled = pager.currentPage > 0, onClick = { scope.launch { pager.animateScrollToPage(pager.currentPage - 1) } }) {
-                        Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, stringResource(R.string.tt_prev), tint = Teal)
+                        Icon(chevronBack(), stringResource(R.string.tt_prev), tint = Teal)
                     }
                     TextButton(onClick = onClose) { Text(stringResource(R.string.tt_close), color = Teal) }
                     IconButton(enabled = pager.currentPage < days.size - 1, onClick = { scope.launch { pager.animateScrollToPage(pager.currentPage + 1) } }) {
-                        Icon(Icons.AutoMirrored.Filled.KeyboardArrowLeft, stringResource(R.string.tt_next), tint = Teal)
+                        Icon(chevronForward(), stringResource(R.string.tt_next), tint = Teal)
                     }
                 }
             }

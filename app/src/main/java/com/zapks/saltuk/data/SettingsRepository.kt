@@ -8,6 +8,7 @@ import com.zapks.saltuk.domain.AppSettings
 import com.zapks.saltuk.domain.Prayer
 import com.zapks.saltuk.domain.PrayerReminder
 import com.zapks.saltuk.domain.PrayerAlert
+import com.zapks.saltuk.domain.TimeFormat
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.first
@@ -81,7 +82,8 @@ class SettingsRepository @Inject constructor(
                 ?: HighLatitudeRule.MIDDLE_OF_THE_NIGHT,
             timezone = str(KEY_TZ),
             alerts = alerts,
-            lastCalculation = str(KEY_LAST_CALC)?.toLongOrNull() ?: 0L
+            lastCalculation = str(KEY_LAST_CALC)?.toLongOrNull() ?: 0L,
+            timeFormat = TimeFormat.parse(str(TimeFormat.PREF_KEY))
         )
     }
 

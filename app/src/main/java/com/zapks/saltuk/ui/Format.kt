@@ -19,6 +19,8 @@ fun isArabic(): Boolean = LocalConfiguration.current.locales[0].language == "ar"
 fun String.localDigits(@Suppress("UNUSED_PARAMETER") ar: Boolean): String = digits(this)
 
 fun formatTime(t: ZonedDateTime, ar: Boolean): String {
+    // صيغة واحدة لكل الشاشات والإشعارات والودجات، تُقرأ من الإعداد الموحد
+    if (TimeFormatState.use24) return "%02d:%02d".format(Locale.ENGLISH, t.hour, t.minute).localDigits(ar)
     val h = (t.hour % 12).let { if (it == 0) 12 else it }
     val period = if (ar) (if (t.hour < 12) "ص" else "م") else (if (t.hour < 12) "AM" else "PM")
     return "%02d:%02d %s".format(Locale.ENGLISH, h, t.minute, period).localDigits(ar)

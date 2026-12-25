@@ -42,6 +42,11 @@ object DigitState {
     var system by mutableStateOf(DigitSystem.WESTERN)
 }
 
+/** هل نعرض الساعة بنظام 24 ساعة الآن (محسوب من الإعداد أو من النظام). */
+object TimeFormatState {
+    var use24 by mutableStateOf(false)
+}
+
 /** أرقام الإعداد الحالي، للنصوص الجاهزة. */
 fun digits(text: String): String = DigitFormatter.convert(text, DigitState.system)
 fun digits(n: Int): String = DigitFormatter.number(n, DigitState.system)

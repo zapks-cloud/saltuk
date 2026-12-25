@@ -4,6 +4,7 @@ import android.content.Context
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
+import androidx.activity.SystemBarStyle
 import androidx.activity.enableEdgeToEdge
 import com.zapks.saltuk.ui.SaltukNav
 import com.zapks.saltuk.ui.theme.SaltukTheme
@@ -13,6 +14,8 @@ import androidx.compose.runtime.getValue
 import com.zapks.saltuk.data.SettingsRepository
 import com.zapks.saltuk.ui.DigitState
 import com.zapks.saltuk.ui.DigitSystem
+import com.zapks.saltuk.domain.TimeFormat
+import com.zapks.saltuk.ui.TimeFormatState
 import dagger.hilt.android.AndroidEntryPoint
 import javax.inject.Inject
 
@@ -26,12 +29,19 @@ class MainActivity : ComponentActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        enableEdgeToEdge()
+        // خلفية داكنة دائماً: أيقونات شريط الحالة فاتحة، فلا تختفي على الداكن
+        enableEdgeToEdge(
+            statusBarStyle = SystemBarStyle.dark(android.graphics.Color.TRANSPARENT),
+            navigationBarStyle = SystemBarStyle.dark(android.graphics.Color.TRANSPARENT)
+        )
         setContent {
             // نظام الأرقام من الإعدادات، افتراضياً لاتيني
             val raw by settingsRepo.rawPrefs.collectAsState(initial = emptyMap())
             val system = DigitSystem.parse(raw[DigitSystem.PREF_KEY])
-            SideEffect { DigitState.system = system }
+            val tf = TimeFormat.parse(raw[TimeFormat.PREF_KEY])
+            val use24 = tf == TimeFormat.TWENTY_FOUR ||
+                (tf == TimeFormat.SYSTEM && android.text.format.DateFormat.is24HourFormat(this))
+            SideEffect { DigitState.system = system; TimeFormatState.use24 = use24 }
             val openUpdate = intent?.getBooleanExtra(EXTRA_OPEN_UPDATE, false) == true
             SaltukTheme { SaltukNav(openUpdate = openUpdate) }
         }

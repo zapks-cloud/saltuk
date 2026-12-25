@@ -32,6 +32,12 @@ val OnDarkMuted = Color(0xFFA9C6C0)    // نص ثانوي فوق البطاقة 
 val Cream = Color(0xFFFDF6E3)          // عناصر الودجات
 val ErrorRed = Color(0xFFE2573E)       // أحمر الأخطاء
 val ErrorContainerDark = Color(0xFF4A1D16)
+// أدوار التنبيه: بطاقة تنبيه داكنة ونصّها، فلا تبقى أي بطاقة كريمية بنص فاتح غير مقروء.
+val WarningContainer = Color(0xFF3A2C0E)
+val OnWarningContainer = Color(0xFFF6DFB2)
+val DangerText = Color(0xFFFF8A80)
+// نص فوق الفيروزي: داكن، لأن الأبيض على #12A594 تباينه 2.6:1 فقط.
+val OnTeal = Color(0xFF04211D)
 val AccessibleTeal = Color(0xFF0B6E64) // فيروزي أغمق للنص على الأبيض
 
 // أسماء قديمة تُبقى للتوافق مع الشاشات الأخرى أثناء الترحيل.

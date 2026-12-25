@@ -117,7 +117,7 @@ fun HomeScreen(onChangeCity: () -> Unit, onRefresh: () -> Unit, onNoCity: () -> 
                             Box(Modifier.width(4.dp).height(32.dp).background(Gold, CircleShape))
                             Spacer(Modifier.width(Spacing.s))
                         }
-                        IconCircle(prayerIcon(p), tint = if (isNext) Teal else DeepTeal, bg = Color.White, size = 40.dp)
+                        IconCircle(prayerIcon(p), tint = if (isNext) Teal else MutedTextStrong, bg = MaterialTheme.colorScheme.surfaceContainer, size = 40.dp)
                         Spacer(Modifier.width(12.dp))
                         Text(stringResource(prayerNameRes(p)), style = MaterialTheme.typography.titleMedium, color = nameColor, modifier = Modifier.weight(1f))
                         if (isNext) {
@@ -128,13 +128,7 @@ fun HomeScreen(onChangeCity: () -> Unit, onRefresh: () -> Unit, onNoCity: () -> 
                         }
                         Text(formatTime(r.day.times.getValue(p), ar), style = MaterialTheme.typography.titleMedium, color = timeColor)
                         Spacer(Modifier.width(10.dp))
-                        Switch(
-                            checked = bellOn, onCheckedChange = null,
-                            colors = SwitchDefaults.colors(
-                                checkedThumbColor = DarkCard, checkedTrackColor = Gold,
-                                uncheckedThumbColor = OnDarkMuted, uncheckedTrackColor = Color.Transparent, uncheckedBorderColor = OnDarkMuted
-                            )
-                        )
+                        SaltukSwitch(bellOn, null)
                     }
                 }
             }

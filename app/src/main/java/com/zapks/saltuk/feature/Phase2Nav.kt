@@ -22,6 +22,7 @@ import com.zapks.saltuk.feature.dhikr.*
 import com.zapks.saltuk.ui.SaltukTopBar
 import com.zapks.saltuk.ui.SoftCard
 import com.zapks.saltuk.ui.IconBadge
+import com.zapks.saltuk.ui.chevronForward
 import com.zapks.saltuk.ui.theme.*
 
 /** مسارات المرحلة الثانية. للدمج: استدعِ phase2Graph(nav) داخل NavHost. */
@@ -43,7 +44,7 @@ private fun MoreRow(icon: ImageVector, title: String, onClick: () -> Unit) {
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
             IconBadge(icon)
             Text(title, Modifier.weight(1f), style = MaterialTheme.typography.titleMedium)
-            Icon(Icons.AutoMirrored.Filled.KeyboardArrowLeft, null, tint = Outline)
+            Icon(chevronForward(), null, tint = Outline)
         }
     }
 }

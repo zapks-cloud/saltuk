@@ -56,7 +56,7 @@ private fun Empty(text: String) = Box(Modifier.fillMaxWidth().padding(32.dp), co
 
 @Composable
 private fun Row2(title: String, sub: String?, onClick: () -> Unit) {
-    Surface(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 6.dp).clickable(onClick = onClick), shape = RoundedCornerShape(20.dp), color = Color.White, border = BorderStroke(1.dp, OutlineVariant)) {
+    Surface(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 6.dp).clickable(onClick = onClick), shape = RoundedCornerShape(20.dp), color = MaterialTheme.colorScheme.surfaceContainer, border = BorderStroke(1.dp, OutlineVariant)) {
         Column(Modifier.padding(16.dp).heightIn(min = 40.dp), verticalArrangement = Arrangement.Center) {
             Text(title, style = MaterialTheme.typography.titleMedium.copy(textDirection = TextDirection.Content), color = OnSurface)
             if (!sub.isNullOrBlank()) Text(sub, style = MaterialTheme.typography.bodySmall.copy(textDirection = TextDirection.Content), color = OnSurfaceVariant, maxLines = 2)
@@ -121,7 +121,7 @@ fun DhikrCounterScreen(onBack: () -> Unit, vm: DhikrViewModel = hiltViewModel())
                 }, shape = CircleShape, color = if (count >= item.repeat) PrimaryContainer else Primary
             ) {
                 Column(Modifier.fillMaxSize(), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
-                    Text(com.zapks.saltuk.ui.digits(count), style = MaterialTheme.typography.displayLarge, color = Color.White)
+                    Text(com.zapks.saltuk.ui.digits(count), style = MaterialTheme.typography.displayLarge, color = MaterialTheme.colorScheme.onSurface)
                     Text("/ " + com.zapks.saltuk.ui.digits(item.repeat), style = MaterialTheme.typography.titleLarge, color = OnPrimaryContainer)
                 }
             }

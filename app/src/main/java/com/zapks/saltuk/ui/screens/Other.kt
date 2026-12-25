@@ -85,7 +85,7 @@ fun AboutScreen(onBack: () -> Unit) {
                         Text(stringResource(R.string.about_privacy), style = MaterialTheme.typography.titleMedium, color = InkText)
                         Text(stringResource(R.string.about_privacy_sub), style = MaterialTheme.typography.bodySmall, color = MutedText)
                     }
-                    Icon(Icons.AutoMirrored.Filled.KeyboardArrowLeft, null, tint = MutedText)
+                    Icon(chevronForward(), null, tint = MutedText)
                 }
             }
             Text(stringResource(R.string.about_footer), Modifier.padding(top = 20.dp), style = MaterialTheme.typography.bodySmall, color = MutedText, textAlign = TextAlign.Center)
@@ -111,9 +111,9 @@ fun PermissionsScreen(onBack: () -> Unit) {
     val exactOk = tick >= 0 && (Build.VERSION.SDK_INT < 31 || (ctx.getSystemService(android.content.Context.ALARM_SERVICE) as AlarmManager).canScheduleExactAlarms())
     Scaffold(topBar = { SaltukTopBar(stringResource(R.string.perm_title), onBack) }, containerColor = MintBg) { pad ->
         Column(Modifier.padding(pad).verticalScroll(rememberScrollState()).padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-            Card(shape = RoundedCornerShape(22.dp), colors = CardDefaults.cardColors(containerColor = Cream), modifier = Modifier.fillMaxWidth()) {
+            Card(shape = RoundedCornerShape(22.dp), colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerHigh), modifier = Modifier.fillMaxWidth()) {
                 Row(Modifier.padding(18.dp)) {
-                    IconCircle(Icons.Filled.Shield, tint = GoldDark, bg = Color.White)
+                    IconCircle(Icons.Filled.Shield, tint = Gold, bg = MaterialTheme.colorScheme.surfaceContainer)
                     Spacer(Modifier.width(12.dp))
                     Column {
                         Text(stringResource(R.string.perm_why_title), style = MaterialTheme.typography.titleMedium, color = InkText)
@@ -140,15 +140,15 @@ fun PermissionsScreen(onBack: () -> Unit) {
 private fun PermCard(icon: androidx.compose.ui.graphics.vector.ImageVector, title: Int, code: String, body: Int, granted: Boolean, button: Int, onClick: () -> Unit) {
     DarkCard {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            IconCircle(icon, bg = Color.White)
+            IconCircle(icon, bg = MaterialTheme.colorScheme.surfaceContainer)
             Spacer(Modifier.width(12.dp))
             Column(Modifier.weight(1f)) {
-                Text(stringResource(title), style = MaterialTheme.typography.titleMedium, color = Color.White)
+                Text(stringResource(title), style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.onSurface)
                 Text(code, style = MaterialTheme.typography.labelSmall, color = OnDarkMuted)
             }
             Surface(shape = CircleShape, color = if (granted) Teal else ErrorRed) {
                 Text(stringResource(if (granted) R.string.perm_granted else R.string.perm_denied), Modifier.padding(horizontal = 10.dp, vertical = 3.dp),
-                    style = MaterialTheme.typography.labelSmall, color = Color.White)
+                    style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurface)
             }
         }
         Text(stringResource(body), Modifier.padding(vertical = 8.dp), style = MaterialTheme.typography.bodyMedium, color = OnDarkMuted)
@@ -167,7 +167,7 @@ fun ErrorScreen(onManual: () -> Unit, onDone: () -> Unit, locVm: LocationViewMod
         StarPattern(Modifier.fillMaxSize(), color = Teal.copy(alpha = 0.04f))
         Column(Modifier.fillMaxSize().systemBarsPadding().padding(24.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
             Box(Modifier.size(170.dp).background(MintCard, CircleShape), contentAlignment = Alignment.Center) {
-                Box(Modifier.size(120.dp).background(Color.White, CircleShape), contentAlignment = Alignment.Center) {
+                Box(Modifier.size(120.dp).background(MaterialTheme.colorScheme.surfaceContainerHigh, CircleShape), contentAlignment = Alignment.Center) {
                     Icon(Icons.Filled.LocationOff, null, tint = Teal, modifier = Modifier.size(52.dp))
                 }
             }
@@ -183,7 +183,7 @@ fun ErrorScreen(onManual: () -> Unit, onDone: () -> Unit, locVm: LocationViewMod
             SecondaryButton(stringResource(R.string.err_manual), Icons.Filled.Checklist, onManual)
             if (loc == LocState.LOADING) { Spacer(Modifier.height(12.dp)); CircularProgressIndicator(color = Teal) }
             Spacer(Modifier.height(24.dp))
-            Card(shape = RoundedCornerShape(22.dp), colors = CardDefaults.cardColors(containerColor = Cream), modifier = Modifier.fillMaxWidth()) {
+            Card(shape = RoundedCornerShape(22.dp), colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerHigh), modifier = Modifier.fillMaxWidth()) {
                 Text(stringResource(R.string.err_tip), Modifier.padding(18.dp), style = MaterialTheme.typography.bodySmall, color = MutedText)
             }
         }
@@ -226,7 +226,7 @@ fun RefreshScreen(onBack: () -> Unit, vm: SettingsViewModel = hiltViewModel()) {
             // سيُفعّل لاحقاً لتحديث قاعدة المدن من إصدار GeoNames جديد
             SoftCard(container = MintSoft) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    IconCircle(Icons.Filled.Public, tint = MutedText, bg = Color.White)
+                    IconCircle(Icons.Filled.Public, tint = MutedText, bg = MaterialTheme.colorScheme.surfaceContainer)
                     Spacer(Modifier.width(12.dp))
                     Column {
                         Text(stringResource(R.string.refresh_db), style = MaterialTheme.typography.titleMedium, color = MutedText)
@@ -241,7 +241,7 @@ fun RefreshScreen(onBack: () -> Unit, vm: SettingsViewModel = hiltViewModel()) {
 @Composable
 private fun InfoLine(icon: androidx.compose.ui.graphics.vector.ImageVector, label: String, value: String) {
     Row(Modifier.fillMaxWidth().padding(top = 14.dp), verticalAlignment = Alignment.CenterVertically) {
-        IconCircle(icon, bg = Color.White)
+        IconCircle(icon, bg = MaterialTheme.colorScheme.surfaceContainer)
         Spacer(Modifier.width(12.dp))
         Column {
             Text(label, style = MaterialTheme.typography.bodySmall, color = OnDarkMuted)

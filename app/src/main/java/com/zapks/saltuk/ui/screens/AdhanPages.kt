@@ -44,13 +44,10 @@ private val FIVE = listOf(Prayer.FAJR, Prayer.DHUHR, Prayer.ASR, Prayer.MAGHRIB,
 private fun ToggleRow(title: String, sub: String? = null, checked: Boolean, onChange: (Boolean) -> Unit) {
     Row(Modifier.fillMaxWidth().clickable { onChange(!checked) }.padding(vertical = 10.dp), verticalAlignment = Alignment.CenterVertically) {
         Column(Modifier.weight(1f)) {
-            Text(title, style = MaterialTheme.typography.titleMedium, color = Color.White)
+            Text(title, style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.onSurface)
             if (sub != null) Text(sub, style = MaterialTheme.typography.bodySmall, color = OnDarkMuted)
         }
-        Switch(
-            checked = checked, onCheckedChange = onChange,
-            colors = SwitchDefaults.colors(checkedTrackColor = Teal, checkedThumbColor = Color.White, uncheckedTrackColor = Color.White.copy(alpha = 0.2f), uncheckedThumbColor = Color.White)
-        )
+        SaltukSwitch(checked, onChange)
     }
 }
 
@@ -59,10 +56,10 @@ private fun ToggleRow(title: String, sub: String? = null, checked: Boolean, onCh
 private fun PickRow(title: String, value: String, onClick: () -> Unit) {
     Row(Modifier.fillMaxWidth().clickable(onClick = onClick).padding(vertical = 10.dp), verticalAlignment = Alignment.CenterVertically) {
         Column(Modifier.weight(1f)) {
-            Text(title, style = MaterialTheme.typography.titleMedium, color = Color.White)
+            Text(title, style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.onSurface)
             Text(value, style = MaterialTheme.typography.bodySmall, color = GoldLight)
         }
-        Icon(Icons.AutoMirrored.Filled.KeyboardArrowLeft, null, tint = OnDarkMuted)
+        Icon(chevronForward(), null, tint = OnDarkMuted)
     }
 }
 
@@ -109,9 +106,16 @@ fun AdhanSettingsScreen(onBack: () -> Unit, vm: SettingsViewModel = hiltViewMode
     var showBatt by remember { mutableStateOf(false) }
     val silent = remember { SilentModeController(ctx) }
     var policy by remember { mutableStateOf(silent.hasPolicyAccess()) }
+    // إذن التنبيهات الدقيقة: يُقرأ من النظام نفسه لا من تخمين، ويُعاد فحصه عند العودة للشاشة
+    var exactOk by remember { mutableStateOf(com.zapks.saltuk.notify.SystemReadiness.exactAlarmsAllowed(ctx)) }
     val lifecycle = androidx.lifecycle.compose.LocalLifecycleOwner.current.lifecycle
     DisposableEffect(lifecycle) {
-        val obs = androidx.lifecycle.LifecycleEventObserver { _, e -> if (e == androidx.lifecycle.Lifecycle.Event.ON_RESUME) policy = silent.hasPolicyAccess() }
+        val obs = androidx.lifecycle.LifecycleEventObserver { _, e ->
+            if (e == androidx.lifecycle.Lifecycle.Event.ON_RESUME) {
+                policy = silent.hasPolicyAccess()
+                exactOk = com.zapks.saltuk.notify.SystemReadiness.exactAlarmsAllowed(ctx)
+            }
+        }
         lifecycle.addObserver(obs); onDispose { lifecycle.removeObserver(obs) }
     }
     val adhans = remember { AdhanManifest.available(ctx) }
@@ -126,14 +130,14 @@ fun AdhanSettingsScreen(onBack: () -> Unit, vm: SettingsViewModel = hiltViewMode
         SaltukTopBar(stringResource(R.string.adhan_page_title), onBack)
         Column(Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(horizontal = 16.dp).padding(bottom = 24.dp)) {
             Spacer(Modifier.height(8.dp))
-            Card(shape = RoundedCornerShape(22.dp), colors = CardDefaults.cardColors(containerColor = Cream), modifier = Modifier.fillMaxWidth()) {
+            if (!exactOk) Card(shape = RoundedCornerShape(22.dp), colors = CardDefaults.cardColors(containerColor = WarningContainer), modifier = Modifier.fillMaxWidth()) {
                 Column(Modifier.padding(18.dp)) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
-                        IconCircle(Icons.Filled.Alarm, tint = GoldDark, bg = Color.White)
+                        IconCircle(Icons.Filled.Alarm, tint = Gold, bg = MaterialTheme.colorScheme.surfaceContainer)
                         Spacer(Modifier.width(12.dp))
                         Column {
-                            Text(stringResource(R.string.notif_banner_title), style = MaterialTheme.typography.titleMedium, color = InkText)
-                            Text(stringResource(R.string.notif_banner_body), style = MaterialTheme.typography.bodySmall, color = MutedText)
+                            Text(stringResource(R.string.notif_banner_title), style = MaterialTheme.typography.titleMedium, color = OnWarningContainer)
+                            Text(stringResource(R.string.notif_banner_body), style = MaterialTheme.typography.bodySmall, color = OnWarningContainer)
                         }
                     }
                     Spacer(Modifier.height(12.dp))
@@ -143,7 +147,7 @@ fun AdhanSettingsScreen(onBack: () -> Unit, vm: SettingsViewModel = hiltViewMode
             Spacer(Modifier.height(12.dp))
             DarkCard {
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    Text(stringResource(R.string.adhan_volume), Modifier.weight(1f), style = MaterialTheme.typography.titleMedium, color = Color.White)
+                    Text(stringResource(R.string.adhan_volume), Modifier.weight(1f), style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.onSurface)
                     Text("${vol.toInt()}%".localDigits(ar), style = MaterialTheme.typography.titleSmall, color = GoldLight)
                 }
                 Slider(
@@ -213,7 +217,7 @@ fun AdhanSettingsScreen(onBack: () -> Unit, vm: SettingsViewModel = hiltViewMode
                 DarkChips(listOf(5, 10, 15, 20, 30, 45).map { it.toString() to com.zapks.saltuk.ui.digits(pluralStringResource(R.plurals.p2_minutes_pl, it, it)) }, p2.silentWindowMin.toString()) { vm.set(Phase2Settings.K_SILENT_WINDOW, it) }
                 Spacer(Modifier.height(10.dp))
                 if (!policy) {
-                    Text(stringResource(R.string.p2_policy_why), style = MaterialTheme.typography.bodySmall, color = Color(0xFFFF8A80))
+                    Text(stringResource(R.string.p2_policy_why), style = MaterialTheme.typography.bodySmall, color = DangerText)
                     Spacer(Modifier.height(8.dp))
                     PrimaryButton(stringResource(R.string.p2_policy_open), onClick = { openSys(ctx, Settings.ACTION_NOTIFICATION_POLICY_ACCESS_SETTINGS, false) })
                 } else Text(stringResource(R.string.p2_policy_ok), style = MaterialTheme.typography.bodySmall, color = GoldLight)

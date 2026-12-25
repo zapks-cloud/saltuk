@@ -19,7 +19,8 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.window.DialogProperties
-import androidx.compose.material.icons.filled.NewReleases
+import androidx.compose.material.icons.outlined.AutoAwesome
+import androidx.compose.ui.res.stringArrayResource
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -60,9 +61,9 @@ private fun AppDialog(
     Dialog(onDismissRequest = onDismiss) {
         Card(shape = RoundedCornerShape(24.dp), colors = CardDefaults.cardColors(containerColor = DarkCard)) {
             Column(Modifier.padding(20.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-                IconCircle(icon, tint = iconTint, bg = Color.White, size = 56.dp)
+                IconCircle(icon, tint = iconTint, bg = MaterialTheme.colorScheme.surfaceContainerHigh, size = 56.dp)
                 Spacer(Modifier.height(12.dp))
-                Text(title, style = MaterialTheme.typography.titleMedium, color = Color.White, textAlign = TextAlign.Center)
+                Text(title, style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.onSurface, textAlign = TextAlign.Center)
                 if (body != null) {
                     Spacer(Modifier.height(8.dp))
                     Column(Modifier.heightIn(max = 200.dp).verticalScroll(rememberScrollState())) {
@@ -95,36 +96,34 @@ fun BatteryOptDialog(onDismiss: () -> Unit) {
 }
 
 /**
- * «ما الجديد» بعد التحديث: تظهر مرة واحدة عند أول تشغيل بعد تغيّر رقم
- * الإصدار، وتجلب ملاحظات الإصدار الحالي من GitHub إن توفر الإنترنت.
+ * «ما الجديد»: نص مكتوب للمستخدم لكل إصدار، بلا Markdown ولا مصطلحات برمجية،
+ * ويُقرأ من موارد التطبيق فقط لا من ملاحظات GitHub.
+ * يظهر مرة واحدة بعد التحديث، ولا يظهر أبداً عند أول تثبيت.
  */
 @Composable
 fun WhatsNewCheck(vm: SettingsViewModel = hiltViewModel()) {
-    val ctx = LocalContext.current
     val ar = isArabic()
-    var notes by remember { mutableStateOf<String?>(null) }
-    var show by remember { mutableStateOf(false) }
-
+    var body by remember { mutableStateOf<List<String>?>(null) }
     LaunchedEffect(Unit) {
         val seen = vm.rawPrefsNow()[SettingsRepository.KEY_SEEN_VERSION]
-        if (seen != BuildConfig.VERSION_NAME) {
-            vm.set(SettingsRepository.KEY_SEEN_VERSION, BuildConfig.VERSION_NAME)
-            // ملاحظات الإصدار الحالي إن كان هو الأحدث المنشور؛ وإلا نص عام
-            val info = runCatching { Updater.fetchLatest() }.getOrNull()
-            notes = if (info != null && !Updater.isNewer(info.version) && info.notes.isNotBlank()) info.notes.trim() else null
-            show = true
-        }
+        // أول تثبيت: لا نافذة. وبعد التحديث: مرة واحدة لكل إصدار.
+        if (!seen.isNullOrBlank() && seen != BuildConfig.VERSION_NAME) body = whatsNewLines()
+        if (seen != BuildConfig.VERSION_NAME) vm.set(SettingsRepository.KEY_SEEN_VERSION, BuildConfig.VERSION_NAME)
     }
-    if (!show) return
+    val lines = body ?: return
     AppDialog(
-        Icons.Filled.NewReleases, Teal,
+        Icons.Outlined.AutoAwesome, Teal,
         stringResource(R.string.whatsnew_title, BuildConfig.VERSION_NAME.localDigits(ar)),
-        notes ?: stringResource(R.string.whatsnew_body_generic),
-        onDismiss = { show = false }
+        lines.joinToString("\n"),
+        onDismiss = { body = null }
     ) {
-        PrimaryButton(stringResource(R.string.whatsnew_ok), Icons.Filled.NewReleases, onClick = { show = false })
+        PrimaryButton(stringResource(R.string.whatsnew_ok), null, onClick = { body = null })
     }
 }
+
+/** أسطر «ما الجديد» للإصدار الحالي، من موارد النصوص فقط. */
+@Composable
+private fun whatsNewLines(): List<String> = stringArrayResource(R.array.whatsnew_current).toList()
 
 /**
  * نافذة اختيار موحدة بنمط التطبيق (بطاقة داكنة، أيقونة، قائمة خيارات بعلامة اختيار، وزر إلغاء).
@@ -141,17 +140,17 @@ fun <T> ChoiceDialog(
     Dialog(onDismissRequest = onDismiss, properties = DialogProperties(usePlatformDefaultWidth = false)) {
         Card(Modifier.fillMaxWidth().padding(horizontal = 24.dp), shape = RoundedCornerShape(24.dp), colors = CardDefaults.cardColors(containerColor = DarkCard)) {
             Column(Modifier.padding(horizontal = 16.dp, vertical = 20.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-                IconCircle(icon, tint = GoldDark, bg = Color.White, size = 48.dp)
+                IconCircle(icon, tint = GoldDark, bg = MaterialTheme.colorScheme.surfaceContainerHigh, size = 48.dp)
                 Spacer(Modifier.height(10.dp))
-                Text(title, style = MaterialTheme.typography.titleMedium, color = Color.White, textAlign = TextAlign.Center)
+                Text(title, style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.onSurface, textAlign = TextAlign.Center)
                 Spacer(Modifier.height(12.dp))
                 if (searchHint != null) {
                     OutlinedTextField(
                         q, { q = it }, Modifier.fillMaxWidth(), singleLine = true, placeholder = { Text(searchHint, color = OnDarkMuted) },
                         shape = RoundedCornerShape(14.dp),
                         colors = OutlinedTextFieldDefaults.colors(
-                            focusedTextColor = Color.White, unfocusedTextColor = Color.White, cursorColor = Gold,
-                            focusedBorderColor = Teal, unfocusedBorderColor = Color.White.copy(alpha = 0.3f)
+                            focusedTextColor = MaterialTheme.colorScheme.onSurface, unfocusedTextColor = MaterialTheme.colorScheme.onSurface, cursorColor = Gold,
+                            focusedBorderColor = Teal, unfocusedBorderColor = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.3f)
                         )
                     )
                     Spacer(Modifier.height(8.dp))
@@ -167,7 +166,7 @@ fun <T> ChoiceDialog(
                                 .padding(horizontal = 12.dp, vertical = 12.dp),
                             verticalAlignment = Alignment.CenterVertically
                         ) {
-                            Text(label(o), Modifier.weight(1f), style = MaterialTheme.typography.bodyLarge, color = if (sel) Color.White else OnDarkMuted)
+                            Text(label(o), Modifier.weight(1f), style = MaterialTheme.typography.bodyLarge, color = if (sel) MaterialTheme.colorScheme.onSurface else OnDarkMuted)
                             if (sel) Icon(Icons.Filled.CheckCircle, null, tint = Gold)
                         }
                     }

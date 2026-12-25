@@ -44,6 +44,8 @@ import com.zapks.saltuk.domain.Prayer
 import com.zapks.saltuk.feature.Phase2Settings
 import com.zapks.saltuk.data.SavedCity
 import com.zapks.saltuk.domain.AppSettings
+import com.zapks.saltuk.domain.TimeFormat
+import com.zapks.saltuk.ui.chevronForward
 import com.zapks.saltuk.notify.AdhanTestRunner
 import com.zapks.saltuk.notify.SystemReadiness
 import com.zapks.saltuk.feature.adhan.AdhanManifest
@@ -92,10 +94,10 @@ internal fun DarkRow(
         Modifier.fillMaxWidth().then(if (onClick != null) Modifier.clickable(onClick = onClick) else Modifier).padding(vertical = 13.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
-        IconCircle(icon, bg = Color.White, size = 40.dp)
+        IconCircle(icon, bg = MaterialTheme.colorScheme.surfaceContainer, size = 40.dp)
         Spacer(Modifier.width(12.dp))
         Column(Modifier.weight(1f)) {
-            Text(title, style = MaterialTheme.typography.titleMedium, color = Color.White)
+            Text(title, style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.onSurface)
             if (sub != null) Text(sub, style = MaterialTheme.typography.bodySmall, color = OnDarkMuted)
         }
         if (trailing != null) trailing()
@@ -116,7 +118,7 @@ internal fun DarkRow(
             }
             if (onClick != null) {
                 Spacer(Modifier.width(4.dp))
-                Icon(Icons.AutoMirrored.Filled.KeyboardArrowLeft, null, tint = OnDarkMuted)
+                Icon(chevronForward(), null, tint = OnDarkMuted)
             }
         }
     }
@@ -140,6 +142,7 @@ fun SettingsScreen(
     var showTz by remember { mutableStateOf(false) }
     var showLang by remember { mutableStateOf(false) }
     var showDigits by remember { mutableStateOf(false) }
+    var showTimeFmt by remember { mutableStateOf(false) }
     var showHl by remember { mutableStateOf(false) }
     var showAngles by remember { mutableStateOf(false) }
     var showReady by remember { mutableStateOf(false) }
@@ -165,6 +168,17 @@ fun SettingsScreen(
                     sub = stringResource(R.string.set_digits_sub),
                     value = stringResource(if (DigitState.system == DigitSystem.EASTERN) R.string.set_digits_eastern else R.string.set_digits_western),
                     onClick = { showDigits = true })
+                HorizontalDivider(color = Color.White.copy(alpha = 0.12f))
+                DarkRow(Icons.Filled.AccessTime, stringResource(R.string.set_time_format),
+                    sub = stringResource(R.string.set_time_format_sub),
+                    value = ctx.getString(
+                        when (s.timeFormat) {
+                            TimeFormat.TWENTY_FOUR -> R.string.set_time_24
+                            TimeFormat.SYSTEM -> R.string.set_time_system
+                            TimeFormat.TWELVE -> R.string.set_time_12
+                        }
+                    ),
+                    onClick = { showTimeFmt = true })
                 HorizontalDivider(color = Color.White.copy(alpha = 0.12f))
                 DarkRow(Icons.Filled.Schedule, stringResource(R.string.set_timezone),
                     sub = stringResource(R.string.set_timezone_sub),
@@ -274,6 +288,24 @@ fun SettingsScreen(
                 if (s.language != code) vm.set(SettingsRepository.KEY_LANG, code) { (ctx as? Activity)?.recreate() }
             },
             onDismiss = { showLang = false }
+        )
+    }
+    if (showTimeFmt) {
+        val formats = listOf(TimeFormat.TWELVE, TimeFormat.TWENTY_FOUR, TimeFormat.SYSTEM)
+        ChoiceDialog(
+            Icons.Filled.AccessTime, stringResource(R.string.set_time_format), formats,
+            {
+                ctx.getString(
+                    when (it) {
+                        TimeFormat.TWENTY_FOUR -> R.string.set_time_24
+                        TimeFormat.SYSTEM -> R.string.set_time_system
+                        TimeFormat.TWELVE -> R.string.set_time_12
+                    }
+                )
+            },
+            { s.timeFormat == it },
+            onPick = { f -> showTimeFmt = false; vm.set(TimeFormat.PREF_KEY, f.key) },
+            onDismiss = { showTimeFmt = false }
         )
     }
     if (showDigits) {

@@ -100,12 +100,12 @@ fun StartupUpdateCheck() {
             colors = CardDefaults.cardColors(containerColor = DarkCard)
         ) {
             Column(Modifier.padding(20.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-                IconCircle(Icons.Filled.SystemUpdate, tint = GoldDark, bg = Color.White, size = 56.dp)
+                IconCircle(Icons.Filled.SystemUpdate, tint = GoldDark, bg = MaterialTheme.colorScheme.surfaceContainerHigh, size = 56.dp)
                 Spacer(Modifier.height(12.dp))
                 when (st) {
                     is DlgState.Available -> {
                         Text(stringResource(R.string.upd_available, st.info.version.localDigits(ar)),
-                            style = MaterialTheme.typography.titleMedium, color = Color.White, textAlign = TextAlign.Center)
+                            style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.onSurface, textAlign = TextAlign.Center)
                         if (st.info.notes.isNotBlank()) {
                             Spacer(Modifier.height(8.dp))
                             Column(Modifier.heightIn(max = 160.dp).verticalScroll(rememberScrollState())) {
@@ -119,12 +119,12 @@ fun StartupUpdateCheck() {
                     }
                     is DlgState.Downloading -> {
                         Text(stringResource(R.string.upd_downloading, "${(st.progress * 100).toInt()}%".localDigits(ar)),
-                            style = MaterialTheme.typography.titleMedium, color = Color.White)
+                            style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.onSurface)
                         Spacer(Modifier.height(12.dp))
-                        LinearProgressIndicator(progress = { st.progress }, Modifier.fillMaxWidth(), color = Gold, trackColor = Color.White.copy(alpha = 0.15f))
+                        LinearProgressIndicator(progress = { st.progress }, Modifier.fillMaxWidth(), color = Gold, trackColor = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.15f))
                     }
                     is DlgState.Ready -> {
-                        Text(stringResource(R.string.upd_install), style = MaterialTheme.typography.titleMedium, color = Color.White)
+                        Text(stringResource(R.string.upd_install), style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.onSurface)
                         if (needInstallPermission) {
                             Spacer(Modifier.height(6.dp))
                             Text(stringResource(R.string.upd_allow_install), style = MaterialTheme.typography.bodySmall, color = GoldLight, textAlign = TextAlign.Center)
@@ -135,7 +135,7 @@ fun StartupUpdateCheck() {
                         TextButton(onClick = { state = null }) { Text(stringResource(R.string.dlg_later), color = OnDarkMuted) }
                     }
                     DlgState.Error -> {
-                        Text(stringResource(R.string.upd_error), style = MaterialTheme.typography.bodyMedium, color = Color.White, textAlign = TextAlign.Center)
+                        Text(stringResource(R.string.upd_error), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurface, textAlign = TextAlign.Center)
                         Spacer(Modifier.height(16.dp))
                         PrimaryButton(stringResource(R.string.err_retry), Icons.Filled.Refresh, onClick = {
                             state = null

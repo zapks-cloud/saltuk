@@ -42,7 +42,7 @@ private fun EmptyState(text: String, action: String? = null, onAction: (() -> Un
 
 @Composable
 private fun StatCard(label: String, value: String, modifier: Modifier) {
-    Surface(modifier, shape = RoundedCornerShape(20.dp), color = Color.White, border = BorderStroke(1.dp, OutlineVariant)) {
+    Surface(modifier, shape = RoundedCornerShape(20.dp), color = MaterialTheme.colorScheme.surfaceContainer, border = BorderStroke(1.dp, OutlineVariant)) {
         Column(Modifier.padding(16.dp)) {
             Text(value, style = MaterialTheme.typography.headlineSmall, color = Primary)
             Text(label, style = MaterialTheme.typography.labelMedium, color = OnSurfaceVariant)
@@ -69,7 +69,7 @@ fun QaCategoriesScreen(onSearch: () -> Unit, onBookmarks: () -> Unit, onCategory
             item {
                 Surface(
                     Modifier.fillMaxWidth().padding(Spacing.page).heightIn(min = 52.dp).clickable(role = androidx.compose.ui.semantics.Role.Button, onClick = onSearch).testTag("qa_search_field"),
-                    shape = CircleShape, color = Color.White, border = BorderStroke(1.dp, OutlineVariant)
+                    shape = CircleShape, color = MaterialTheme.colorScheme.surfaceContainer, border = BorderStroke(1.dp, OutlineVariant)
                 ) {
                     Row(Modifier.padding(horizontal = Spacing.page), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                         Icon(Icons.Filled.Search, null, tint = Outline)
@@ -96,7 +96,7 @@ private fun CategoryRow(node: CategoryNode, ar: Boolean, onCategory: (String) ->
     Column(Modifier.padding(start = (16 + depth * 16).dp, end = 16.dp, top = 6.dp)) {
         Surface(
             Modifier.fillMaxWidth().heightIn(min = 56.dp).clickable { if (hasKids) open = !open else onCategory(node.cat.id) },
-            shape = RoundedCornerShape(16.dp), color = Color.White, border = BorderStroke(1.dp, OutlineVariant)
+            shape = RoundedCornerShape(16.dp), color = MaterialTheme.colorScheme.surfaceContainer, border = BorderStroke(1.dp, OutlineVariant)
         ) {
             Row(Modifier.padding(horizontal = Spacing.page), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                 Text(categoryTitle(node.cat, ar), Modifier.weight(1f), style = contentStyle(MaterialTheme.typography.titleMedium), color = OnSurface)
@@ -184,7 +184,7 @@ fun QaCategoryScreen(onBack: () -> Unit, onSearch: () -> Unit, onQuestion: (Stri
 }
 
 @Composable
-private fun TextCard(label: String, picked: PickedText, ar: Boolean, modifier: Modifier = Modifier, container: Color = Color.White) {
+private fun TextCard(label: String, picked: PickedText, ar: Boolean, modifier: Modifier = Modifier, container: Color = MaterialTheme.colorScheme.surfaceContainer) {
     Surface(modifier.fillMaxWidth(), shape = RoundedCornerShape(20.dp), color = container, border = BorderStroke(1.dp, OutlineVariant)) {
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
             Text(label, style = MaterialTheme.typography.labelMedium, color = Primary)
@@ -280,7 +280,7 @@ private fun AnswerCard(title: String, main: PickedText?, lead: PickedText?, sour
     val src = parseSource(sourceReference)
     val ctx = LocalContext.current
     if (main == null && lead == null && sourceTitle.isBlank() && src.text.isBlank() && src.httpsUrl == null) return
-    Surface(Modifier.fillMaxWidth(), shape = RoundedCornerShape(20.dp), color = Color.White, border = BorderStroke(1.dp, OutlineVariant)) {
+    Surface(Modifier.fillMaxWidth(), shape = RoundedCornerShape(20.dp), color = MaterialTheme.colorScheme.surfaceContainer, border = BorderStroke(1.dp, OutlineVariant)) {
         Column(Modifier.padding(Spacing.l), verticalArrangement = Arrangement.spacedBy(Spacing.s)) {
             Text(title, style = MaterialTheme.typography.titleMedium, color = AccessibleTeal)
             if (lead != null) Text(lead.text, style = contentStyle(MaterialTheme.typography.titleSmall), color = OnSurface)
