@@ -159,4 +159,8 @@
     <string name="qibla_no_city">اختر مدينتك أولاً لحساب اتجاه القبلة.</string>
     <string name="qibla_north">الشمال</string>
     <string name="qibla_arrow">سهم القبلة</string>
+    <string name="mode_adhan">أذان</string>
+    <string name="mode_sound">إشعار بصوت</string>
+    <string name="mode_silent">إشعار صامت</string>
+    <string name="mode_off">بدون</string>
 </resources>

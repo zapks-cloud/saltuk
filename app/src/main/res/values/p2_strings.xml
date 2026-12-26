@@ -147,4 +147,8 @@
     <string name="qibla_no_city">Choose your city first to compute the Qibla direction.</string>
     <string name="qibla_north">North</string>
     <string name="qibla_arrow">Qibla arrow</string>
+    <string name="mode_adhan">Adhan</string>
+    <string name="mode_sound">Notification with sound</string>
+    <string name="mode_silent">Silent notification</string>
+    <string name="mode_off">Off</string>
 </resources>

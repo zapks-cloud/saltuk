@@ -171,30 +171,50 @@ fun AdhanSettingsScreen(onBack: () -> Unit, vm: SettingsViewModel = hiltViewMode
                 val name = NotificationHelper.prayerName(ctx, p)
                 val a = st.alerts.getValue(p)
                 val adhanOn = p2.adhanIds.containsKey(p)
+                // اختيار واحد لكل صلاة بدل ثلاثة أزرار متداخلة، ويكتب على نفس مفاتيح التخزين
+                // القديمة فلا تتغير سلوكيات المنبّه والأذان ولا يحتاج المستخدم إلى ترحيل.
+                val mode = when {
+                    adhanOn -> MODE_ADHAN
+                    a.enabled && a.type == AlertType.SILENT -> MODE_SILENT
+                    a.enabled -> MODE_SOUND
+                    else -> MODE_OFF
+                }
                 SectionLabel(stringResource(R.string.adhan_section_fmt, name))
                 DarkCard {
-                    ToggleRow(stringResource(R.string.adhan_alert_enable), null, a.enabled) { vm.set("n_${p.name}_on", if (it) "1" else "0") }
-                    if (a.enabled) {
-                        Cap(stringResource(R.string.notif_type))
-                        DarkChips(alertTypes(ctx), a.type.name) { vm.set("n_${p.name}_type", it) }
-                        if (p != Prayer.SUNRISE) {
-                            HorizontalDivider(Modifier.padding(top = 8.dp), color = Color.White.copy(alpha = 0.12f))
-                            ToggleRow(stringResource(R.string.adhan_enable), null, adhanOn) { v ->
-                                vm.set(Phase2Settings.adhanKey(p), if (v) current else "")
-                                if (v && !isIgnoringBatteryOptimizations(ctx)) scope.launch {
-                                    if (vm.rawPrefsNow()[SettingsRepository.KEY_BATT_ASKED] != "1") { vm.set(SettingsRepository.KEY_BATT_ASKED, "1"); showBatt = true }
+                    DarkChips(alertModes(p), mode) { v ->
+                        when (v) {
+                            MODE_ADHAN -> {
+                                vm.set("n_${p.name}_on", "1")
+                                vm.set("n_${p.name}_type", AlertType.SOUND.name)
+                                vm.set(Phase2Settings.adhanKey(p), p2.adhanIds[p] ?: current)
+                                if (!isIgnoringBatteryOptimizations(ctx)) scope.launch {
+                                    if (vm.rawPrefsNow()[SettingsRepository.KEY_BATT_ASKED] != "1") {
+                                        vm.set(SettingsRepository.KEY_BATT_ASKED, "1"); showBatt = true
+                                    }
                                 }
                             }
-                            if (adhanOn) {
-                                HorizontalDivider(color = Color.White.copy(alpha = 0.12f))
-                                PickRow(stringResource(R.string.adhan_sound_for, name), title(p2.adhanIds[p] ?: current)) { pick = p }
+                            MODE_SOUND -> {
+                                vm.set(Phase2Settings.adhanKey(p), "")
+                                vm.set("n_${p.name}_on", "1"); vm.set("n_${p.name}_type", AlertType.SOUND.name)
                             }
-                            if (p == Prayer.DHUHR) {
-                                HorizontalDivider(color = Color.White.copy(alpha = 0.12f))
-                                ToggleRow(stringResource(R.string.adhan_friday), stringResource(R.string.adhan_friday_sub), p2.adhanFriday) {
-                                    vm.set(Phase2Settings.K_ADHAN_FRIDAY, if (it) "1" else "0")
-                                }
+                            MODE_SILENT -> {
+                                vm.set(Phase2Settings.adhanKey(p), "")
+                                vm.set("n_${p.name}_on", "1"); vm.set("n_${p.name}_type", AlertType.SILENT.name)
                             }
+                            else -> {
+                                vm.set(Phase2Settings.adhanKey(p), "")
+                                vm.set("n_${p.name}_on", "0")
+                            }
+                        }
+                    }
+                    if (mode == MODE_ADHAN) {
+                        HorizontalDivider(color = Color.White.copy(alpha = 0.12f))
+                        PickRow(stringResource(R.string.adhan_sound_for, name), title(p2.adhanIds[p] ?: current)) { pick = p }
+                    }
+                    if (p == Prayer.DHUHR) {
+                        HorizontalDivider(color = Color.White.copy(alpha = 0.12f))
+                        ToggleRow(stringResource(R.string.adhan_friday), stringResource(R.string.adhan_friday_sub), p2.adhanFriday) {
+                            vm.set(Phase2Settings.K_ADHAN_FRIDAY, if (it) "1" else "0")
                         }
                     }
                 }
@@ -232,6 +252,20 @@ fun AdhanSettingsScreen(onBack: () -> Unit, vm: SettingsViewModel = hiltViewMode
             onDismiss = { pick = null }
         )
     }
+}
+
+/** أوضاع التنبيه الأربعة لكل صلاة: أذان، إشعار بصوت، إشعار صامت، بدون. */
+private const val MODE_ADHAN = "adhan"
+private const val MODE_SOUND = "sound"
+private const val MODE_SILENT = "silent"
+private const val MODE_OFF = "off"
+
+@Composable
+private fun alertModes(p: Prayer): List<Pair<String, String>> {
+    val modes = mutableListOf(MODE_SOUND to stringResource(R.string.mode_sound), MODE_SILENT to stringResource(R.string.mode_silent), MODE_OFF to stringResource(R.string.mode_off))
+    // الشروق ليس صلاة: لا أذان له
+    if (p != Prayer.SUNRISE) modes.add(0, MODE_ADHAN to stringResource(R.string.mode_adhan))
+    return modes
 }
 
 /** صفحة «تنبيه بقرب موعد الأذان»: نوع التنبيه، ثم لكل صلاة مفتاح تشغيل ووقت التنبيه بالدقائق. */
