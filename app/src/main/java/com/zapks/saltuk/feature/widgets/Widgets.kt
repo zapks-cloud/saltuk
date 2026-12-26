@@ -144,6 +144,9 @@ class ClockWidget : GlanceAppWidget() {
                 val rv = RemoteViews(ctx.packageName, R.layout.widget_clock_text).apply {
                     setTextViewText(R.id.widget_date, fitDate(ctx, snap.dateText, snap.dateTextFull))
                     setTextViewText(R.id.widget_city, snap.city)
+                    // الساعة تتبع إعداد التطبيق (12/24) لا إعداد النظام وحده
+                    setCharSequence(R.id.widget_clock, "setFormat24Hour", "HH:mm")
+                    setCharSequence(R.id.widget_clock, "setFormat12Hour", if (com.zapks.saltuk.ui.TimeFormatState.use24) "HH:mm" else "h:mm a")
                 }
                 Box(
                     GlanceModifier.fillMaxSize().background(Surface).then(open(ctx)),

@@ -55,6 +55,10 @@ object WidgetData {
         val repo = EntryPointAccessors.fromApplication(base.applicationContext, WidgetEntry::class.java).repo()
         val city = repo.currentCity() ?: return null
         val s = repo.settings.first()
+        // الودجت قد يُحدَّث بلا تشغيل الشاشة: نضبط نظام الساعة من الإعداد نفسه
+        val ar = s.language == "ar"
+        com.zapks.saltuk.ui.TimeFormatState.use24 = s.timeFormat == com.zapks.saltuk.domain.TimeFormat.TWENTY_FOUR ||
+            (s.timeFormat == com.zapks.saltuk.domain.TimeFormat.SYSTEM && android.text.format.DateFormat.is24HourFormat(base))
         val now = ZonedDateTime.now()
         val z = PrayerCalculator.zone(s, city)
         val today = PrayerCalculator.compute(city, s, now.withZoneSameInstant(z).toLocalDate())
@@ -67,15 +71,15 @@ object WidgetData {
         val activeOrdinal = AdhanNow.active(base)?.let { name -> order.indexOfFirst { it.name == name } }?.takeIf { it >= 0 }
         val hl = WidgetLogic.highlightIndex(todayTimes, nowZ, activeOrdinal)
         return WidgetSnapshot(
-            city = city.nameAr.takeIf { s.language == "ar" } ?: city.name,
-            nextName = NotificationHelper.prayerName(ctx, np), nextTime = nt.format(fmt), nextAtMs = nt.toInstant().toEpochMilli(),
-            today = order.map { PrayerLine(NotificationHelper.prayerName(ctx, it), today.times.getValue(it).format(fmt)) },
+            city = city.nameAr.takeIf { ar } ?: city.name,
+            nextName = NotificationHelper.prayerName(ctx, np), nextTime = com.zapks.saltuk.ui.formatTime(nt, ar), nextAtMs = nt.toInstant().toEpochMilli(),
+            today = order.map { PrayerLine(NotificationHelper.prayerName(ctx, it), com.zapks.saltuk.ui.formatTime(today.times.getValue(it), ar)) },
             allTimes = (today.times.values + tomorrow.times.values).toList(),
             highlightIndex = hl,
             adhanNow = activeOrdinal != null,
             highlightAtMs = todayTimes[hl].toInstant().toEpochMilli(),
-            dateText = widgetDate(now.withZoneSameInstant(z).toLocalDate(), s.language == "ar", false),
-            dateTextFull = widgetDate(now.withZoneSameInstant(z).toLocalDate(), s.language == "ar", true)
+            dateText = widgetDate(now.withZoneSameInstant(z).toLocalDate(), ar, false),
+            dateTextFull = widgetDate(now.withZoneSameInstant(z).toLocalDate(), ar, true)
         )
     }
 }
