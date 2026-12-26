@@ -146,7 +146,7 @@ fun QaSearchScreen(onBack: () -> Unit, onQuestion: (String) -> Unit, onCategory:
                     trailingIcon = { if (q.isNotEmpty()) IconButton(onClick = { vm.setQuery("") }) { Icon(Icons.Filled.Close, stringResource(R.string.qa_clear)) } }
                 )
             }
-            if (rows.isNotEmpty()) item { MadhabFilterRow(st.madhab, vm::setMadhab); Spacer(Modifier.height(8.dp)) }
+            item { MadhabFilterRow(st.madhab, vm::setMadhab); Spacer(Modifier.height(8.dp)) }
             if (!st.searched) {
                 items(st.tree, key = { it.cat.id }) { CategoryRow(it, ar, onCategory) }
             } else if (st.results.isEmpty()) {
@@ -347,7 +347,8 @@ fun QaBookmarksScreen(onBack: () -> Unit, onSearch: () -> Unit, onQuestion: (Str
     Scaffold(topBar = { SaltukTopBar(stringResource(R.string.qa_bookmarks_title), onBack) }, containerColor = Surface) { pad ->
         LazyColumn(Modifier.padding(pad).fillMaxSize(), contentPadding = PaddingValues(bottom = 24.dp)) {
             if (st.sample) item { SampleBanner() }
-            item { MadhabFilterRow(st.madhab, vm::setMadhab); Spacer(Modifier.height(8.dp)) }
+            // لا مرشّحات مذهب حين لا توجد أسئلة محفوظة
+            if (rows.isNotEmpty()) item { MadhabFilterRow(st.madhab, vm::setMadhab); Spacer(Modifier.height(8.dp)) }
             if (rows.isEmpty()) item {
                 EmptyState(
                     stringResource(R.string.qa_bookmarks_empty),
