@@ -51,6 +51,7 @@ fun AboutScreen(onBack: () -> Unit) {
     val ctx = LocalContext.current
     val ar = isArabic()
     var showPrivacy by remember { mutableStateOf(false) }
+    var showSources by remember { mutableStateOf(false) }
     // سياسة الخصوصية مضمّنة في التطبيق: تُقرأ دون إنترنت
     val privacyText = remember {
         runCatching { ctx.assets.open("privacy.md").bufferedReader().use { it.readText() } }.getOrDefault("")
@@ -66,20 +67,17 @@ fun AboutScreen(onBack: () -> Unit) {
                 Text(stringResource(R.string.about_version, BuildConfig.VERSION_NAME.localDigits(ar)), Modifier.padding(horizontal = 12.dp, vertical = 3.dp), style = MaterialTheme.typography.labelMedium, color = DarkCard)
             }
             Text(stringResource(R.string.about_desc), Modifier.padding(vertical = 12.dp), textAlign = TextAlign.Center, style = MaterialTheme.typography.bodyMedium, color = MutedText)
-            SoftCard {
-                Text(stringResource(R.string.about_sources), style = MaterialTheme.typography.titleLarge, color = InkText)
-                Spacer(Modifier.height(8.dp))
-                Text(stringResource(R.string.about_adhan_title), style = MaterialTheme.typography.titleMedium, color = InkText)
-                Text(stringResource(R.string.about_adhan_body), style = MaterialTheme.typography.bodyMedium, color = MutedText)
-                HorizontalDivider(Modifier.padding(vertical = 10.dp), color = MintLine)
-                Text(stringResource(R.string.about_geonames_title), style = MaterialTheme.typography.titleMedium, color = InkText)
-                Text(stringResource(R.string.about_geonames_body), style = MaterialTheme.typography.bodyMedium, color = MutedText)
-                HorizontalDivider(Modifier.padding(vertical = 10.dp), color = MintLine)
-                Text(stringResource(R.string.about_audio_title), style = MaterialTheme.typography.titleMedium, color = InkText)
-                Text(stringResource(R.string.about_audio_body), style = MaterialTheme.typography.bodyMedium, color = MutedText)
-                HorizontalDivider(Modifier.padding(vertical = 10.dp), color = MintLine)
-                Text(stringResource(R.string.about_design_title), style = MaterialTheme.typography.titleMedium, color = InkText)
-                Text(stringResource(R.string.about_design_body), style = MaterialTheme.typography.bodyMedium, color = MutedText)
+            // الاعتمادات الطويلة في صفحة مستقلة، وبقيت بطاقة قصيرة تشير إليها
+            SoftCard(Modifier.clickable { showSources = true }) {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    IconCircle(Icons.Filled.LibraryBooks)
+                    Spacer(Modifier.width(12.dp))
+                    Column(Modifier.weight(1f)) {
+                        Text(stringResource(R.string.about_sources_row), style = MaterialTheme.typography.titleMedium, color = InkText)
+                        Text(stringResource(R.string.about_sources_sub), style = MaterialTheme.typography.bodySmall, color = MutedText)
+                    }
+                    Icon(chevronForward(), null, tint = MutedText)
+                }
             }
             Spacer(Modifier.height(10.dp))
             // حالة التراخيص: نذكرها كما هي، وغير المؤكد يُعرض للمراجعة بدل ادعاء إذن
@@ -125,6 +123,42 @@ fun AboutScreen(onBack: () -> Unit) {
                 }
             }
             Text(stringResource(R.string.about_footer), Modifier.padding(top = 20.dp), style = MaterialTheme.typography.bodySmall, color = MutedText, textAlign = TextAlign.Center)
+        }
+    }
+    if (showSources) {
+        androidx.compose.ui.window.Dialog(
+            onDismissRequest = { showSources = false },
+            properties = androidx.compose.ui.window.DialogProperties(usePlatformDefaultWidth = false)
+        ) {
+            Card(
+                Modifier.fillMaxWidth().padding(horizontal = 20.dp).heightIn(max = 600.dp),
+                shape = RoundedCornerShape(22.dp), colors = CardDefaults.cardColors(containerColor = MintCard)
+            ) {
+                Column(Modifier.padding(16.dp).verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                    Text(stringResource(R.string.about_sources_row), style = MaterialTheme.typography.titleLarge, color = InkText)
+                    Text(stringResource(R.string.about_adhan_title), style = MaterialTheme.typography.titleMedium, color = InkText)
+                    Text(stringResource(R.string.about_adhan_body), style = MaterialTheme.typography.bodyMedium, color = MutedText)
+                    Text(stringResource(R.string.about_geonames_title), style = MaterialTheme.typography.titleMedium, color = InkText)
+                    Text(stringResource(R.string.about_geonames_body), style = MaterialTheme.typography.bodyMedium, color = MutedText)
+                    Text(stringResource(R.string.about_audio_title), style = MaterialTheme.typography.titleMedium, color = InkText)
+                    Text(stringResource(R.string.about_audio_body), style = MaterialTheme.typography.bodyMedium, color = MutedText)
+                    Text(stringResource(R.string.about_design_title), style = MaterialTheme.typography.titleMedium, color = InkText)
+                    Text(stringResource(R.string.about_design_body), style = MaterialTheme.typography.bodyMedium, color = MutedText)
+                    HorizontalDivider(color = MintLine)
+                    Text(stringResource(R.string.about_oss_title), style = MaterialTheme.typography.titleMedium, color = InkText)
+                    licences().forEach { l ->
+                        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                            Text(l.title, Modifier.weight(1f), style = MaterialTheme.typography.bodyMedium, color = InkText)
+                            Surface(shape = CircleShape, color = MintSoft) {
+                                Text(l.kind, Modifier.padding(horizontal = 8.dp, vertical = 2.dp), style = MaterialTheme.typography.labelSmall, color = InkText)
+                            }
+                        }
+                    }
+                }
+                Row(Modifier.fillMaxWidth().padding(horizontal = 8.dp, vertical = 4.dp), horizontalArrangement = Arrangement.End) {
+                    TextButton(onClick = { showSources = false }) { Text(stringResource(R.string.common_close), color = MutedText) }
+                }
+            }
         }
     }
     if (showPrivacy) {
@@ -213,6 +247,22 @@ fun PermissionsScreen(onBack: () -> Unit, vm: SettingsViewModel = hiltViewModel(
         }
     }
 }
+
+private data class Licence(val title: String, val kind: String)
+
+/** تراخيص المكتبات المستخدمة فعلاً في التطبيق. */
+@Composable
+private fun licences(): List<Licence> = listOf(
+    Licence(stringResource(R.string.lic_adhan), "MIT"),
+    Licence("AndroidX / Jetpack Compose", "Apache-2.0"),
+    Licence("Kotlin / kotlinx.coroutines", "Apache-2.0"),
+    Licence("Room", "Apache-2.0"),
+    Licence("Hilt / Dagger", "Apache-2.0"),
+    Licence("Glance (الودجات)", "Apache-2.0"),
+    Licence(stringResource(R.string.lic_geonames), "CC BY 4.0"),
+    Licence(stringResource(R.string.lic_design), "CC BY 4.0"),
+    Licence(stringResource(R.string.lic_audio), "CC0")
+)
 
 /** سطر إجراء في «عن التطبيق»: أيقونة ونص وسهم */
 @Composable

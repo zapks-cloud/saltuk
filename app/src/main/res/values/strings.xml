@@ -283,4 +283,11 @@
     <string name="upd_verifying">Verifying the file…</string>
     <string name="upd_cancel">Cancel download</string>
     <string name="upd_last_check">Last check: %1$s</string>
+    <string name="about_sources_row">Sources and licences</string>
+    <string name="about_sources_sub">Libraries and works used, with their licences</string>
+    <string name="about_oss_title">Open-source libraries</string>
+    <string name="lic_adhan">Adhan prayer-time library</string>
+    <string name="lic_geonames">City data (GeoNames)</string>
+    <string name="lic_design">UI design (Islamic Provider)</string>
+    <string name="lic_audio">Audio recordings (Wikimedia Commons)</string>
 </resources>

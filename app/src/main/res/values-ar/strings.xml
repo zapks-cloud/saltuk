@@ -283,4 +283,11 @@
     <string name="upd_verifying">جارٍ التحقق من الملف…</string>
     <string name="upd_cancel">إلغاء التنزيل</string>
     <string name="upd_last_check">آخر فحص: %1$s</string>
+    <string name="about_sources_row">المصادر والتراخيص</string>
+    <string name="about_sources_sub">المكتبات والأعمال المستخدمة ورخصها</string>
+    <string name="about_oss_title">مكتبات مفتوحة المصدر</string>
+    <string name="lic_adhan">مكتبة Adhan لحساب المواقيت</string>
+    <string name="lic_geonames">بيانات المدن (GeoNames)</string>
+    <string name="lic_design">تصميم الواجهة (Islamic Provider)</string>
+    <string name="lic_audio">التسجيلات الصوتية (ويكيميديا كومنز)</string>
 </resources>
