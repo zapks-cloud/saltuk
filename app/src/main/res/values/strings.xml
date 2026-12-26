@@ -233,4 +233,5 @@
         <item>Status bar icons are visible on every screen</item>
         <item>Choose a 12-hour or 24-hour clock</item>
     </string-array>
+    <string name="notif_text_sunrise">It is sunrise now</string>
 </resources>

@@ -46,8 +46,12 @@ object NotificationHelper {
             ContextCompat.checkSelfPermission(ctx, Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED
         ) return
         val name = prayerName(ctx, prayer)
-        val text = if (advance > 0) ctx.getString(R.string.notif_text_before, advance, name)
-        else ctx.getString(R.string.notif_text_now, name)
+        // الشروق ليس صلاة: نص الإشعار لا يقول «صلاة الشروق»
+        val text = when {
+            prayer == Prayer.SUNRISE -> ctx.getString(R.string.notif_text_sunrise)
+            advance > 0 -> ctx.getString(R.string.notif_text_before, advance, name)
+            else -> ctx.getString(R.string.notif_text_now, name)
+        }
         val open = android.app.PendingIntent.getActivity(
             ctx, 0, android.content.Intent(ctx, MainActivity::class.java),
             android.app.PendingIntent.FLAG_IMMUTABLE or android.app.PendingIntent.FLAG_UPDATE_CURRENT

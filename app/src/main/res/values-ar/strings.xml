@@ -233,4 +233,5 @@
         <item>أيقونات شريط الحالة ظاهرة في كل الشاشات</item>
         <item>اختيار صيغة الوقت: 12 أو 24 ساعة</item>
     </string-array>
+    <string name="notif_text_sunrise">حان الآن موعد الشروق</string>
 </resources>

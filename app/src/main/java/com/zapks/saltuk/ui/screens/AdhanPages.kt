@@ -6,6 +6,8 @@ import android.net.Uri
 import android.os.Build
 import android.provider.Settings
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
@@ -158,7 +160,12 @@ fun AdhanSettingsScreen(onBack: () -> Unit, vm: SettingsViewModel = hiltViewMode
                 Slider(
                     value = vol, onValueChange = { vol = Math.round(it / 5f) * 5f }, valueRange = 10f..100f, steps = 17,
                     onValueChangeFinished = { vm.set(Phase2Settings.K_ADHAN_VOL, vol.toInt().toString()) },
-                    colors = SliderDefaults.colors(thumbColor = Gold, activeTrackColor = Teal, inactiveTrackColor = Color.White.copy(alpha = 0.2f))
+                    modifier = Modifier.fillMaxWidth().padding(horizontal = 6.dp),
+                    thumb = {
+                        // مقبض واضح: دائرة ذهبية بإطار داكن بدل الخط الرفيع الذي كان يُقتطع
+                        Box(Modifier.size(22.dp).background(Gold, CircleShape).border(2.dp, AppBgDeep, CircleShape))
+                    },
+                    colors = SliderDefaults.colors(activeTrackColor = Teal, inactiveTrackColor = Color.White.copy(alpha = 0.2f))
                 )
                 if (adhans.isNotEmpty()) {
                     SecondaryButton(
@@ -184,7 +191,8 @@ fun AdhanSettingsScreen(onBack: () -> Unit, vm: SettingsViewModel = hiltViewMode
                     a.enabled -> MODE_SOUND
                     else -> MODE_OFF
                 }
-                SectionLabel(stringResource(R.string.adhan_section_fmt, name))
+                // «الشروق» ليس صلاة، فلا يُسبق بكلمة صلاة
+                SectionLabel(if (p == Prayer.SUNRISE) name else stringResource(R.string.adhan_section_fmt, name))
                 DarkCard {
                     DarkChips(alertModes(p), mode) { v ->
                         when (v) {
@@ -297,7 +305,7 @@ fun ReminderSettingsScreen(onBack: () -> Unit, vm: SettingsViewModel = hiltViewM
             DarkCard { PickRow(stringResource(R.string.rem_sound), typeName(s.reminderType)) { pickType = true } }
             FIVE.forEach { p ->
                 val r = s.reminders.getValue(p)
-                SectionLabel(stringResource(R.string.adhan_section_fmt, NotificationHelper.prayerName(ctx, p)))
+                SectionLabel(if (p == Prayer.SUNRISE) NotificationHelper.prayerName(ctx, p) else stringResource(R.string.adhan_section_fmt, NotificationHelper.prayerName(ctx, p)))
                 DarkCard {
                     ToggleRow(stringResource(R.string.rem_enable), null, r.on) { vm.set("rem_${p.name}_on", if (it) "1" else "0") }
                     if (r.on) {
