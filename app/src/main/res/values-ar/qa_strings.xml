@@ -78,4 +78,7 @@
         <item quantity="many">%1$d سؤالاً · %2$s تصنيفات</item>
         <item quantity="other">%1$d سؤال · %2$s تصنيفات</item>
     </plurals>
+    <string name="qa_no_results_for">لا توجد نتائج لـ «%1$s»</string>
+    <string name="qa_clear_search">امسح البحث</string>
+    <string name="qa_bookmarks_empty_hint">اضغط رمز الحفظ على أي سؤال ليظهر هنا</string>
 </resources>

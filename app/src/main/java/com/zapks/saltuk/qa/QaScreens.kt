@@ -21,6 +21,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.platform.testTag
@@ -32,10 +33,17 @@ import com.zapks.saltuk.ui.*
 import com.zapks.saltuk.ui.theme.*
 
 @Composable
-private fun EmptyState(text: String, action: String? = null, onAction: (() -> Unit)? = null) {
+private fun EmptyState(
+    text: String,
+    action: String? = null,
+    onAction: (() -> Unit)? = null,
+    hint: String? = null,
+    icon: androidx.compose.ui.graphics.vector.ImageVector = Icons.Filled.SearchOff
+) {
     Column(Modifier.fillMaxWidth().padding(32.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        Icon(Icons.Filled.SearchOff, null, tint = Outline, modifier = Modifier.size(48.dp))
-        Text(text, style = MaterialTheme.typography.bodyLarge, color = OnSurfaceVariant)
+        Icon(icon, null, tint = Outline, modifier = Modifier.size(48.dp))
+        Text(text, style = MaterialTheme.typography.bodyLarge, color = OnSurfaceVariant, textAlign = TextAlign.Center)
+        if (hint != null) Text(hint, style = MaterialTheme.typography.bodyMedium, color = MutedText, textAlign = TextAlign.Center)
         if (action != null && onAction != null) SecondaryButton(action, onClick = onAction)
     }
 }
@@ -138,11 +146,17 @@ fun QaSearchScreen(onBack: () -> Unit, onQuestion: (String) -> Unit, onCategory:
                     trailingIcon = { if (q.isNotEmpty()) IconButton(onClick = { vm.setQuery("") }) { Icon(Icons.Filled.Close, stringResource(R.string.qa_clear)) } }
                 )
             }
-            item { MadhabFilterRow(st.madhab, vm::setMadhab); Spacer(Modifier.height(8.dp)) }
+            if (rows.isNotEmpty()) item { MadhabFilterRow(st.madhab, vm::setMadhab); Spacer(Modifier.height(8.dp)) }
             if (!st.searched) {
                 items(st.tree, key = { it.cat.id }) { CategoryRow(it, ar, onCategory) }
             } else if (st.results.isEmpty()) {
-                item { EmptyState(stringResource(R.string.qa_no_results), stringResource(R.string.qa_browse)) { vm.setQuery("") } }
+                item {
+                    // حالة «لا نتائج» تذكر نص البحث وتقترح مسحه
+                    EmptyState(
+                        stringResource(R.string.qa_no_results_for, q.ifBlank { st.query }),
+                        stringResource(R.string.qa_clear_search), { vm.setQuery("") }
+                    )
+                }
             } else {
                 item { Text(com.zapks.saltuk.ui.digits(stringResource(R.string.qa_results_count, st.results.size)), Modifier.padding(horizontal = Spacing.page, vertical = 4.dp), style = MaterialTheme.typography.labelMedium, color = OnSurfaceVariant) }
                 items(st.results, key = { it.id }) { r -> QuestionCard(r, st.titles, ar, null, null, { onQuestion(r.id) }) }
@@ -334,7 +348,14 @@ fun QaBookmarksScreen(onBack: () -> Unit, onSearch: () -> Unit, onQuestion: (Str
         LazyColumn(Modifier.padding(pad).fillMaxSize(), contentPadding = PaddingValues(bottom = 24.dp)) {
             if (st.sample) item { SampleBanner() }
             item { MadhabFilterRow(st.madhab, vm::setMadhab); Spacer(Modifier.height(8.dp)) }
-            if (rows.isEmpty()) item { EmptyState(stringResource(R.string.qa_bookmarks_empty), stringResource(R.string.qa_search_title), onSearch) }
+            if (rows.isEmpty()) item {
+                EmptyState(
+                    stringResource(R.string.qa_bookmarks_empty),
+                    stringResource(R.string.qa_browse), onSearch,
+                    hint = stringResource(R.string.qa_bookmarks_empty_hint),
+                    icon = Icons.Filled.BookmarkBorder
+                )
+            }
             items(rows, key = { it.q.id }) { r ->
                 QuestionCard(r.q, st.titles, ar, true, { vm.remove(r.q.id) }, { onQuestion(r.q.id) },
                     footer = savedAgoText(r.savedAt))

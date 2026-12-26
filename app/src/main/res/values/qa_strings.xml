@@ -67,4 +67,7 @@
         <item quantity="one">%1$d question in %2$s categories</item>
         <item quantity="other">%1$d questions in %2$s categories</item>
     </plurals>
+    <string name="qa_no_results_for">No results for “%1$s”</string>
+    <string name="qa_clear_search">Clear the search</string>
+    <string name="qa_bookmarks_empty_hint">Tap the save icon on any question and it will appear here</string>
 </resources>
