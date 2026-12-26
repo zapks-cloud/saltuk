@@ -23,8 +23,8 @@ android {
         applicationId = "com.zapks.saltuk"
         minSdk = 26
         targetSdk = 35
-        versionCode = 27
-        versionName = "1.9.3"
+        versionCode = 28
+        versionName = "1.9.4"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
 

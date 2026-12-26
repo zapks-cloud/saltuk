@@ -229,9 +229,9 @@
     <string name="set_time_24">24 ساعة</string>
     <string name="set_time_system">حسب إعداد النظام</string>
     <string-array name="whatsnew_current">
-        <item>لا نصوص غير مقروءة في الأسئلة والأذكار والإعدادات</item>
-        <item>أيقونات شريط الحالة ظاهرة في كل الشاشات</item>
-        <item>اختيار صيغة الوقت: 12 أو 24 ساعة</item>
+        <item>اتجاه القبلة يعمل دون إنترنت</item>
+        <item>أذكار بعدّاد، والشروق بلا كلمة صلاة</item>
+        <item>إعدادات أوضح: صيغة الوقت، المنطقة الزمنية، وتعديل دقائق كل صلاة</item>
     </string-array>
     <string name="notif_text_sunrise">حان الآن موعد الشروق</string>
     <string name="set_method_auto_full">تلقائي (حسب الدولة)</string>
