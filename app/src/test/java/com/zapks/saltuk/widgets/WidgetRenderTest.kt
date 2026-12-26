@@ -20,7 +20,9 @@ import java.io.FileOutputStream
 @Config(sdk = [34], qualifiers = "ar-rSA-ldrtl-w411dp-h891dp-xhdpi")
 class WidgetRenderTest {
 
-    private val out = File("/downloads/widget-render").apply { mkdirs() }
+    // صور الودجات تُكتب داخل مجلد البناء، لا في مسار مطلق على جهاز المطوّر:
+    // هكذا يعمل الاختبار في أي بيئة، ويمكن توجيهه بمِلكية saltuk.render.dir عند الحاجة.
+    private val out = File(System.getProperty("saltuk.render.dir") ?: "build/widget-render").apply { mkdirs() }
 
     private fun render(layout: String, wDp: Int, hDp: Int, name: String) {
         val ctx = RuntimeEnvironment.getApplication()

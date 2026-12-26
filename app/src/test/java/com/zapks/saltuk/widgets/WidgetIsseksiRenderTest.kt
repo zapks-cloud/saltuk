@@ -28,7 +28,8 @@ import java.time.LocalDate
 @Config(sdk = [34], qualifiers = "ar-rSA-ldrtl-w411dp-h891dp-xhdpi")
 class WidgetIsseksiRenderTest {
 
-    private val out = File("/downloads/widget-render-193").apply { mkdirs() }
+    // نفس السبب: الكتابة داخل مجلد البناء بدل مسار مطلق لا وجود له في CI
+    private val out = File(System.getProperty("saltuk.render.dir")?.let { "$it-193" } ?: "build/widget-render-193").apply { mkdirs() }
     private val density = RuntimeEnvironment.getApplication().resources.displayMetrics.density
 
     private fun shoot(v: View, wDp: Int, hDp: Int, name: String) {
