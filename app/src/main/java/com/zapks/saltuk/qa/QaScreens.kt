@@ -17,9 +17,13 @@ import androidx.compose.material.icons.filled.*
 import androidx.compose.material.icons.automirrored.filled.OpenInNew
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.unit.Density
+import kotlinx.coroutines.launch
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
@@ -217,18 +221,37 @@ fun QaQuestionScreen(onBack: () -> Unit, onQuestion: (String) -> Unit, vm: QaQue
     val ar = isArabic()
     val ctx = LocalContext.current
     val q = st.q
+    var scale by rememberSaveable { mutableStateOf(1f) }
+    val snack = remember { SnackbarHostState() }
+    val scope = rememberCoroutineScope()
     Scaffold(
+        snackbarHost = { SnackbarHost(snack) },
         topBar = {
             SaltukTopBar(stringResource(R.string.qa_question_title), onBack, actions = {
                 if (q != null) {
-                    IconButton(onClick = { vm.toggle(!st.bookmarked) }) {
+                    // حجم النص: ثلاث درجات داخل شاشة السؤال
+                    IconButton(onClick = { scale = when (scale) { 1f -> 1.15f; 1.15f -> 1.3f; else -> 1f } }) {
+                        Icon(Icons.Filled.FormatSize, stringResource(R.string.qa_text_size), tint = Primary)
+                    }
+                    IconButton(onClick = {
+                        vm.toggle(!st.bookmarked)
+                        scope.launch {
+                            snack.showSnackbar(ctx.getString(if (st.bookmarked) R.string.qa_bookmark_removed else R.string.qa_bookmark_added))
+                        }
+                    }) {
                         Icon(if (st.bookmarked) Icons.Filled.Bookmark else Icons.Filled.BookmarkBorder,
                             stringResource(if (st.bookmarked) R.string.qa_bookmark_remove else R.string.qa_bookmark_add), tint = Primary)
                     }
                     IconButton(onClick = {
                         val short = pickText(q.answerShortAr, q.answerShortEn, ar)?.text.orEmpty()
                         val src = listOf(q.sourceTitle, q.sourceReference).filter { it.isNotBlank() }.joinToString(" - ")
-                        val text = listOf(questionTitle(q, ar), short, src).filter { it.isNotBlank() }.joinToString("\n\n")
+                        // حالة المراجعة تُذكر دائماً: «غير مراجَع» جزء من النص المشترك
+                        val review = when (val b = reviewBadge(q.reviewer, q.reviewedDate, q.placeholder)) {
+                            is ReviewBadge.Reviewed -> ctx.getString(R.string.qa_reviewed_by, b.reviewer, b.date)
+                            else -> ctx.getString(R.string.qa_unreviewed_badge)
+                        }
+                        val text = listOf(questionTitle(q, ar), short, src, review, ctx.getString(R.string.qa_note))
+                            .filter { it.isNotBlank() }.joinToString("\n\n")
                         ctx.startActivity(Intent.createChooser(Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, text), null))
                     }) { Icon(Icons.Filled.Share, stringResource(R.string.qa_share), tint = Primary) }
                 }
@@ -243,6 +266,8 @@ fun QaQuestionScreen(onBack: () -> Unit, onQuestion: (String) -> Unit, vm: QaQue
         val short = pickText(q.answerShortAr, q.answerShortEn, ar)
         val detail = pickText(q.answerDetailAr, q.answerDetailEn, ar)
         val answers = remember(q.madhabAnswersJson) { QaJson.answersFromJson(q.madhabAnswersJson) }
+        val base = LocalDensity.current
+        CompositionLocalProvider(LocalDensity provides Density(base.density, base.fontScale * scale)) {
         Column(Modifier.padding(pad).fillMaxSize().verticalScroll(rememberScrollState()).padding(bottom = 24.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
             if (st.sample) SampleBanner()
             Column(Modifier.padding(horizontal = Spacing.page), verticalArrangement = Arrangement.spacedBy(12.dp)) {
@@ -254,7 +279,8 @@ fun QaQuestionScreen(onBack: () -> Unit, onQuestion: (String) -> Unit, vm: QaQue
                 val path = pathText(q, st.titles, ar)
                 if (path.isNotBlank()) Text(path, style = contentStyle(MaterialTheme.typography.bodySmall), color = AccessibleTeal)
                 if (short != null) TextCard(stringResource(R.string.qa_short_answer), short, ar, container = SecondaryContainer.copy(alpha = 0.5f))
-                // الشارة: غير مراجَع، أو اسم المراجع وتاريخه عند وجودهما
+                // الشارة أعلى الجواب: «غير مراجَع» أو اسم المراجع وتاريخه
+                ReviewLine(q)
             }
             // بطاقة لكل مذهب عند وجود أجوبة منفصلة، وإلا بطاقة واحدة (عام أو المذهب المذكور)
             Column(Modifier.padding(horizontal = Spacing.page), verticalArrangement = Arrangement.spacedBy(Spacing.cardGap)) {
@@ -269,16 +295,31 @@ fun QaQuestionScreen(onBack: () -> Unit, onQuestion: (String) -> Unit, vm: QaQue
                 } else if (detail != null || q.sourceTitle.isNotBlank() || q.sourceReference.isNotBlank()) {
                     AnswerCard(generalTitle(q), detail, null, q.sourceTitle, q.sourceReference, ar)
                 }
-                ReviewLine(q)
             }
             if (st.related.isNotEmpty()) {
                 Text(stringResource(R.string.qa_related), Modifier.padding(horizontal = Spacing.page), style = MaterialTheme.typography.titleMedium, color = Primary)
                 st.related.forEach { r -> QuestionCard(r, st.titles, ar, null, null, { onQuestion(r.id) }) }
             }
+            // إبلاغ عن خطأ: يفتح مسودة بريد فيها معرّف السؤال ونصه
+            OutlinedButton(
+                onClick = {
+                    val body = ctx.getString(R.string.qa_report_body, q.id, questionTitle(q, ar))
+                    val draft = Intent(Intent.ACTION_SENDTO, android.net.Uri.parse("mailto:"))
+                        .putExtra(Intent.EXTRA_SUBJECT, ctx.getString(R.string.qa_report_subject))
+                        .putExtra(Intent.EXTRA_TEXT, body)
+                    runCatching { ctx.startActivity(draft) }
+                },
+                modifier = Modifier.padding(horizontal = Spacing.page).heightIn(min = 48.dp)
+            ) {
+                Icon(Icons.Filled.Flag, null, Modifier.size(18.dp))
+                Spacer(Modifier.width(Spacing.s))
+                Text(stringResource(R.string.qa_report))
+            }
             Text(
                 stringResource(R.string.qa_note) + if (!ar) "\n" + stringResource(R.string.qa_note_en) else "",
                 Modifier.padding(horizontal = Spacing.page), style = MaterialTheme.typography.bodySmall, color = OnSurfaceVariant
             )
+        }
         }
     }
 }
@@ -301,8 +342,17 @@ private fun AnswerCard(title: String, main: PickedText?, lead: PickedText?, sour
             Text(title, style = MaterialTheme.typography.titleMedium, color = AccessibleTeal)
             if (lead != null) Text(lead.text, style = contentStyle(MaterialTheme.typography.titleSmall), color = OnSurface)
             if (main != null) {
-                if (main.isArabicFallback) Text(stringResource(R.string.qa_arabic_fallback), style = MaterialTheme.typography.labelSmall, color = OnSurfaceVariant)
-                Text(main.text, style = contentStyle(), color = OnSurface)
+                // الجواب المفصّل قسم قابل للطي، ويظهر فقط عندما تكون البيانات فيه
+                var open by rememberSaveable { mutableStateOf(false) }
+                if (lead != null) {
+                    TextButton(onClick = { open = !open }, modifier = Modifier.heightIn(min = 48.dp)) {
+                        Text(stringResource(if (open) R.string.qa_hide_detail else R.string.qa_detailed_answer))
+                    }
+                }
+                if (lead == null || open) {
+                    if (main.isArabicFallback) Text(stringResource(R.string.qa_arabic_fallback), style = MaterialTheme.typography.labelSmall, color = OnSurfaceVariant)
+                    Text(main.text, style = contentStyle(), color = OnSurface)
+                }
             }
             if (sourceTitle.isNotBlank() || src.text.isNotBlank() || src.httpsUrl != null) {
                 HorizontalDivider(color = OutlineVariant)

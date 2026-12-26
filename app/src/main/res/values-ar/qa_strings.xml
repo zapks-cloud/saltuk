@@ -81,4 +81,11 @@
     <string name="qa_no_results_for">لا توجد نتائج لـ «%1$s»</string>
     <string name="qa_clear_search">امسح البحث</string>
     <string name="qa_bookmarks_empty_hint">اضغط رمز الحفظ على أي سؤال ليظهر هنا</string>
+    <string name="qa_hide_detail">إخفاء الجواب المفصّل</string>
+    <string name="qa_text_size">حجم النص</string>
+    <string name="qa_bookmark_added">أُضيف إلى المحفوظات</string>
+    <string name="qa_bookmark_removed">أُزيل من المحفوظات</string>
+    <string name="qa_report">أبلغ عن خطأ</string>
+    <string name="qa_report_subject">إبلاغ عن خطأ في سؤال</string>
+    <string name="qa_report_body">معرّف السؤال: %1$s\nالسؤال: %2$s\n\nوصف الخطأ: </string>
 </resources>

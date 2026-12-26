@@ -70,4 +70,11 @@
     <string name="qa_no_results_for">No results for “%1$s”</string>
     <string name="qa_clear_search">Clear the search</string>
     <string name="qa_bookmarks_empty_hint">Tap the save icon on any question and it will appear here</string>
+    <string name="qa_hide_detail">Hide detailed answer</string>
+    <string name="qa_text_size">Text size</string>
+    <string name="qa_bookmark_added">Added to bookmarks</string>
+    <string name="qa_bookmark_removed">Removed from bookmarks</string>
+    <string name="qa_report">Report an error</string>
+    <string name="qa_report_subject">Report an error in a question</string>
+    <string name="qa_report_body">Question ID: %1$s\nQuestion: %2$s\n\nWhat is wrong: </string>
 </resources>
