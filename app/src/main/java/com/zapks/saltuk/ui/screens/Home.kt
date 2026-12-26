@@ -112,11 +112,6 @@ fun HomeScreen(onChangeCity: () -> Unit, onRefresh: () -> Unit, onNoCity: () -> 
                             .padding(horizontal = 14.dp, vertical = 8.dp),
                         verticalAlignment = Alignment.CenterVertically
                     ) {
-                        if (isNext) {
-                            // شريط لون يميّز الصلاة القادمة
-                            Box(Modifier.width(4.dp).height(32.dp).background(Gold, CircleShape))
-                            Spacer(Modifier.width(Spacing.s))
-                        }
                         IconCircle(prayerIcon(p), tint = if (isNext) Teal else MutedTextStrong, bg = MaterialTheme.colorScheme.surfaceContainer, size = 40.dp)
                         Spacer(Modifier.width(12.dp))
                         Text(stringResource(prayerNameRes(p)), style = MaterialTheme.typography.titleMedium, color = nameColor, modifier = Modifier.weight(1f))

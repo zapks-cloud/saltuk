@@ -48,4 +48,27 @@
     <string name="qa_madhab_desc">المذهب: %1$s</string>
     <string name="qa_filter_desc">تصفية حسب %1$s</string>
     <string name="qa_open_source">فتح المصدر</string>
+    <string name="qa_saved_now">حُفظ الآن</string>
+    <string name="tt_12h_note">الأوقات بنظام 12 ساعة: ص صباحاً، م مساءً</string>
+    <plurals name="qa_showing_pl">
+        <item quantity="one">سؤال واحد في %2$s</item>
+        <item quantity="two">سؤالان في %2$s</item>
+        <item quantity="few">%1$d أسئلة في %2$s</item>
+        <item quantity="many">%1$d سؤالاً في %2$s</item>
+        <item quantity="other">%1$d سؤال في %2$s</item>
+    </plurals>
+    <plurals name="qa_minutes_ago_pl">
+        <item quantity="one">قبل دقيقة</item>
+        <item quantity="two">قبل دقيقتين</item>
+        <item quantity="few">قبل %1$d دقائق</item>
+        <item quantity="many">قبل %1$d دقيقة</item>
+        <item quantity="other">قبل %1$d دقيقة</item>
+    </plurals>
+    <plurals name="qa_hours_ago_pl">
+        <item quantity="one">قبل ساعة</item>
+        <item quantity="two">قبل ساعتين</item>
+        <item quantity="few">قبل %1$d ساعات</item>
+        <item quantity="many">قبل %1$d ساعة</item>
+        <item quantity="other">قبل %1$d ساعة</item>
+    </plurals>
 </resources>

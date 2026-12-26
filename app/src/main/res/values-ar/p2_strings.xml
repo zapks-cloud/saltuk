@@ -149,4 +149,14 @@
     <string name="fajr_until_sunrise">باقٍ على الشروق: %1$s دقيقة</string>
     <string name="fajr_stop_hold">إيقاف (اضغط مطولاً)</string>
     <string name="fajr_stop_hint">الضغط المطول يمنع إيقاف المنبه بالخطأ.</string>
+    <string name="qibla_title">اتجاه القبلة</string>
+    <string name="qibla_from">من %1$s</string>
+    <string name="qibla_bearing">القبلة على %1$s درجة من الشمال</string>
+    <string name="qibla_no_sensor">لا توجد بوصلة في هذا الجهاز. استعن بالزاوية بالدرجات من الشمال.</string>
+    <string name="qibla_calibrate">دقة البوصلة منخفضة. حرّك الهاتف على شكل ∞ ثم أعد النظر.</string>
+    <string name="qibla_facing">أدر الهاتف حتى تشير الإبرة إلى الأعلى (%1$s°)</string>
+    <string name="qibla_note">تُحسب الزاوية من موقع مدينتك وتُصحَّح بالانحراف المغناطيسي، دون اتصال.</string>
+    <string name="qibla_no_city">اختر مدينتك أولاً لحساب اتجاه القبلة.</string>
+    <string name="qibla_north">الشمال</string>
+    <string name="qibla_arrow">سهم القبلة</string>
 </resources>

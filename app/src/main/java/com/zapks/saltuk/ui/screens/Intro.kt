@@ -121,9 +121,9 @@ fun OnboardingScreen(onFinished: () -> Unit, onSearchCity: () -> Unit, locVm: Lo
                         Spacer(Modifier.height(16.dp))
                         Surface(shape = CircleShape, color = MintCard) {
                             Row(Modifier.padding(horizontal = 14.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
-                                Icon(Icons.Filled.Lock, null, Modifier.size(16.dp), tint = DeepTeal)
+                                Icon(Icons.Filled.Lock, null, Modifier.size(16.dp), tint = Teal)
                                 Spacer(Modifier.width(6.dp))
-                                Text(stringResource(R.string.onb2_privacy), style = MaterialTheme.typography.bodySmall, color = DeepTeal)
+                                Text(stringResource(R.string.onb2_privacy), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurface)
                             }
                         }
                         if (loc == LocState.LOADING) {

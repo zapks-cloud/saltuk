@@ -170,5 +170,18 @@ fun QuestionCard(
     }
 }
 
-fun relativeSaved(ts: Long): String =
-    DateUtils.getRelativeTimeSpanString(ts, System.currentTimeMillis(), DateUtils.MINUTE_IN_MILLIS).toString()
+/**
+ * «حُفظ الآن» أو زمن نسبي بصيغة الجمع العربية الصحيحة، بدل «حُفظ قبل 0 دقيقة».
+ */
+@androidx.compose.runtime.Composable
+fun savedAgoText(ts: Long): String {
+    val minutes = ((System.currentTimeMillis() - ts) / 60000L).toInt()
+    return when {
+        minutes <= 0 -> stringResource(R.string.qa_saved_now)
+        minutes < 60 -> digits(androidx.compose.ui.res.pluralStringResource(R.plurals.qa_minutes_ago_pl, minutes, minutes))
+        else -> {
+            val hours = minutes / 60
+            digits(androidx.compose.ui.res.pluralStringResource(R.plurals.qa_hours_ago_pl, hours, hours))
+        }
+    }
+}

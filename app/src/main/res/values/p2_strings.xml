@@ -137,4 +137,14 @@
     <string name="fajr_until_sunrise">%1$s minutes until sunrise</string>
     <string name="fajr_stop_hold">Stop (press and hold)</string>
     <string name="fajr_stop_hint">Pressing and holding prevents stopping the alarm by accident.</string>
+    <string name="qibla_title">Qibla direction</string>
+    <string name="qibla_from">From %1$s</string>
+    <string name="qibla_bearing">Qibla is %1$s° from north</string>
+    <string name="qibla_no_sensor">This device has no compass. Use the bearing in degrees from north.</string>
+    <string name="qibla_calibrate">Compass accuracy is low. Move the phone in a figure eight, then look again.</string>
+    <string name="qibla_facing">Turn the phone until the needle points up (%1$s°)</string>
+    <string name="qibla_note">The bearing is computed from your city and corrected for magnetic declination, offline.</string>
+    <string name="qibla_no_city">Choose your city first to compute the Qibla direction.</string>
+    <string name="qibla_north">North</string>
+    <string name="qibla_arrow">Qibla arrow</string>
 </resources>

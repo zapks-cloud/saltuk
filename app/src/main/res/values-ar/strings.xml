@@ -16,7 +16,7 @@
     <string name="onb1_title">أهلاً بك في صلاتك</string>
     <string name="onb1_body">مواقيت صلاة دقيقة تُحسب على جهازك، تعمل دون إنترنت، وبلا إعلانات ولا تتبّع.</string>
     <string name="onb2_title">تحديد الموقع التلقائي</string>
-    <string name="onb2_body">نحتاج إلى الوصول لموقعك الجغرافي لحساب أوقات الصلاة الخمس بدقة متناهية أينما كنت.</string>
+    <string name="onb2_body">نستخدم موقعك لحساب مواقيت الصلاة في مكانك. يمكنك أيضاً اختيار المدينة يدوياً.</string>
     <string name="onb2_privacy">بيانات موقعك تُستخدم محلياً لحساب المواقيت فقط</string>
     <string name="onb2_allow">السماح بتحديد الموقع</string>
     <string name="onb3_title">ابحث عن مدينتك</string>

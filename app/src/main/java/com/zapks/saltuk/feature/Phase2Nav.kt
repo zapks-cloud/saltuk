@@ -35,6 +35,7 @@ object P2Routes {
     const val CONTENT_ITEM = "p2/content/{id}"
     const val ADHAN = "p2/adhan"
     const val REMINDER = "p2/reminder"
+    const val QIBLA = "p2/qibla"
     fun e(s: String) = android.net.Uri.encode(s)
 }
 
@@ -59,6 +60,8 @@ fun MoreScreen(nav: NavHostController) {
             if (FeatureFlags.DHIKR) {
                 MoreRow(Icons.Filled.TouchApp, stringResource(R.string.dhikr_title)) { nav.navigate(P2Routes.DHIKR) }
                 MoreRow(Icons.Filled.MenuBook, stringResource(R.string.content_title)) { nav.navigate(P2Routes.CONTENT) }
+            // اتجاه القبلة: يعمل دون اتصال ودون أي إذن جديد
+            MoreRow(Icons.Filled.Explore, stringResource(R.string.qibla_title)) { nav.navigate(P2Routes.QIBLA) }
             }
         }
     }
@@ -77,4 +80,5 @@ fun NavGraphBuilder.phase2Graph(nav: NavHostController) {
     }
     composable(P2Routes.ADHAN) { com.zapks.saltuk.ui.screens.AdhanSettingsScreen(onBack = { nav.popBackStack() }) }
     composable(P2Routes.REMINDER) { com.zapks.saltuk.ui.screens.ReminderSettingsScreen(onBack = { nav.popBackStack() }) }
+    composable(P2Routes.QIBLA) { com.zapks.saltuk.feature.qibla.QiblaScreen(onBack = { nav.popBackStack() }) }
 }

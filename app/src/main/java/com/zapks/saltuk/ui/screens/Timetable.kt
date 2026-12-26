@@ -98,6 +98,11 @@ fun TimetableScreen(onNoCity: () -> Unit, vm: SettingsViewModel = hiltViewModel(
             Text(stringResource(R.string.tt_day), Modifier.weight(1.3f), style = MaterialTheme.typography.labelMedium, color = MutedTextStrong, textAlign = TextAlign.Center)
             cols.forEach { Text(stringResource(prayerNameRes(it)), Modifier.weight(1f), style = MaterialTheme.typography.labelSmall, color = MutedTextStrong, textAlign = TextAlign.Center, maxLines = 1) }
         }
+        if (!com.zapks.saltuk.ui.TimeFormatState.use24) {
+            // صيغة الوقت معلنة في الرأس لأن الأعمدة تعرض الأرقام وحدها
+            Text(stringResource(R.string.tt_12h_note), style = MaterialTheme.typography.labelSmall, color = MutedText,
+                modifier = Modifier.padding(horizontal = 16.dp, vertical = 4.dp))
+        }
         Spacer(Modifier.height(6.dp))
         LazyColumn(contentPadding = PaddingValues(horizontal = 16.dp, vertical = 4.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
             items(days.size) { i ->
@@ -122,7 +127,8 @@ fun TimetableScreen(onNoCity: () -> Unit, vm: SettingsViewModel = hiltViewModel(
                         Text(
                             formatTime(d.times.getValue(p), ar).substringBefore(' '), Modifier.weight(1f),
                             style = MaterialTheme.typography.bodySmall,
-                            color = if (p == Prayer.MAGHRIB && !isToday) GoldBright else Color.White,
+                            // لون واحد لكل الأوقات: لا تمييز ذهبي بلا سبب
+                            color = if (isToday) GoldBright else MaterialTheme.colorScheme.onSurface,
                             textAlign = TextAlign.Center, maxLines = 1
                         )
                     }

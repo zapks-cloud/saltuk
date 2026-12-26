@@ -49,4 +49,18 @@
     <string name="qa_madhab_desc">School of thought: %1$s</string>
     <string name="qa_filter_desc">Filter by %1$s</string>
     <string name="qa_open_source">Open source</string>
+    <string name="qa_saved_now">Saved just now</string>
+    <string name="tt_12h_note">Times use a 12-hour clock: AM / PM</string>
+    <plurals name="qa_showing_pl">
+        <item quantity="one">%1$d question in %2$s</item>
+        <item quantity="other">%1$d questions in %2$s</item>
+    </plurals>
+    <plurals name="qa_minutes_ago_pl">
+        <item quantity="one">a minute ago</item>
+        <item quantity="other">%1$d minutes ago</item>
+    </plurals>
+    <plurals name="qa_hours_ago_pl">
+        <item quantity="one">an hour ago</item>
+        <item quantity="other">%1$d hours ago</item>
+    </plurals>
 </resources>

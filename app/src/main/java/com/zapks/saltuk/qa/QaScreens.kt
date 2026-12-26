@@ -172,7 +172,7 @@ fun QaCategoryScreen(onBack: () -> Unit, onSearch: () -> Unit, onQuestion: (Stri
             }
             item {
                 val shown = categoryTitle(st.titles[sel ?: ""] ?: st.category, ar)
-                Text(com.zapks.saltuk.ui.digits(stringResource(R.string.qa_showing, st.questions.size, shown)), Modifier.padding(horizontal = Spacing.page, vertical = 4.dp), style = MaterialTheme.typography.labelMedium, color = OnSurfaceVariant)
+                Text(com.zapks.saltuk.ui.digits(androidx.compose.ui.res.pluralStringResource(R.plurals.qa_showing_pl, st.questions.size, st.questions.size, shown)), Modifier.padding(horizontal = Spacing.page, vertical = 4.dp), style = MaterialTheme.typography.labelMedium, color = OnSurfaceVariant)
             }
             if (st.questions.isEmpty()) item { EmptyState(stringResource(R.string.qa_empty_category)) }
             items(st.questions, key = { it.id }) { q ->
