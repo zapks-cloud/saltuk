@@ -66,6 +66,32 @@ android {
     packaging { resources.excludes += "/META-INF/{AL2.0,LGPL2.1}" }
 }
 
+// فحص محتوى الأسئلة: لا يدخل سؤال بلا مصدر ولا سؤال بعلامة «عينة» إلى أي نسخة.
+// يفشل البناء بصوت عالٍ بدل أن يصل محتوى غير موثّق إلى المستخدم.
+val checkQaContent by tasks.registering {
+    val qaFile = layout.projectDirectory.file("src/main/assets/qa/questions.json")
+    inputs.file(qaFile)
+    doLast {
+        val f = qaFile.asFile
+        if (!f.exists()) throw GradleException("questions.json is missing from assets/qa")
+        @Suppress("UNCHECKED_CAST")
+        val rows = groovy.json.JsonSlurper().parseText(f.readText(Charsets.UTF_8)) as List<Map<String, Any?>>
+        val bad = rows.filter { r ->
+            val title = (r["source_title"] as? String).orEmpty().trim()
+            val ref = (r["source_reference"] as? String).orEmpty().trim()
+            val placeholder = r["placeholder"] == true || (r["review_status"] as? String) == "sample"
+            placeholder || (title.isEmpty() && ref.isEmpty())
+        }
+        if (bad.isNotEmpty()) {
+            bad.take(10).forEach { logger.error("qa check: ${it["id"]} has no source or is marked as a sample") }
+            throw GradleException("qa check failed: ${bad.size} of ${rows.size} questions have no source or are samples")
+        }
+        logger.lifecycle("qa check passed: ${rows.size} questions, all with a source, none marked as samples")
+    }
+}
+
+tasks.matching { it.name == "preBuild" }.configureEach { dependsOn(checkQaContent) }
+
 dependencies {
 
     implementation("androidx.core:core-ktx:1.15.0")
