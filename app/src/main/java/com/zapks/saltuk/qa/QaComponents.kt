@@ -99,8 +99,13 @@ fun ReviewBadgeView(state: ReviewBadge) {
 fun MadhabBadge(id: String) {
     val label = madhabLabel(id)
     val desc = stringResource(R.string.qa_madhab_desc, label)
-    Surface(shape = CircleShape, color = SecondaryContainer, modifier = Modifier.semantics { contentDescription = desc }) {
-        Text(label, Modifier.padding(horizontal = 10.dp, vertical = 2.dp), style = MaterialTheme.typography.labelSmall, color = OnTeal)
+    // تباين مقروء: نص بلون الواجهة الفاتح وحدّ واضح بدل النص الباهت على الداكن
+    Surface(
+        shape = CircleShape, color = SecondaryContainer,
+        border = androidx.compose.foundation.BorderStroke(1.dp, AccessibleTeal.copy(alpha = 0.55f)),
+        modifier = Modifier.semantics { contentDescription = desc }
+    ) {
+        Text(label, Modifier.padding(horizontal = 10.dp, vertical = 2.dp), style = MaterialTheme.typography.labelMedium, color = OnSurface)
     }
 }
 

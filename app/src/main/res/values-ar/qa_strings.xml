@@ -88,4 +88,5 @@
     <string name="qa_report">أبلغ عن خطأ</string>
     <string name="qa_report_subject">إبلاغ عن خطأ في سؤال</string>
     <string name="qa_report_body">معرّف السؤال: %1$s\nالسؤال: %2$s\n\nوصف الخطأ: </string>
+    <string name="qa_answer">الجواب</string>
 </resources>

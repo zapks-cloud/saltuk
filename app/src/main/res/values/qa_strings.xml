@@ -77,4 +77,5 @@
     <string name="qa_report">Report an error</string>
     <string name="qa_report_subject">Report an error in a question</string>
     <string name="qa_report_body">Question ID: %1$s\nQuestion: %2$s\n\nWhat is wrong: </string>
+    <string name="qa_answer">Answer</string>
 </resources>

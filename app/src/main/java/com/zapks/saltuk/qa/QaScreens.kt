@@ -324,12 +324,12 @@ fun QaQuestionScreen(onBack: () -> Unit, onQuestion: (String) -> Unit, vm: QaQue
     }
 }
 
-/** عنوان البطاقة الوحيدة: «عام» للسؤال العام، وإلا أسماء المذاهب المذكورة. */
+/**
+ * عنوان بطاقة الجواب العام: «الجواب» فقط.
+ * أسماء المذاهب تظهر في الشرائح أعلى السؤال، فلا تتكرر في رأس البطاقة.
+ */
 @Composable
-private fun generalTitle(q: QuestionEntity): String {
-    val m = q.madhabList()
-    return if (m.isEmpty() || m == listOf("general")) madhabLabel("general") else m.map { madhabLabel(it) }.joinToString("، ")
-}
+private fun generalTitle(q: QuestionEntity): String = stringResource(R.string.qa_answer)
 
 /** بطاقة جواب واحدة: اسم المذهب في الرأس ثم الجواب ثم المصدر. الحقول الفارغة تُخفى، ولا يُعلَّم مذهب بأنه الصحيح. */
 @Composable
