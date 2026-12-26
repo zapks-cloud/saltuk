@@ -176,7 +176,7 @@
     <string name="upd_note_privacy">The internet is used only when you tap check, over HTTPS to GitHub.</string>
     <string name="hijri_suffix">AH</string>
     <string name="about_audio_title">Audio recordings (Wikimedia Commons, CC0)</string>
-    <string name="about_audio_body">The adhan and takbir files come from Wikimedia Commons under the CC0 public domain license: "Beautiful adhan.ogg" and "Allahuakbar.opus" (commons.wikimedia.org). The takbir was converted to Ogg Vorbis so it plays on all devices.</string>
+    <string name="about_audio_body">\u2068Beautiful adhan.ogg\u2069 - Wikimedia Commons, CC0\n\u2068Allahuakbar.opus\u2069 - Wikimedia Commons, CC0</string>
     <string name="dlg_later">Later</string>
     <string name="set_timezone_sub">Set the time zone manually if needed</string>
     <string name="set_method_sub">The authority whose prayer-time calculation is used</string>
@@ -261,4 +261,17 @@
     <string name="perm_battery_body">The system may delay or block alerts while battery optimization is on.</string>
     <string name="perm_fullscreen_title">Full-screen alerts</string>
     <string name="perm_fullscreen_body">Needed so the adhan alert can appear over the lock screen on Android 14 and later.</string>
+    <string name="about_content_title">Religious content and licences</string>
+    <string name="about_content_body">Adhkar texts come from Hisn al-Muslim, hadith from the Forty Nawawi collection, and every Q&amp;A entry shows its own source. Reuse permission for each source is not yet confirmed and needs your review before release.</string>
+    <string name="about_contact">Contact us</string>
+    <string name="about_contact_subject">Message about SALATUK</string>
+    <string name="about_report">Report a bug</string>
+    <string name="about_report_subject">Bug report for SALATUK</string>
+    <string name="about_report_body">App version: %1$s\n\nWhat went wrong: </string>
+    <string name="about_share">Share the app</string>
+    <string name="about_share_body">Try SALATUK: prayer times, adhkar and qibla, all offline.</string>
+    <string name="about_privacy_open">Open in browser</string>
+    <string name="common_close">Close</string>
+    <string name="perm_dnd_title">Do Not Disturb access</string>
+    <string name="perm_dnd_body">Needed to switch the phone to silent or vibrate during prayer if you choose that.</string>
 </resources>

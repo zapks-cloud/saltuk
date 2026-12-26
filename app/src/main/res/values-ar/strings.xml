@@ -176,7 +176,7 @@
     <string name="upd_note_privacy">الاتصال بالإنترنت يتم فقط عند ضغطك على زر البحث، عبر HTTPS إلى GitHub.</string>
     <string name="hijri_suffix">هـ</string>
     <string name="about_audio_title">التسجيلات الصوتية (ويكيميديا كومنز، CC0)</string>
-    <string name="about_audio_body">ملفا الأذان والتكبير من ويكيميديا كومنز برخصة الملك العام CC0: «Beautiful adhan.ogg» و«Allahuakbar.opus» (commons.wikimedia.org). التكبير حُوّل إلى صيغة Ogg Vorbis ليعمل على جميع الأجهزة.</string>
+    <string name="about_audio_body">\u2068Beautiful adhan.ogg\u2069 — ويكيميديا كومنز، رخصة CC0\n\u2068Allahuakbar.opus\u2069 — ويكيميديا كومنز، رخصة CC0</string>
     <string name="dlg_later">لاحقاً</string>
     <string name="set_timezone_sub">حدد المنطقة الزمنية يدوياً عند الحاجة</string>
     <string name="set_method_sub">الجهة المعتمدة في حساب مواقيت الصلاة</string>
@@ -261,4 +261,17 @@
     <string name="perm_battery_body">قد يؤخر النظام التنبيه أو يمنعه عند تحسين البطارية.</string>
     <string name="perm_fullscreen_title">التنبيه بملء الشاشة</string>
     <string name="perm_fullscreen_body">يلزم ليظهر تنبيه الأذان على الشاشة المغلقة في أندرويد 14 وما بعده.</string>
+    <string name="about_content_title">المحتوى الشرعي والتراخيص</string>
+    <string name="about_content_body">نصوص الأذكار من «حصن المسلم»، والأحاديث من «الأربعين النووية»، وكل سؤال وجواب يعرض مصدره معه. حالة إذن إعادة نشر كل مصدر غير مؤكدة بعد، وتحتاج مراجعتك قبل الشحن.</string>
+    <string name="about_contact">تواصل معنا</string>
+    <string name="about_contact_subject">رسالة عن تطبيق صلاتك</string>
+    <string name="about_report">أبلغ عن خطأ</string>
+    <string name="about_report_subject">إبلاغ عن خطأ في تطبيق صلاتك</string>
+    <string name="about_report_body">إصدار التطبيق: %1$s\n\nوصف الخطأ: </string>
+    <string name="about_share">شارك التطبيق</string>
+    <string name="about_share_body">جرّب تطبيق صلاتك: مواقيت الصلاة والأذكار والقبلة دون إنترنت.</string>
+    <string name="about_privacy_open">فتح في المتصفح</string>
+    <string name="common_close">إغلاق</string>
+    <string name="perm_dnd_title">الوصول إلى وضع عدم الإزعاج</string>
+    <string name="perm_dnd_body">يلزم لتحويل الهاتف إلى صامت أو اهتزاز أثناء الصلاة إن اخترت ذلك.</string>
 </resources>

@@ -50,6 +50,11 @@ const val PRIVACY_URL = "https://github.com/zapks-cloud/saltuk/blob/main/PRIVACY
 fun AboutScreen(onBack: () -> Unit) {
     val ctx = LocalContext.current
     val ar = isArabic()
+    var showPrivacy by remember { mutableStateOf(false) }
+    // سياسة الخصوصية مضمّنة في التطبيق: تُقرأ دون إنترنت
+    val privacyText = remember {
+        runCatching { ctx.assets.open("privacy.md").bufferedReader().use { it.readText() } }.getOrDefault("")
+    }
     Scaffold(topBar = { SaltukTopBar(stringResource(R.string.about_title), onBack) }, containerColor = MintBg) { pad ->
         Column(Modifier.padding(pad).verticalScroll(rememberScrollState()).padding(16.dp), horizontalAlignment = Alignment.CenterHorizontally) {
             Box(Modifier.size(96.dp).background(Teal, RoundedCornerShape(28.dp)), contentAlignment = Alignment.Center) {
@@ -77,7 +82,38 @@ fun AboutScreen(onBack: () -> Unit) {
                 Text(stringResource(R.string.about_design_body), style = MaterialTheme.typography.bodyMedium, color = MutedText)
             }
             Spacer(Modifier.height(10.dp))
-            SoftCard(Modifier.clickable { runCatching { ctx.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(PRIVACY_URL))) } }) {
+            // حالة التراخيص: نذكرها كما هي، وغير المؤكد يُعرض للمراجعة بدل ادعاء إذن
+            SoftCard {
+                Text(stringResource(R.string.about_content_title), style = MaterialTheme.typography.titleLarge, color = InkText)
+                Spacer(Modifier.height(8.dp))
+                Text(stringResource(R.string.about_content_body), style = MaterialTheme.typography.bodyMedium, color = MutedText)
+            }
+            Spacer(Modifier.height(10.dp))
+            SoftCard {
+                AboutAction(Icons.Filled.MailOutline, stringResource(R.string.about_contact)) {
+                    runCatching {
+                        ctx.startActivity(Intent(Intent.ACTION_SENDTO, Uri.parse("mailto:"))
+                            .putExtra(Intent.EXTRA_SUBJECT, ctx.getString(R.string.about_contact_subject)))
+                    }
+                }
+                HorizontalDivider(Modifier.padding(vertical = 8.dp), color = MintLine)
+                AboutAction(Icons.Filled.BugReport, stringResource(R.string.about_report)) {
+                    runCatching {
+                        ctx.startActivity(Intent(Intent.ACTION_SENDTO, Uri.parse("mailto:"))
+                            .putExtra(Intent.EXTRA_SUBJECT, ctx.getString(R.string.about_report_subject))
+                            .putExtra(Intent.EXTRA_TEXT, ctx.getString(R.string.about_report_body, BuildConfig.VERSION_NAME)))
+                    }
+                }
+                HorizontalDivider(Modifier.padding(vertical = 8.dp), color = MintLine)
+                AboutAction(Icons.Filled.Share, stringResource(R.string.about_share)) {
+                    runCatching {
+                        ctx.startActivity(Intent.createChooser(Intent(Intent.ACTION_SEND).setType("text/plain")
+                            .putExtra(Intent.EXTRA_TEXT, ctx.getString(R.string.about_share_body)), null))
+                    }
+                }
+            }
+            Spacer(Modifier.height(10.dp))
+            SoftCard(Modifier.clickable { showPrivacy = true }) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     IconCircle(Icons.Filled.PrivacyTip)
                     Spacer(Modifier.width(12.dp))
@@ -89,6 +125,29 @@ fun AboutScreen(onBack: () -> Unit) {
                 }
             }
             Text(stringResource(R.string.about_footer), Modifier.padding(top = 20.dp), style = MaterialTheme.typography.bodySmall, color = MutedText, textAlign = TextAlign.Center)
+        }
+    }
+    if (showPrivacy) {
+        androidx.compose.ui.window.Dialog(
+            onDismissRequest = { showPrivacy = false },
+            properties = androidx.compose.ui.window.DialogProperties(usePlatformDefaultWidth = false)
+        ) {
+            Card(
+                Modifier.fillMaxWidth().padding(horizontal = 20.dp).heightIn(max = 560.dp),
+                shape = RoundedCornerShape(22.dp), colors = CardDefaults.cardColors(containerColor = MintCard)
+            ) {
+                Column(Modifier.padding(16.dp).verticalScroll(rememberScrollState())) {
+                    Text(stringResource(R.string.about_privacy), style = MaterialTheme.typography.titleLarge, color = InkText)
+                    Spacer(Modifier.height(8.dp))
+                    Text(privacyText, style = MaterialTheme.typography.bodyMedium, color = InkText)
+                }
+                Row(Modifier.fillMaxWidth().padding(horizontal = 8.dp, vertical = 4.dp), horizontalArrangement = Arrangement.End) {
+                    TextButton(onClick = { runCatching { ctx.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(PRIVACY_URL))) } }) {
+                        Text(stringResource(R.string.about_privacy_open), color = Teal)
+                    }
+                    TextButton(onClick = { showPrivacy = false }) { Text(stringResource(R.string.common_close), color = MutedText) }
+                }
+            }
         }
     }
 }
@@ -111,6 +170,7 @@ fun PermissionsScreen(onBack: () -> Unit, vm: SettingsViewModel = hiltViewModel(
     val exactOk = tick >= 0 && (Build.VERSION.SDK_INT < 31 || (ctx.getSystemService(android.content.Context.ALARM_SERVICE) as AlarmManager).canScheduleExactAlarms())
     val batteryOk = tick >= 0 && com.zapks.saltuk.notify.SystemReadiness.batteryUnrestricted(ctx)
     val fullOk = tick >= 0 && com.zapks.saltuk.notify.SystemReadiness.fullScreenAllowed(ctx)
+    val dndOk = tick >= 0 && com.zapks.saltuk.feature.silent.SilentModeController(ctx).hasPolicyAccess()
     val savedCity by vm.city.collectAsState()
     val hasSavedCity = tick >= 0 && savedCity != null
     Scaffold(topBar = { SaltukTopBar(stringResource(R.string.perm_title), onBack) }, containerColor = MintBg) { pad ->
@@ -140,12 +200,28 @@ fun PermissionsScreen(onBack: () -> Unit, vm: SettingsViewModel = hiltViewModel(
             PermCard(Icons.Filled.BatterySaver, R.string.perm_battery_title, null, R.string.perm_battery_body, batteryOk) {
                 if (!com.zapks.saltuk.notify.SystemReadiness.openBatterySettings(ctx)) appSettings()
             }
+            PermCard(Icons.Filled.DoNotDisturbOn, R.string.perm_dnd_title, null, R.string.perm_dnd_body, dndOk) {
+                runCatching {
+                    ctx.startActivity(Intent(Settings.ACTION_NOTIFICATION_POLICY_ACCESS_SETTINGS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+                }
+            }
             if (Build.VERSION.SDK_INT >= 34) {
                 PermCard(Icons.Filled.Fullscreen, R.string.perm_fullscreen_title, null, R.string.perm_fullscreen_body, fullOk) {
                     if (!com.zapks.saltuk.notify.SystemReadiness.openFullScreenSettings(ctx)) appSettings()
                 }
             }
         }
+    }
+}
+
+/** سطر إجراء في «عن التطبيق»: أيقونة ونص وسهم */
+@Composable
+private fun AboutAction(icon: androidx.compose.ui.graphics.vector.ImageVector, title: String, onClick: () -> Unit) {
+    Row(Modifier.fillMaxWidth().clickable(onClick = onClick).padding(vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
+        IconCircle(icon)
+        Spacer(Modifier.width(12.dp))
+        Text(title, Modifier.weight(1f), style = MaterialTheme.typography.titleMedium, color = InkText)
+        Icon(chevronForward(), null, tint = MutedText)
     }
 }
 
