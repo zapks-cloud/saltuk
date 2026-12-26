@@ -197,15 +197,17 @@ fun RefreshScreen(onBack: () -> Unit, vm: SettingsViewModel = hiltViewModel()) {
     val city by vm.city.collectAsState()
     val ctx = LocalContext.current
     val ar = isArabic()
-    val doneText = stringResource(R.string.refresh_done)
+    var busy by remember { mutableStateOf(false) }
+    var done by remember { mutableStateOf(false) }
     Scaffold(topBar = { SaltukTopBar(stringResource(R.string.refresh_title), onBack) }, containerColor = MintBg) { pad ->
         Column(Modifier.padding(pad).verticalScroll(rememberScrollState()).padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
             DarkCard {
-                Surface(shape = CircleShape, color = Gold) {
+                // شريحة محايدة بدل لون التحذير: «دون إنترنت» ليست خطأً
+                Surface(shape = CircleShape, color = MaterialTheme.colorScheme.surfaceContainerHigh) {
                     Row(Modifier.padding(horizontal = 12.dp, vertical = 6.dp), verticalAlignment = Alignment.CenterVertically) {
-                        Icon(Icons.Filled.CloudOff, null, Modifier.size(18.dp), tint = DarkCard)
+                        Icon(Icons.Filled.CloudOff, null, Modifier.size(18.dp), tint = OnDarkMuted)
                         Spacer(Modifier.width(6.dp))
-                        Text(stringResource(R.string.refresh_offline), style = MaterialTheme.typography.labelMedium, color = DarkCard)
+                        Text(stringResource(R.string.refresh_offline), style = MaterialTheme.typography.labelMedium, color = OnDarkMuted)
                     }
                 }
                 val c = city
@@ -219,21 +221,24 @@ fun RefreshScreen(onBack: () -> Unit, vm: SettingsViewModel = hiltViewModel()) {
                 }
                 InfoLine(Icons.Filled.History, stringResource(R.string.refresh_last_calc), last)
             }
-            PrimaryButton(stringResource(R.string.refresh_now), Icons.Filled.Refresh, enabled = city != null, onClick = {
-                vm.recalculate(); Toast.makeText(ctx, doneText, Toast.LENGTH_SHORT).show()
+            PrimaryButton(stringResource(R.string.refresh_now), Icons.Filled.Refresh, enabled = city != null && !busy, onClick = {
+                busy = true; done = false
+                vm.recalculate { busy = false; done = true }
             })
-            Text(stringResource(R.string.refresh_note), Modifier.fillMaxWidth(), style = MaterialTheme.typography.bodySmall, color = MutedText, textAlign = TextAlign.Center)
-            // سيُفعّل لاحقاً لتحديث قاعدة المدن من إصدار GeoNames جديد
-            SoftCard(container = MintSoft) {
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    IconCircle(Icons.Filled.Public, tint = MutedText, bg = MaterialTheme.colorScheme.surfaceContainer)
-                    Spacer(Modifier.width(12.dp))
-                    Column {
-                        Text(stringResource(R.string.refresh_db), style = MaterialTheme.typography.titleMedium, color = MutedText)
-                        Text(stringResource(R.string.refresh_db_soon), style = MaterialTheme.typography.bodySmall, color = GoldDark)
-                    }
+            if (busy) {
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.Center, verticalAlignment = Alignment.CenterVertically) {
+                    CircularProgressIndicator(Modifier.size(18.dp), strokeWidth = 2.dp, color = AccessibleTeal)
+                    Spacer(Modifier.width(8.dp))
+                    Text(stringResource(R.string.refresh_working), style = MaterialTheme.typography.bodySmall, color = OnDarkMuted)
+                }
+            } else if (done) {
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.Center, verticalAlignment = Alignment.CenterVertically) {
+                    Icon(Icons.Filled.CheckCircle, null, Modifier.size(18.dp), tint = AccessibleTeal)
+                    Spacer(Modifier.width(8.dp))
+                    Text(stringResource(R.string.refresh_done), style = MaterialTheme.typography.bodySmall, color = AccessibleTeal)
                 }
             }
+            Text(stringResource(R.string.refresh_note), Modifier.fillMaxWidth(), style = MaterialTheme.typography.bodySmall, color = MutedText, textAlign = TextAlign.Center)
         }
     }
 }

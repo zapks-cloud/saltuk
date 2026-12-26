@@ -240,4 +240,5 @@
     <string name="hl_middle_sub">Night is split in half; each half uses the equivalent twilight share.</string>
     <string name="hl_seventh_sub">Night is split into sevenths; one seventh is taken at each end.</string>
     <string name="hl_twilight_sub">Uses the same twilight angle even on nights when twilight does not end.</string>
+    <string name="refresh_working">Updating…</string>
 </resources>

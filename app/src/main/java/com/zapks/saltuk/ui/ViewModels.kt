@@ -122,6 +122,8 @@ class HomeViewModel @Inject constructor(private val repo: SettingsRepository) : 
 
     private val ticker = flow { while (true) { emit(ZonedDateTime.now()); delay(1000) } }
     private var cache: Triple<Pair<SavedCity, AppSettings>, LocalDate, DayTimes>? = null
+    /** آخر يوم سُجّل له وقت حساب ناجح، حتى لا يتكرر التسجيل كل ثانية */
+    private var stampedDate: LocalDate? = null
 
     val ui: StateFlow<HomeUi> = combine(repo.savedCity, repo.settings, ticker) { city, s, now ->
         if (city == null) return@combine HomeUi.NoCity
@@ -131,6 +133,11 @@ class HomeViewModel @Inject constructor(private val repo: SettingsRepository) : 
         val c = cache
         val day = if (c != null && c.first == key && c.second == date) c.third
         else PrayerCalculator.compute(city, s, date).also { cache = Triple(key, date, it) }
+        // تسجيل وقت آخر حساب ناجح: أول تشغيل، تغيير المدينة، وكل يوم جديد
+        if (stampedDate != date) {
+            stampedDate = date
+            repo.markCalculated()
+        }
         val (next, at) = PrayerCalculator.next(city, s, now)
         HomeUi.Ready(city, s, day, next, at, java.time.Duration.between(now, at).seconds)
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), HomeUi.Loading)
@@ -149,7 +156,7 @@ class SettingsViewModel @Inject constructor(private val repo: SettingsRepository
         viewModelScope.launch { repo.set(key, value); then() }
     }
 
-    fun recalculate() { viewModelScope.launch { repo.markCalculated() } }
+    fun recalculate(then: () -> Unit = {}) { viewModelScope.launch { repo.markCalculated(); then() } }
 
     /** قراءة الإعدادات الخام الحالية مرة واحدة (للنوافذ التي تظهر مرة) */
     suspend fun rawPrefsNow(): Map<String, String> = repo.rawPrefsNow()
