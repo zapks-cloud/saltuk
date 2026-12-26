@@ -103,21 +103,23 @@ fun BatteryOptDialog(onDismiss: () -> Unit) {
 @Composable
 fun WhatsNewCheck(vm: SettingsViewModel = hiltViewModel()) {
     val ar = isArabic()
-    var body by remember { mutableStateOf<List<String>?>(null) }
+    // الأسطر تُقرأ من الموارد في تركيب الشاشة، لا داخل تأثير جانبي
+    val currentLines = whatsNewLines()
+    var lines by remember { mutableStateOf<List<String>?>(null) }
     LaunchedEffect(Unit) {
         val seen = vm.rawPrefsNow()[SettingsRepository.KEY_SEEN_VERSION]
         // أول تثبيت: لا نافذة. وبعد التحديث: مرة واحدة لكل إصدار.
-        if (!seen.isNullOrBlank() && seen != BuildConfig.VERSION_NAME) body = whatsNewLines()
+        if (!seen.isNullOrBlank() && seen != BuildConfig.VERSION_NAME) lines = currentLines
         if (seen != BuildConfig.VERSION_NAME) vm.set(SettingsRepository.KEY_SEEN_VERSION, BuildConfig.VERSION_NAME)
     }
-    val lines = body ?: return
+    val body = lines ?: return
     AppDialog(
         Icons.Outlined.AutoAwesome, Teal,
         stringResource(R.string.whatsnew_title, BuildConfig.VERSION_NAME.localDigits(ar)),
-        lines.joinToString("\n"),
-        onDismiss = { body = null }
+        body.joinToString("\n"),
+        onDismiss = { lines = null }
     ) {
-        PrimaryButton(stringResource(R.string.whatsnew_ok), null, onClick = { body = null })
+        PrimaryButton(stringResource(R.string.whatsnew_ok), null, onClick = { lines = null })
     }
 }
 
