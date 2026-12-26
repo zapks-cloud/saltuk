@@ -63,6 +63,12 @@ fun TimetableScreen(onNoCity: () -> Unit, vm: SettingsViewModel = hiltViewModel(
         val days: List<DayTimes> = remember(c, s, start, length) { (0 until length).map { PrayerCalculator.compute(c, s, start.plusDays(it.toLong())) } }
         // بطاقة التحكم العلوية الداكنة
         DarkCard(Modifier.padding(horizontal = 16.dp)) {
+            if (anchor != null) {
+                // زر عودة سريع إلى الفترة الحالية
+                TextButton(onClick = { anchor = null }, modifier = Modifier.align(Alignment.End)) {
+                    Text(stringResource(R.string.tt_today), color = GoldLight)
+                }
+            }
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.Center) {
                 FilterChip(
                     selected = !monthly, onClick = { monthly = false }, label = { Text(stringResource(R.string.tt_week)) },
@@ -85,7 +91,14 @@ fun TimetableScreen(onNoCity: () -> Unit, vm: SettingsViewModel = hiltViewModel(
                         if (monthly) gregorianString(start, ar, "MMMM yyyy") else "${gregorianString(start, ar, "d MMM")} - ${gregorianString(start.plusDays(6), ar, "d MMM yyyy")}",
                         style = MaterialTheme.typography.titleMedium, color = Color.White
                     )
-                    Text(hijriString(start, ar), style = MaterialTheme.typography.bodySmall, color = GoldLight)
+                    // في العرض الشهري: نطاق الشهرين الهجريين اللذين يغطيهما الشهر الميلادي
+                    val hijriLabel = if (monthly) {
+                        val a = hijriDayMonth(start, ar).substringAfter(' ')
+                        val b = hijriDayMonth(start.plusDays(length - 1L), ar).substringAfter(' ')
+                        val year = hijriYear(start, ar)
+                        if (a == b) "$a $year" else "$a – $b $year"
+                    } else hijriString(start, ar)
+                    Text(hijriLabel, style = MaterialTheme.typography.bodySmall, color = GoldLight)
                 }
                 IconButton(onClick = { anchor = if (monthly) start.plusMonths(1) else start.plusDays(7) }) {
                     Icon(chevronForward(), stringResource(R.string.tt_next), tint = MaterialTheme.colorScheme.onSurface)
