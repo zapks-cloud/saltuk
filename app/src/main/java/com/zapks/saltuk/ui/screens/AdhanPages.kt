@@ -103,6 +103,7 @@ private fun alertTypes(ctx: android.content.Context) = listOf(
 )
 
 /** صفحة «إعدادات الأذان»: مستوى الصوت، التشغيل في الوضع الصامت، ثم أقسام الصلوات الخمس. */
+@OptIn(androidx.compose.material3.ExperimentalMaterial3Api::class)
 @Composable
 fun AdhanSettingsScreen(onBack: () -> Unit, vm: SettingsViewModel = hiltViewModel()) {
     val p2 by vm.p2.collectAsState()
