@@ -44,13 +44,13 @@ private val FIVE = listOf(Prayer.FAJR, Prayer.DHUHR, Prayer.ASR, Prayer.MAGHRIB,
 
 /** صف بمفتاح تشغيل بنمط التطبيق الداكن. */
 @Composable
-private fun ToggleRow(title: String, sub: String? = null, checked: Boolean, onChange: (Boolean) -> Unit) {
-    Row(Modifier.fillMaxWidth().clickable { onChange(!checked) }.padding(vertical = 10.dp), verticalAlignment = Alignment.CenterVertically) {
+private fun ToggleRow(title: String, sub: String? = null, checked: Boolean, enabled: Boolean = true, onChange: (Boolean) -> Unit) {
+    Row(Modifier.fillMaxWidth().then(if (enabled) Modifier.clickable { onChange(!checked) } else Modifier).padding(vertical = 10.dp), verticalAlignment = Alignment.CenterVertically) {
         Column(Modifier.weight(1f)) {
-            Text(title, style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.onSurface)
+            Text(title, style = MaterialTheme.typography.titleMedium, color = if (enabled) MaterialTheme.colorScheme.onSurface else OnDarkMuted)
             if (sub != null) Text(sub, style = MaterialTheme.typography.bodySmall, color = OnDarkMuted)
         }
-        SaltukSwitch(checked, onChange)
+        SaltukSwitch(checked, if (enabled) onChange else null, enabled = enabled)
     }
 }
 
@@ -283,6 +283,18 @@ private fun alertModes(p: Prayer): List<Pair<String, String>> {
 }
 
 /** صفحة «تنبيه بقرب موعد الأذان»: نوع التنبيه، ثم لكل صلاة مفتاح تشغيل ووقت التنبيه بالدقائق. */
+/** «دقيقة واحدة، دقيقتان، 5 دقائق، ساعة» بدل «1 دقيقة» و«60 دقيقة» */
+private fun beforeText(minutes: Int, ar: Boolean): String {
+    val n = com.zapks.saltuk.ui.digits(minutes)
+    return when {
+        minutes == 60 -> if (ar) "ساعة قبل الأذان" else "1 hour before adhan"
+        minutes == 1 -> if (ar) "دقيقة واحدة قبل الأذان" else "1 minute before adhan"
+        minutes == 2 -> if (ar) "دقيقتان قبل الأذان" else "2 minutes before adhan"
+        minutes in 3..10 -> if (ar) "$n دقائق قبل الأذان" else "$minutes minutes before adhan"
+        else -> if (ar) "$n دقيقة قبل الأذان" else "$minutes minutes before adhan"
+    }
+}
+
 @Composable
 fun ReminderSettingsScreen(onBack: () -> Unit, vm: SettingsViewModel = hiltViewModel()) {
     val s by vm.settings.collectAsState()
@@ -299,25 +311,58 @@ fun ReminderSettingsScreen(onBack: () -> Unit, vm: SettingsViewModel = hiltViewM
     }
     fun typeName(t: AlertType) = ctx.getString(when (t) { AlertType.NOTIFICATION -> R.string.type_notification; AlertType.SOUND -> R.string.type_sound; AlertType.SILENT -> R.string.type_silent })
 
+    // إذن الإشعارات: يظهر أعلى الشاشة، والمفاتيح تتعطّل مع سبب واضح
+    var recheck by remember { mutableStateOf(0) }
+    val notifOkNow = remember(recheck) { com.zapks.saltuk.notify.SystemReadiness.notificationsEnabled(ctx) }
     Column(Modifier.fillMaxSize().background(MintBg)) {
         SaltukTopBar(stringResource(R.string.rem_page_title), onBack)
         Column(Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(horizontal = 16.dp).padding(bottom = 24.dp)) {
             Spacer(Modifier.height(8.dp))
-            DarkCard { PickRow(stringResource(R.string.rem_sound), typeName(s.reminderType)) { pickType = true } }
+            if (!notifOkNow) {
+                DarkCard {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        IconCircle(Icons.Filled.NotificationsOff, tint = OnWarningContainer, bg = WarningContainer)
+                        Spacer(Modifier.width(12.dp))
+                        Column(Modifier.weight(1f)) {
+                            Text(stringResource(R.string.rem_perm_title), style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.onSurface)
+                            Text(stringResource(R.string.rem_perm_sub), style = MaterialTheme.typography.bodySmall, color = OnDarkMuted)
+                        }
+                    }
+                    Spacer(Modifier.height(8.dp))
+                    PrimaryButton(stringResource(R.string.perm_allow), Icons.Filled.Notifications, onClick = {
+                        if (!com.zapks.saltuk.notify.SystemReadiness.openNotificationSettings(ctx)) { /* لا شيء: المتجر غير متاح */ }
+                        recheck++
+                    })
+                }
+            }
+            DarkCard {
+                PickRow(stringResource(R.string.rem_type), typeName(s.reminderType)) { pickType = true }
+                HorizontalDivider(color = Color.White.copy(alpha = 0.12f))
+                // «صوت» وحدها لا تقول شيئاً: نعرض النغمة الفعلية ونفتح إعدادات القناة
+                PickRow(stringResource(R.string.rem_tone), stringResource(R.string.rem_tone_system)) {
+                    runCatching {
+                        val id = "prayer_" + s.reminderType.name.lowercase()
+                        ctx.startActivity(Intent(Settings.ACTION_CHANNEL_NOTIFICATION_SETTINGS)
+                            .putExtra(Settings.EXTRA_APP_PACKAGE, ctx.packageName)
+                            .putExtra(Settings.EXTRA_CHANNEL_ID, id)
+                            .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+                    }
+                }
+            }
             FIVE.forEach { p ->
                 val r = s.reminders.getValue(p)
                 SectionLabel(if (p == Prayer.SUNRISE) NotificationHelper.prayerName(ctx, p) else stringResource(R.string.adhan_section_fmt, NotificationHelper.prayerName(ctx, p)))
                 DarkCard {
-                    ToggleRow(stringResource(R.string.rem_enable), null, r.on) { vm.set("rem_${p.name}_on", if (it) "1" else "0") }
+                    ToggleRow(stringResource(R.string.rem_enable), if (!notifOkNow) stringResource(R.string.rem_perm_blocked) else null, r.on, enabled = notifOkNow) { vm.set("rem_${p.name}_on", if (it) "1" else "0") }
                     if (r.on) {
                         HorizontalDivider(color = Color.White.copy(alpha = 0.12f))
-                        PickRow(stringResource(R.string.rem_time), stringResource(R.string.rem_before_fmt, "${r.minutes}".localDigits(ar))) { pickTime = p }
+                        PickRow(stringResource(R.string.rem_time), beforeText(r.minutes, ar)) { pickTime = p }
                     }
                 }
             }
             SectionLabel(stringResource(R.string.p2_fajr_section))
             DarkCard {
-                ToggleRow(stringResource(R.string.p2_fajr_enable), null, p2.fajrEnabled) { vm.set(Phase2Settings.K_FAJR_ON, if (it) "1" else "0") }
+                ToggleRow(stringResource(R.string.p2_fajr_enable), null, p2.fajrEnabled, enabled = notifOkNow) { vm.set(Phase2Settings.K_FAJR_ON, if (it) "1" else "0") }
                 if (p2.fajrEnabled) {
                     Cap(stringResource(R.string.p2_fajr_offset))
                     DarkChips(listOf(0, 10, 20, 30, 45, 60).map { it.toString() to com.zapks.saltuk.ui.digits(pluralStringResource(R.plurals.p2_minutes_pl, it, it)) }, p2.fajrOffsetMin.toString()) { vm.set(Phase2Settings.K_FAJR_OFFSET, it) }

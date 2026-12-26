@@ -194,7 +194,7 @@
     <string name="whatsnew_ok">Got it</string>
     <string name="adhan_page_title">Adhan settings</string>
     <string name="adhan_page_sub">Adhan on/off and sound per prayer, and volume</string>
-    <string name="rem_page_title">Pre-adhan reminder</string>
+    <string name="rem_page_title">Alerts and reminders</string>
     <string name="rem_page_sub">A reminder before the adhan, with minutes you choose per prayer</string>
     <string name="adhan_volume">Adhan volume</string>
     <string name="adhan_in_silent">Play in silent mode</string>
@@ -249,4 +249,11 @@
     <string name="set_hijri_days">%1$d day(s)</string>
     <string name="set_minus">One minute less</string>
     <string name="set_plus">One minute more</string>
+    <string name="rem_type">Alert type</string>
+    <string name="rem_tone">Alert tone</string>
+    <string name="rem_tone_system">System tone (change it in channel settings)</string>
+    <string name="rem_perm_title">Notification permission is off</string>
+    <string name="rem_perm_sub">Alerts cannot arrive until you allow notifications in system settings.</string>
+    <string name="rem_perm_blocked">Needs notification permission</string>
+    <string name="perm_allow">Allow</string>
 </resources>
