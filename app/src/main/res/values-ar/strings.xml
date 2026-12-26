@@ -274,4 +274,6 @@
     <string name="common_close">إغلاق</string>
     <string name="perm_dnd_title">الوصول إلى وضع عدم الإزعاج</string>
     <string name="perm_dnd_body">يلزم لتحويل الهاتف إلى صامت أو اهتزاز أثناء الصلاة إن اخترت ذلك.</string>
+    <string name="rem_apply_all">تطبيق على كل الصلوات</string>
+    <string name="rem_apply_all_sub">نفس وقت التنبيه للصلوات الخمس</string>
 </resources>

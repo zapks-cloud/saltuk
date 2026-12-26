@@ -302,6 +302,7 @@ fun ReminderSettingsScreen(onBack: () -> Unit, vm: SettingsViewModel = hiltViewM
     val ar = isArabic()
     var pickTime by remember { mutableStateOf<Prayer?>(null) }
     var pickType by remember { mutableStateOf(false) }
+    var pickAll by remember { mutableStateOf(false) }
     val p2 by vm.p2.collectAsState()
     val adhans = remember { AdhanManifest.available(ctx) }
     fun aTitle(id: String) = adhans.firstOrNull { it.id == id }?.let { if (ar) it.titleAr.ifBlank { it.titleEn } else it.titleEn.ifBlank { it.titleAr } } ?: id
@@ -339,6 +340,9 @@ fun ReminderSettingsScreen(onBack: () -> Unit, vm: SettingsViewModel = hiltViewM
                 PickRow(stringResource(R.string.rem_type), typeName(s.reminderType)) { pickType = true }
                 HorizontalDivider(color = Color.White.copy(alpha = 0.12f))
                 // «صوت» وحدها لا تقول شيئاً: نعرض النغمة الفعلية ونفتح إعدادات القناة
+                HorizontalDivider(color = Color.White.copy(alpha = 0.12f))
+                PickRow(stringResource(R.string.rem_apply_all), stringResource(R.string.rem_apply_all_sub)) { pickAll = true }
+                HorizontalDivider(color = Color.White.copy(alpha = 0.12f))
                 PickRow(stringResource(R.string.rem_tone), stringResource(R.string.rem_tone_system)) {
                     runCatching {
                         val id = "prayer_" + s.reminderType.name.lowercase()
@@ -390,11 +394,25 @@ fun ReminderSettingsScreen(onBack: () -> Unit, vm: SettingsViewModel = hiltViewM
             onPick = { t -> pickType = false; vm.set("rem_type", t.name) }, onDismiss = { pickType = false }
         )
     }
+    // من 1 إلى 90 دقيقة، مع القيم الشائعة أولاً
+    val offsetChoices = listOf(1, 2, 3, 4, 5, 10, 15, 20, 25, 30, 35, 40, 45, 50, 55, 60, 75, 90)
     pickTime?.let { p ->
         ChoiceDialog(
-            Icons.Filled.Schedule, stringResource(R.string.rem_pick_time), listOf(5, 10, 15, 20, 30, 45, 60),
-            { ctx.getString(R.string.rem_before_fmt, "$it".localDigits(ar)) }, { s.reminders.getValue(p).minutes == it },
+            Icons.Filled.Schedule, stringResource(R.string.rem_pick_time), offsetChoices,
+            { beforeText(it, ar) }, { s.reminders.getValue(p).minutes == it },
             onPick = { m -> pickTime = null; vm.set("rem_${p.name}_min", m.toString()) }, onDismiss = { pickTime = null }
+        )
+    }
+    if (pickAll) {
+        ChoiceDialog(
+            Icons.Filled.Schedule, stringResource(R.string.rem_apply_all), offsetChoices,
+            { beforeText(it, ar) }, { false },
+            onPick = { m ->
+                pickAll = false
+                // نفس وقت التنبيه للصلوات الخمس، دون تغيير مفاتيح التشغيل
+                FIVE.forEach { p -> vm.set("rem_${p.name}_min", m.toString()) }
+            },
+            onDismiss = { pickAll = false }
         )
     }
 }

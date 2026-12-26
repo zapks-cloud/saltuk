@@ -274,4 +274,6 @@
     <string name="common_close">Close</string>
     <string name="perm_dnd_title">Do Not Disturb access</string>
     <string name="perm_dnd_body">Needed to switch the phone to silent or vibrate during prayer if you choose that.</string>
+    <string name="rem_apply_all">Apply to all prayers</string>
+    <string name="rem_apply_all_sub">The same lead time for all five prayers</string>
 </resources>
