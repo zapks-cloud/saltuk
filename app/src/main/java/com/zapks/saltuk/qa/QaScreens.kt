@@ -335,7 +335,7 @@ fun QaBookmarksScreen(onBack: () -> Unit, onSearch: () -> Unit, onQuestion: (Str
             if (rows.isEmpty()) item { EmptyState(stringResource(R.string.qa_bookmarks_empty), stringResource(R.string.qa_search_title), onSearch) }
             items(rows, key = { it.q.id }) { r ->
                 QuestionCard(r.q, st.titles, ar, true, { vm.remove(r.q.id) }, { onQuestion(r.q.id) },
-                    footer = com.zapks.saltuk.ui.digits(stringResource(R.string.qa_saved_ago, relativeSaved(r.savedAt))))
+                    footer = savedAgoText(r.savedAt))
             }
         }
     }

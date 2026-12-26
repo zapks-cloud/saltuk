@@ -34,7 +34,7 @@ import com.zapks.saltuk.ui.SaltukTopBar
 import com.zapks.saltuk.ui.SoftCard
 import com.zapks.saltuk.ui.digits
 import com.zapks.saltuk.ui.isArabic
-import com.zapks.saltuk.ui.screens.SettingsViewModel
+import com.zapks.saltuk.ui.SettingsViewModel
 import com.zapks.saltuk.ui.theme.*
 import kotlin.math.cos
 import kotlin.math.sin
