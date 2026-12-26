@@ -110,7 +110,8 @@ fun PrayerAlertScreen(
                 )
                 Spacer(Modifier.height(2.dp))
                 Text(
-                    text = "SALTUK",
+                    // الاسم المعتمد إنجليزياً: SALATUK (صحّحه زيد سابقاً)
+                    text = stringResource(R.string.app_name_en),
                     color = accent,
                     fontSize = 13.sp,
                     fontWeight = FontWeight.Bold,

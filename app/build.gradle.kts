@@ -90,7 +90,38 @@ val checkQaContent by tasks.registering {
     }
 }
 
-tasks.matching { it.name == "preBuild" }.configureEach { dependsOn(checkQaContent) }
+// فحص اسم العلامة: الاسم المعتمد «صلاتك» عربياً و«SALATUK» إنجليزياً.
+// أي ظهور لـ«SALTUK» في نص يراه المستخدم يفشل البناء.
+val checkBrandName by tasks.registering {
+    val res = layout.projectDirectory.dir("src/main/res")
+    val assets = layout.projectDirectory.dir("src/main/assets")
+    val sources = layout.projectDirectory.dir("src/main/java")
+    inputs.dir(res)
+    inputs.dir(assets)
+    inputs.dir(sources)
+    doLast {
+        val offenders = mutableListOf<String>()
+        val bad = Regex("SALTUK")
+        fun scan(file: java.io.File) {
+            if (!file.isFile) return
+            val name = file.name.lowercase()
+            if (!(name.endsWith(".xml") || name.endsWith(".json") || name.endsWith(".kt"))) return
+            file.forEachLine { line ->
+                if (bad.containsMatchIn(line)) offenders.add("${file.relativeTo(layout.projectDirectory.asFile)}: ${line.trim().take(120)}")
+            }
+        }
+        res.asFile.walkTopDown().forEach(::scan)
+        assets.asFile.walkTopDown().forEach(::scan)
+        sources.asFile.walkTopDown().forEach(::scan)
+        if (offenders.isNotEmpty()) {
+            offenders.take(10).forEach { logger.error("brand check: $it") }
+            throw GradleException("brand check failed: ${offenders.size} place(s) still say SALTUK instead of SALATUK")
+        }
+        logger.lifecycle("brand check passed: no SALTUK in resources, assets or sources")
+    }
+}
+
+tasks.matching { it.name == "preBuild" }.configureEach { dependsOn(checkQaContent, checkBrandName) }
 
 dependencies {
 
