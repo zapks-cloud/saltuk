@@ -237,7 +237,7 @@ private fun PermCard(
             Column(Modifier.weight(1f)) {
                 Text(stringResource(title), style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.onSurface)
                 // الممنوح يبقى في سطر واحد مع علامة، والممنوع يشرح نتيجته ويقدّم زراً واحداً
-                if (!granted && optional != null) Text(stringResource(optional), style = MaterialTheme.typography.labelSmall, color = GoldLight)
+                if (optional != null) Text(stringResource(optional), style = MaterialTheme.typography.labelSmall, color = GoldLight)
             }
             if (granted) {
                 Icon(Icons.Filled.CheckCircle, stringResource(R.string.perm_granted), tint = AccessibleTeal, modifier = Modifier.size(22.dp))
