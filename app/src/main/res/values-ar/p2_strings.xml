@@ -131,4 +131,22 @@
     <string name="update_notif_title">تحديث SALATUK %1$s متوفر</string>
     <string name="update_notif_body">اضغط لفتح صفحة التحديث وتنزيل الإصدار الجديد. لا يُثبَّت شيء تلقائياً.</string>
     <string name="widget_now">%1$s الآن</string>
+
+    <string name="dhikr_counter_of">%1$s من %2$s</string>
+    <string name="dhikr_completed">تمّ الذكر</string>
+    <string name="dhikr_next">التالي</string>
+    <string name="dhikr_position">%1$s من %2$s</string>
+    <string name="dhikr_reset_confirm_title">تصفير العدّاد؟</string>
+    <string name="dhikr_reset_confirm_body">سيُصفَّر عدّ اليوم لهذا الذكر وحده.</string>
+    <string name="dhikr_counter_a11y">العدّاد</string>
+    <plurals name="dhikr_items_pl">
+        <item quantity="one">عنصر واحد</item>
+        <item quantity="two">عنصران</item>
+        <item quantity="few">%1$d عناصر</item>
+        <item quantity="many">%1$d عنصراً</item>
+        <item quantity="other">%1$d عنصر</item>
+    </plurals>
+    <string name="fajr_until_sunrise">باقٍ على الشروق: %1$s دقيقة</string>
+    <string name="fajr_stop_hold">إيقاف (اضغط مطولاً)</string>
+    <string name="fajr_stop_hint">الضغط المطول يمنع إيقاف المنبه بالخطأ.</string>
 </resources>

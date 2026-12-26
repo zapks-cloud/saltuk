@@ -122,4 +122,19 @@
     <string name="update_notif_title">SALATUK %1$s is available</string>
     <string name="update_notif_body">Tap to open the update page and download the new version. Nothing installs automatically.</string>
     <string name="widget_now">%1$s now</string>
+
+    <string name="dhikr_counter_of">%1$s of %2$s</string>
+    <string name="dhikr_completed">Done</string>
+    <string name="dhikr_next">Next</string>
+    <string name="dhikr_position">%1$s of %2$s</string>
+    <string name="dhikr_reset_confirm_title">Reset the counter?</string>
+    <string name="dhikr_reset_confirm_body">Today\'s count for this dhikr will be cleared.</string>
+    <string name="dhikr_counter_a11y">Counter</string>
+    <plurals name="dhikr_items_pl">
+        <item quantity="one">%1$d item</item>
+        <item quantity="other">%1$d items</item>
+    </plurals>
+    <string name="fajr_until_sunrise">%1$s minutes until sunrise</string>
+    <string name="fajr_stop_hold">Stop (press and hold)</string>
+    <string name="fajr_stop_hint">Pressing and holding prevents stopping the alarm by accident.</string>
 </resources>

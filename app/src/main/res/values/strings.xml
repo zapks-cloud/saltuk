@@ -32,7 +32,8 @@
     <string name="city_search_hint">Search a city in Arabic or English...</string>
     <string name="city_suggested">Suggested cities</string>
     <string name="city_results">Search results</string>
-    <string name="city_none">No results</string>
+    <string name="city_none">We could not find this city. Try an English name or use your current location.</string>
+    <string name="city_current">Current city</string>
     <string name="home_next_prayer">Next prayer</string>
     <string name="home_remaining">until the adhan</string>
     <string name="home_change_city">Change city</string>

@@ -6,6 +6,7 @@ import com.zapks.saltuk.LocationHelper
 import com.zapks.saltuk.data.CityDao
 import com.zapks.saltuk.data.CityEntity
 import com.zapks.saltuk.data.SavedCity
+import com.zapks.saltuk.ui.normalizeCityQuery
 import com.zapks.saltuk.data.SettingsRepository
 import com.zapks.saltuk.domain.AppSettings
 import com.zapks.saltuk.domain.DayTimes
@@ -75,9 +76,17 @@ class CityViewModel @Inject constructor(
     val query = MutableStateFlow("")
     val suggested = MutableStateFlow<List<CityEntity>>(emptyList())
 
-    val results: StateFlow<List<CityEntity>> = query.debounce(200).mapLatest {
+    /** المدينة المحفوظة الآن، لوضع علامة عليها في القائمة. */
+    val current: StateFlow<SavedCity?> = repo.savedCity.stateIn(viewModelScope, SharingStarted.Eagerly, null)
+
+    val results: StateFlow<List<CityEntity>> = query.debounce(250).mapLatest {
         val q = it.trim()
-        if (q.length < 2) emptyList() else dao.search(q)
+        if (q.length < 2) emptyList() else {
+            val direct = dao.search(q)
+            // إن لم يكفِ البحث الحرفي نجرّب الصيغة المتسامحة مع التشكيل والهمزات
+            if (direct.size >= 5) direct
+            else (direct + dao.searchLoose(normalizeCityQuery(q))).distinctBy { c -> c.id }.take(50)
+        }
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
 
     init {

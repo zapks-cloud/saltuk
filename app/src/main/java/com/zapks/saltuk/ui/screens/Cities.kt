@@ -30,6 +30,7 @@ fun CityScreen(onBack: () -> Unit, onSelected: () -> Unit, vm: CityViewModel = h
     val query by vm.query.collectAsState()
     val results by vm.results.collectAsState()
     val suggested by vm.suggested.collectAsState()
+    val current by vm.current.collectAsState()
     val loc by locVm.state.collectAsState()
     val ar = isArabic()
     val launcher = rememberLauncherForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) { res ->
@@ -65,26 +66,29 @@ fun CityScreen(onBack: () -> Unit, onSelected: () -> Unit, vm: CityViewModel = h
                 Text(stringResource(R.string.city_none), color = MutedText, modifier = Modifier.padding(16.dp))
             }
             LazyColumn(verticalArrangement = Arrangement.spacedBy(8.dp), contentPadding = PaddingValues(bottom = 24.dp)) {
-                items(list, key = { it.id }) { c -> CityRow(c, ar) { vm.select(c, onSelected) } }
+                items(list, key = { it.id }) { c ->
+                    val isCurrent = current?.let { it.name == c.name && it.countryCode == c.countryCode } == true
+                    CityRow(c, ar, isCurrent) { vm.select(c, onSelected) }
+                }
             }
         }
     }
 }
 
 @Composable
-private fun CityRow(c: CityEntity, ar: Boolean, onClick: () -> Unit) {
+private fun CityRow(c: CityEntity, ar: Boolean, isCurrent: Boolean, onClick: () -> Unit) {
     Surface(shape = RoundedCornerShape(20.dp), color = DarkCard, modifier = Modifier.fillMaxWidth().clickable(onClick = onClick)) {
         Row(Modifier.padding(horizontal = 14.dp, vertical = 12.dp), verticalAlignment = Alignment.CenterVertically) {
-            IconCircle(Icons.Filled.LocationOn, bg = Color.White, size = 40.dp)
+            IconCircle(Icons.Filled.LocationOn, bg = MaterialTheme.colorScheme.surfaceContainer, size = 40.dp)
             Spacer(Modifier.width(12.dp))
             Column(Modifier.weight(1f)) {
-                Text(cityDisplayName(c.nameAr, c.name, ar), style = MaterialTheme.typography.titleMedium, color = Color.White)
-                Text(
-                    cityAltName(c.nameAr, c.name, ar).let { if (it.isNotEmpty()) "$it - " else "" } + countryName(c.countryCode, ar),
-                    style = MaterialTheme.typography.bodySmall, color = OnDarkMuted
-                )
+                Text(cityDisplayName(c.nameAr, c.name, ar, c.countryCode), style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.onSurface)
+                // في العربية: الدولة وحدها، والاسم الإنجليزي سطر ثانوي معزول الاتجاه
+                val sub = if (ar) countryName(c.countryCode, ar) else cityAltName(c.nameAr, c.name, ar).ifBlank { countryName(c.countryCode, ar) }
+                Text(sub, style = MaterialTheme.typography.bodySmall, color = OnDarkMuted)
             }
-            Icon(Icons.Filled.NorthWest, null, tint = GoldLight, modifier = Modifier.size(18.dp))
+            // الصف كله يختار المدينة، وعلامة الاختيار تدل على المدينة الحالية
+            if (isCurrent) Icon(Icons.Filled.CheckCircle, stringResource(R.string.city_current), tint = GoldLight, modifier = Modifier.size(20.dp))
         }
     }
 }

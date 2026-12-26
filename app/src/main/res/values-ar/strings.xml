@@ -32,7 +32,8 @@
     <string name="city_search_hint">ابحث عن مدينة بالعربية أو الإنجليزية...</string>
     <string name="city_suggested">المدن المقترحة</string>
     <string name="city_results">نتائج البحث</string>
-    <string name="city_none">لا توجد نتائج</string>
+    <string name="city_none">لم نجد هذه المدينة. جرّب اسماً بالإنجليزية أو استخدم موقعك الحالي.</string>
+    <string name="city_current">المدينة الحالية</string>
     <string name="home_next_prayer">الصلاة القادمة</string>
     <string name="home_remaining">متبقٍ على الأذان</string>
     <string name="home_change_city">تغيير المدينة</string>

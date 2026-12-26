@@ -11,13 +11,18 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.Refresh
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.unit.sp
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalView
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextDirection
@@ -76,7 +81,7 @@ fun DhikrCategoriesScreen(onBack: () -> Unit, onCategory: (String) -> Unit, vm: 
                 val cats = d.categories.filter { c -> d.items.any { it.categoryId == c.id } }
                 items(cats, key = { it.id }) { c ->
                     val n = d.items.count { it.categoryId == c.id }
-                    Row2(catTitle(c, ar), com.zapks.saltuk.ui.digits(stringResource(R.string.dhikr_count_items, n))) { onCategory(c.id) }
+                    Row2(catTitle(c, ar), com.zapks.saltuk.ui.digits(pluralStringResource(R.plurals.dhikr_items_pl, n, n))) { onCategory(c.id) }
                 }
             }
         }
@@ -97,36 +102,85 @@ fun DhikrListScreen(onBack: () -> Unit, onItem: (String) -> Unit, categoryId: St
     }
 }
 
-/** شاشة العدّاد: مساحة لمس كبيرة، اهتزاز خفيف، إعادة تعيين، وحفظ تقدم اليوم في Room. */
+/**
+ * شاشة العدّاد: النص في مساحته القابلة للتمرير والعدّاد مثبّت أسفل الشاشة،
+ * يتوقف عند الهدف (لا يزيد عنه)، ويعلن الحالة المكتملة ثم يقترح «التالي».
+ */
 @Composable
-fun DhikrCounterScreen(onBack: () -> Unit, vm: DhikrViewModel = hiltViewModel()) {
+fun DhikrCounterScreen(onBack: () -> Unit, onNext: ((String) -> Unit)? = null, vm: DhikrViewModel = hiltViewModel()) {
     val st by vm.state.collectAsState(); val ar = isArabic()
     val item = st.data?.items?.firstOrNull { it.id == vm.id }
     val view = LocalView.current
     Scaffold(topBar = { SaltukTopBar(stringResource(R.string.dhikr_counter_title), onBack) }, containerColor = Surface) { pad ->
         if (item == null) { Box(Modifier.padding(pad)) { Empty(stringResource(R.string.dhikr_not_found)) }; return@Scaffold }
         val count = st.today[item.id] ?: 0
-        Column(Modifier.padding(pad).fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(12.dp)) {
-            SoftCard {
-                Text(item.textAr, style = MaterialTheme.typography.headlineSmall.copy(textDirection = TextDirection.Content), color = OnSurface)
-                if (item.transliteration.isNotBlank()) Text(item.transliteration, style = MaterialTheme.typography.bodyMedium.copy(textDirection = TextDirection.Content), color = OnSurfaceVariant, modifier = Modifier.padding(top = 8.dp))
-                val tr = if (ar) item.translationAr.ifBlank { item.translationEn } else item.translationEn.ifBlank { item.translationAr }
-                if (tr.isNotBlank()) Text(tr, style = MaterialTheme.typography.bodyMedium.copy(textDirection = TextDirection.Content), modifier = Modifier.padding(top = 8.dp))
-                Text(stringResource(R.string.dhikr_source, item.source), style = MaterialTheme.typography.labelMedium, color = Primary, modifier = Modifier.padding(top = 8.dp))
+        val target = item.repeat.coerceAtLeast(1)
+        val done = count >= target
+        // موضع الذكر بين أذكار تصنيفه، وسطر «3 من 24»
+        val siblings = st.data?.items?.filter { it.categoryId == item.categoryId } ?: emptyList()
+        val index = siblings.indexOfFirst { it.id == item.id }
+        val nextId = siblings.getOrNull(index + 1)?.id
+        var confirmReset by remember { mutableStateOf(false) }
+        val a11y = stringResource(R.string.dhikr_counter_a11y) + " " + digits(count) + " / " + digits(target)
+        // الشاشة تبقى مضاءة ما دام العدّاد مفتوحاً
+        DisposableEffect(Unit) { view.keepScreenOn = true; onDispose { view.keepScreenOn = false } }
+        Column(Modifier.padding(pad).fillMaxSize().padding(16.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+            Column(Modifier.weight(1f).verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                SoftCard {
+                    Text(item.textAr, style = MaterialTheme.typography.headlineSmall.copy(textDirection = TextDirection.Content), color = OnSurface)
+                    if (item.transliteration.isNotBlank()) Text(item.transliteration, style = MaterialTheme.typography.bodyMedium.copy(textDirection = TextDirection.Content), color = OnSurfaceVariant, modifier = Modifier.padding(top = 8.dp))
+                    val tr = if (ar) item.translationAr.ifBlank { item.translationEn } else item.translationEn.ifBlank { item.translationAr }
+                    if (tr.isNotBlank()) Text(tr, style = MaterialTheme.typography.bodyMedium.copy(textDirection = TextDirection.Content), modifier = Modifier.padding(top = 8.dp))
+                    Text(stringResource(R.string.dhikr_source, item.source), style = MaterialTheme.typography.labelMedium, color = Primary, modifier = Modifier.padding(top = 8.dp))
+                }
+                if (siblings.size > 1) Text(stringResource(R.string.dhikr_position, digits(index + 1), digits(siblings.size)), style = MaterialTheme.typography.labelMedium, color = OnSurfaceVariant)
             }
+            Spacer(Modifier.height(12.dp))
             Surface(
-                Modifier.size(220.dp).clickable {
-                    view.performHapticFeedback(HapticFeedbackConstants.VIRTUAL_KEY)
-                    vm.setCount(item.id, count + 1)
-                }, shape = CircleShape, color = if (count >= item.repeat) PrimaryContainer else Primary
+                Modifier.size(200.dp)
+                    .semantics { contentDescription = a11y }
+                    .clickable {
+                        if (!done) {
+                            view.performHapticFeedback(HapticFeedbackConstants.VIRTUAL_KEY)
+                            vm.setCount(item.id, (count + 1).coerceAtMost(target))
+                            if (count + 1 >= target) view.performHapticFeedback(HapticFeedbackConstants.CONFIRM)
+                        }
+                    },
+                shape = CircleShape, color = if (done) PrimaryContainer else Primary
             ) {
                 Column(Modifier.fillMaxSize(), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
-                    Text(com.zapks.saltuk.ui.digits(count), style = MaterialTheme.typography.displayLarge, color = MaterialTheme.colorScheme.onSurface)
-                    Text("/ " + com.zapks.saltuk.ui.digits(item.repeat), style = MaterialTheme.typography.titleLarge, color = OnPrimaryContainer)
+                    if (done) Icon(Icons.Filled.Check, null, tint = OnPrimaryContainer, modifier = Modifier.size(56.dp))
+                    else Text(digits(count), style = MaterialTheme.typography.displayLarge, color = MaterialTheme.colorScheme.onSurface)
+                    Spacer(Modifier.height(4.dp))
+                    Text(stringResource(R.string.dhikr_counter_of, digits(count), digits(target)), style = MaterialTheme.typography.titleLarge, color = if (done) OnPrimaryContainer else OnPrimaryContainer)
                 }
             }
-            Text(stringResource(R.string.dhikr_tap_hint), style = MaterialTheme.typography.bodySmall, color = OnSurfaceVariant)
-            SecondaryButton(stringResource(R.string.dhikr_reset), Icons.Filled.Refresh, onClick = { vm.setCount(item.id, 0) })
+            Spacer(Modifier.height(10.dp))
+            Text(
+                if (done) stringResource(R.string.dhikr_completed) else stringResource(R.string.dhikr_tap_hint),
+                style = MaterialTheme.typography.bodySmall, color = if (done) GoldLight else OnSurfaceVariant
+            )
+            Spacer(Modifier.height(10.dp))
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                OutlinedButton(onClick = { confirmReset = true }, modifier = Modifier.weight(1f).heightIn(min = 52.dp), shape = CircleShape) {
+                    Text(stringResource(R.string.dhikr_reset), color = Teal)
+                }
+                if (done && nextId != null && onNext != null) {
+                    Button(onClick = { onNext(nextId) }, modifier = Modifier.weight(1f).heightIn(min = 52.dp), shape = CircleShape) {
+                        Text(stringResource(R.string.dhikr_next))
+                    }
+                }
+            }
+        }
+        if (confirmReset) {
+            AlertDialog(
+                onDismissRequest = { confirmReset = false },
+                title = { Text(stringResource(R.string.dhikr_reset_confirm_title), color = OnSurface) },
+                text = { Text(stringResource(R.string.dhikr_reset_confirm_body), color = OnSurfaceVariant) },
+                confirmButton = { TextButton(onClick = { confirmReset = false; vm.setCount(item.id, 0) }) { Text(stringResource(R.string.dhikr_reset)) } },
+                dismissButton = { TextButton(onClick = { confirmReset = false }) { Text(stringResource(R.string.common_cancel)) } },
+                containerColor = DarkCard
+            )
         }
     }
 }

@@ -25,6 +25,8 @@ class SaltukApp : Application() {
     override fun onCreate() {
         super.onCreate()
         NotificationHelper.createChannels(this)
+        // أسماء المدن العربية المُراجَعة (assets/city_names_ar.csv) قبل أي عرض للقوائم
+        com.zapks.saltuk.ui.CityNameOverrides.load { assets.open("city_names_ar.csv") }
         // فحص التحديث: فوري عند الفتح ثم يومي، ويُشعر مرة واحدة لكل إصدار أحدث
         com.zapks.saltuk.update.UpdateCheckScheduler.start(this)
         // أي تغيير في المدينة أو الإعدادات يعيد جدولة التنبيه القادم

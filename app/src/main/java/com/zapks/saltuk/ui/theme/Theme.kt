@@ -38,6 +38,8 @@ val OnWarningContainer = Color(0xFFF6DFB2)
 val DangerText = Color(0xFFFF8A80)
 // نص فوق الفيروزي: داكن، لأن الأبيض على #12A594 تباينه 2.6:1 فقط.
 val OnTeal = Color(0xFF04211D)
+// سماء الفجر: أعلى الشاشة في منبه الفجر
+val FajrSkyTop = Color(0xFF241638)
 val AccessibleTeal = Color(0xFF0B6E64) // فيروزي أغمق للنص على الأبيض
 
 // أسماء قديمة تُبقى للتوافق مع الشاشات الأخرى أثناء الترحيل.

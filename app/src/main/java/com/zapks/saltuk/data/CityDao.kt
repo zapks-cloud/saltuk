@@ -15,6 +15,16 @@ interface CityDao {
     )
     suspend fun search(q: String): List<CityEntity>
 
+    /** بحث متسامح: يتجاهل التشكيل والهمزات و ة/ه و ى/ي، فـ«عمان» يجد «عمّان». */
+    @Query(
+        "SELECT * FROM cities WHERE " +
+            "replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(name_ar,'ّ',''),'َ',''),'ُ',''),'ِ',''),'ْ',''),'ً',''),'ٌ',''),'ٍ',''),'ـ',''),'أ','ا'),'إ','ا'),'آ','ا'),'ة','ه'),'ى','ي') LIKE '%' || :q || '%' OR " +
+            "replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(alt_ar,'ّ',''),'َ',''),'ُ',''),'ِ',''),'ْ',''),'ً',''),'ٌ',''),'ٍ',''),'ـ',''),'أ','ا'),'إ','ا'),'آ','ا'),'ة','ه'),'ى','ي') LIKE '%' || :q || '%' OR " +
+            "name LIKE '%' || :q || '%' " +
+            "ORDER BY population DESC LIMIT 50"
+    )
+    suspend fun searchLoose(q: String): List<CityEntity>
+
     @Query("SELECT * FROM cities WHERE name = :name AND country_code = :cc ORDER BY population DESC LIMIT 1")
     suspend fun find(name: String, cc: String): CityEntity?
 

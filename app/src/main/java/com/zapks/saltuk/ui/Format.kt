@@ -72,7 +72,7 @@ fun prayerNameRes(p: Prayer): Int = when (p) {
     Prayer.ISHA -> R.string.prayer_isha
 }
 
-fun cityName(c: SavedCity, ar: Boolean) = cityDisplayName(c.nameAr, c.name, ar)
+fun cityName(c: SavedCity, ar: Boolean) = cityDisplayName(c.nameAr, c.name, ar, c.countryCode)
 
 fun countryName(cc: String, ar: Boolean): String =
     Locale("", cc).getDisplayCountry(if (ar) Locale("ar") else Locale.ENGLISH)
