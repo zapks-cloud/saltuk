@@ -8,6 +8,7 @@ import android.provider.Settings
 import androidx.compose.foundation.background
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
@@ -67,10 +68,14 @@ private fun PickRow(title: String, value: String, onClick: () -> Unit) {
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun DarkChips(options: List<Pair<String, String>>, selected: String, onSelect: (String) -> Unit) {
-    FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+    // صف واحد قابل للتمرير: الخيارات الأربعة لا تلتف إلى سطر ثانٍ على 360dp
+    Row(
+        Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
+        horizontalArrangement = Arrangement.spacedBy(8.dp)
+    ) {
         options.forEach { (v, label) ->
             FilterChip(
-                selected = selected == v, onClick = { onSelect(v) }, label = { Text(label) },
+                selected = selected == v, onClick = { onSelect(v) }, label = { Text(label, maxLines = 1) },
                 colors = FilterChipDefaults.filterChipColors(containerColor = Color.Transparent, labelColor = Color.White, selectedContainerColor = Teal, selectedLabelColor = Color.White),
                 border = FilterChipDefaults.filterChipBorder(borderColor = Color.White.copy(alpha = 0.3f), selectedBorderColor = Teal, enabled = true, selected = selected == v)
             )
