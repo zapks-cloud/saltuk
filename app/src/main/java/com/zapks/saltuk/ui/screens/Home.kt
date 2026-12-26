@@ -29,12 +29,12 @@ import com.zapks.saltuk.ui.*
 import com.zapks.saltuk.ui.theme.*
 
 fun prayerIcon(p: Prayer): ImageVector = when (p) {
-    Prayer.FAJR -> Icons.Filled.WbTwilight
-    Prayer.SUNRISE -> Icons.Filled.WbSunny
-    Prayer.DHUHR -> Icons.Filled.LightMode
-    Prayer.ASR -> Icons.Filled.WbCloudy
-    Prayer.MAGHRIB -> Icons.Filled.NightsStay
-    Prayer.ISHA -> Icons.Filled.DarkMode
+    Prayer.FAJR -> Icons.Filled.WbTwilight      // فجر: شفق
+    Prayer.SUNRISE -> Icons.Filled.WbSunny      // شروق: شمس
+    Prayer.DHUHR -> Icons.Filled.LightMode      // ظهر: شمس عالية
+    Prayer.ASR -> Icons.Filled.Brightness5      // عصر: شمس مائلة (كانت سحابة)
+    Prayer.MAGHRIB -> Icons.Filled.NightsStay   // مغرب: هلال مع نجوم
+    Prayer.ISHA -> Icons.Filled.DarkMode        // عشاء: قمر مظلم
 }
 
 /** الشاشة 4: الرئيسية، بطاقة داكنة للصلاة القادمة وقائمة مواقيت اليوم بنمط التصميم الجديد. */
@@ -123,7 +123,9 @@ fun HomeScreen(onChangeCity: () -> Unit, onRefresh: () -> Unit, onNoCity: () -> 
                         }
                         Text(formatTime(r.day.times.getValue(p), ar), style = MaterialTheme.typography.titleMedium, color = timeColor)
                         Spacer(Modifier.width(10.dp))
-                        SaltukSwitch(bellOn, null)
+                        Box(Modifier.background(MaterialTheme.colorScheme.surfaceContainer, CircleShape).padding(2.dp)) {
+                            SaltukSwitch(bellOn, null)
+                        }
                     }
                 }
             }
