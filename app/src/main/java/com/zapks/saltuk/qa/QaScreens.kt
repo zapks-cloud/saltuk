@@ -288,9 +288,16 @@ fun QaQuestionScreen(onBack: () -> Unit, onQuestion: (String) -> Unit, vm: QaQue
                     Text(stringResource(R.string.qa_compare_title), style = MaterialTheme.typography.titleMedium, color = AccessibleTeal)
                     if (detail != null) AnswerCard(generalTitle(q), detail, null, q.sourceTitle, q.sourceReference, ar)
                     answers.forEach { a ->
-                        AnswerCard(madhabLabel(a.madhab), pickText(a.answerDetailAr, a.answerDetailEn, ar) ?: pickText(a.answerShortAr, a.answerShortEn, ar),
-                            pickText(a.answerShortAr, a.answerShortEn, ar).takeIf { a.answerDetailAr.isNotBlank() || a.answerDetailEn.isNotBlank() },
-                            a.sourceTitle, a.sourceReference, ar)
+                        val detailText = pickText(a.answerDetailAr, a.answerDetailEn, ar)
+                        val shortText = pickText(a.answerShortAr, a.answerShortEn, ar)
+                        // بطاقة بلا نص جواب لا تُعرض
+                        if (detailText != null || shortText != null) {
+                            AnswerCard(
+                                madhabLabel(a.madhab), detailText ?: shortText,
+                                shortText.takeIf { a.answerDetailAr.isNotBlank() || a.answerDetailEn.isNotBlank() },
+                                a.sourceTitle, a.sourceReference, ar
+                            )
+                        }
                     }
                 } else if (detail != null || q.sourceTitle.isNotBlank() || q.sourceReference.isNotBlank()) {
                     AnswerCard(generalTitle(q), detail, null, q.sourceTitle, q.sourceReference, ar)
@@ -339,7 +346,12 @@ private fun AnswerCard(title: String, main: PickedText?, lead: PickedText?, sour
     if (main == null && lead == null && sourceTitle.isBlank() && src.text.isBlank() && src.httpsUrl == null) return
     Surface(Modifier.fillMaxWidth(), shape = RoundedCornerShape(20.dp), color = MaterialTheme.colorScheme.surfaceContainer, border = BorderStroke(1.dp, OutlineVariant)) {
         Column(Modifier.padding(Spacing.l), verticalArrangement = Arrangement.spacedBy(Spacing.s)) {
-            Text(title, style = MaterialTheme.typography.titleMedium, color = AccessibleTeal)
+            // لا بطاقة جواب فارغة: عند غياب نص الجواب تصير البطاقة بطاقة مصدر فقط
+            val hasAnswer = main != null || lead != null
+            Text(
+                if (hasAnswer) title else stringResource(R.string.qa_source),
+                style = MaterialTheme.typography.titleMedium, color = AccessibleTeal
+            )
             if (lead != null) Text(lead.text, style = contentStyle(MaterialTheme.typography.titleSmall), color = OnSurface)
             if (main != null) {
                 // الجواب المفصّل قسم قابل للطي، ويظهر فقط عندما تكون البيانات فيه
@@ -355,8 +367,10 @@ private fun AnswerCard(title: String, main: PickedText?, lead: PickedText?, sour
                 }
             }
             if (sourceTitle.isNotBlank() || src.text.isNotBlank() || src.httpsUrl != null) {
-                HorizontalDivider(color = OutlineVariant)
-                Text(stringResource(R.string.qa_source), style = MaterialTheme.typography.labelMedium, color = OnSurfaceVariant)
+                if (hasAnswer) {
+                    HorizontalDivider(color = OutlineVariant)
+                    Text(stringResource(R.string.qa_source), style = MaterialTheme.typography.labelMedium, color = OnSurfaceVariant)
+                }
                 // عنوان المصدر كاملاً بلا اقتطاع وبحجم 14sp على الأقل
                 if (sourceTitle.isNotBlank()) Text(sourceTitle, style = contentStyle(MaterialTheme.typography.bodyMedium), color = OnSurface)
                 if (src.text.isNotBlank()) Text(src.text, style = contentStyle(MaterialTheme.typography.bodyMedium), color = OnSurfaceVariant)
