@@ -279,7 +279,7 @@
     <string name="app_name_en" translatable="false">SALATUK</string>
     <string name="upd_offline">No internet connection. Check your network and try again.</string>
     <string name="upd_bad_hash">The downloaded file does not match the published checksum, so it was deleted and not installed.</string>
-    <string name="upd_bad_signature">The file is not signed with this app's certificate, so it was deleted and not installed.</string>
+    <string name="upd_bad_signature">The file is not signed with the certificate of this app, so it was deleted and not installed.</string>
     <string name="upd_verifying">Verifying the file…</string>
     <string name="upd_cancel">Cancel download</string>
     <string name="upd_last_check">Last check: %1$s</string>
