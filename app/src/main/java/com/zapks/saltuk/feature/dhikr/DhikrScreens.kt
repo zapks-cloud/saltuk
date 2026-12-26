@@ -226,7 +226,7 @@ fun ContentListScreen(onBack: () -> Unit, onItem: (String) -> Unit, vm: DhikrVie
             if (c != null) {
                 val cats = c.categories.filter { cat -> c.items.any { it.categoryId == cat.id } }
                 cats.forEach { cat ->
-                    item(key = "h_" + cat.id) { SectionLabel(catTitle(cat, ar)) }
+                    item(key = "h_" + cat.id) { Box(Modifier.padding(horizontal = 16.dp)) { SectionLabel(catTitle(cat, ar)) } }
                     items(c.items.filter { it.categoryId == cat.id }, key = { it.id }) { it2 ->
                         Row2(if (ar) it2.titleAr.ifBlank { it2.titleEn } else it2.titleEn.ifBlank { it2.titleAr }, it2.author) { onItem(it2.id) }
                     }
