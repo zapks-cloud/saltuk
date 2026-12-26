@@ -153,4 +153,5 @@
     <string name="mode_off">Off</string>
     <string name="dhikr_more">More</string>
     <string name="dhikr_less">Less</string>
+    <string name="content_hadith_title">Hadith %1$s</string>
 </resources>

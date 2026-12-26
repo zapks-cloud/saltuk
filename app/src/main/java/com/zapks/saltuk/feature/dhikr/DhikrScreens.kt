@@ -12,6 +12,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Check
+import androidx.compose.material.icons.filled.FormatSize
 import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
@@ -22,12 +23,14 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextDirection
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.SavedStateHandle
@@ -239,17 +242,33 @@ fun ContentListScreen(onBack: () -> Unit, onItem: (String) -> Unit, vm: DhikrVie
 fun ContentDetailScreen(onBack: () -> Unit, itemId: String, vm: DhikrViewModel = hiltViewModel()) {
     val st by vm.state.collectAsState(); val ar = isArabic()
     val it2 = st.content?.items?.firstOrNull { it.id == itemId }
-    Scaffold(topBar = { SaltukTopBar(stringResource(R.string.content_title), onBack) }, containerColor = Surface) { pad ->
+    var scale by rememberSaveable { mutableStateOf(1f) }
+    // عنوان الشاشة: رقم الحديث عندما يكون العنصر من الأربعين، وإلا عنوان المجموعة
+    val screenTitle = if (ar && it2 != null && it2.id.startsWith("hadith")) stringResource(R.string.content_hadith_title, digits(it2.id.filter { ch -> ch.isDigit() }))
+        else stringResource(R.string.content_title)
+    Scaffold(
+        topBar = {
+            SaltukTopBar(screenTitle, onBack, actions = {
+                IconButton(onClick = { scale = when (scale) { 1f -> 1.15f; 1.15f -> 1.3f; else -> 1f } }) {
+                    Icon(Icons.Filled.FormatSize, stringResource(R.string.qa_text_size), tint = Teal)
+                }
+            })
+        }, containerColor = Surface
+    ) { pad ->
         if (it2 == null) { Box(Modifier.padding(pad)) { Empty(stringResource(R.string.content_not_found)) }; return@Scaffold }
         val title = if (ar) it2.titleAr.ifBlank { it2.titleEn } else it2.titleEn.ifBlank { it2.titleAr }
         val body = if (ar) it2.bodyAr.ifBlank { it2.bodyEn } else it2.bodyEn.ifBlank { it2.bodyAr }
+        val base = LocalDensity.current
+        CompositionLocalProvider(LocalDensity provides Density(base.density, base.fontScale * scale)) {
         Column(Modifier.padding(pad).fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
             if (title.isNotBlank()) Text(title, style = MaterialTheme.typography.headlineSmall.copy(textDirection = TextDirection.Content), color = OnSurface)
-            Text(body, style = MaterialTheme.typography.bodyLarge.copy(textDirection = TextDirection.Content), color = OnSurface)
+            // 18sp وسطر 1.7 لقراءة مريحة، ويكبر مع تحكم الحجم
+            Text(body, style = MaterialTheme.typography.bodyLarge.copy(textDirection = TextDirection.Content, fontSize = 18.sp, lineHeight = 30.6.sp), color = OnSurface)
             SoftCard {
                 Text(stringResource(R.string.content_author, it2.author), style = MaterialTheme.typography.bodyMedium)
                 Text(stringResource(R.string.content_source, it2.source), style = MaterialTheme.typography.bodyMedium)
             }
+        }
         }
     }
 }
