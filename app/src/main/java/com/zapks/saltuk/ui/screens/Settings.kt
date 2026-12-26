@@ -405,7 +405,7 @@ fun SettingsScreen(
         val opts = listOf<CalculationMethod?>(null) + methods
         ChoiceDialog(
             Icons.Filled.Calculate, stringResource(R.string.set_method), opts,
-            { m -> if (m == null) stringResource(R.string.set_method_auto_full) else ctx.getString(methodNameRes(m)) },
+            { m -> if (m == null) ctx.getString(R.string.set_method_auto_full) else ctx.getString(methodNameRes(m)) },
             { m -> if (m == null) s.method == null else s.method == m },
             onPick = { m ->
                 showMethods = false
@@ -438,7 +438,7 @@ fun SettingsScreen(
         val opts = listOf<String?>(null) + zones
         ChoiceDialog(
             Icons.Filled.Schedule, stringResource(R.string.set_tz_pick), opts,
-            { z -> if (z == null) stringResource(R.string.set_tz_auto) else tzLabel(z, ar) ?: z },
+            { z -> if (z == null) ctx.getString(R.string.set_tz_auto) else tzLabel(z, ar) ?: z },
             { z -> if (z == null) s.timezone == null else s.timezone == z },
             onPick = { z -> showTz = false; vm.set(SettingsRepository.KEY_TZ, z) },
             onDismiss = { showTz = false }, searchHint = stringResource(R.string.set_tz_search),
