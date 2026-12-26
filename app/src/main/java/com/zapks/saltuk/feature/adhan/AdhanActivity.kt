@@ -78,7 +78,7 @@ class AdhanActivity : ComponentActivity() {
                         val c = repo.currentCity()
                         val st = repo.settings.first()
                         val ar = st.language == "ar"
-                        cityName = c?.let { if (ar) it.nameAr.ifBlank { it.name } else it.name }
+                        cityName = c?.let { if (ar) it.nameAr?.ifBlank { it.name } ?: it.name else it.name }
                         hijriText = com.zapks.saltuk.ui.hijriString(java.time.LocalDate.now(), ar)
                     }
                 }
