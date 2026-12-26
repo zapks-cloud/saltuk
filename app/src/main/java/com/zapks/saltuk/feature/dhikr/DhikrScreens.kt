@@ -18,6 +18,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.sp
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -26,6 +27,7 @@ import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextDirection
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.SavedStateHandle
@@ -69,6 +71,30 @@ private fun Row2(title: String, sub: String?, onClick: () -> Unit) {
     }
 }
 
+/** صف ذكر في القائمة: أربعة أسطر ثم «المزيد»، والضغط على الصف يفتح العدّاد. */
+@Composable
+private fun DhikrRow(text: String, sub: String, onClick: () -> Unit) {
+    var expanded by rememberSaveable { mutableStateOf(false) }
+    val long = text.length > 120
+    Surface(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 6.dp).clickable(onClick = onClick), shape = RoundedCornerShape(20.dp), color = MaterialTheme.colorScheme.surfaceContainer, border = BorderStroke(1.dp, OutlineVariant)) {
+        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+            Text(
+                text, style = MaterialTheme.typography.titleMedium.copy(textDirection = TextDirection.Content), color = OnSurface,
+                maxLines = if (expanded) Int.MAX_VALUE else 4,
+                overflow = if (expanded) TextOverflow.Clip else TextOverflow.Ellipsis
+            )
+            if (long) {
+                Text(
+                    stringResource(if (expanded) R.string.dhikr_less else R.string.dhikr_more),
+                    style = MaterialTheme.typography.labelLarge, color = AccessibleTeal,
+                    modifier = Modifier.clickable { expanded = !expanded }.padding(vertical = 4.dp)
+                )
+            }
+            Text(sub, style = MaterialTheme.typography.bodySmall.copy(textDirection = TextDirection.Content), color = OnSurfaceVariant)
+        }
+    }
+}
+
 /** فئات الأذكار من dhikr.json. بلا ملف أو بلا عناصر تظهر رسالة فارغة. */
 @Composable
 fun DhikrCategoriesScreen(onBack: () -> Unit, onCategory: (String) -> Unit, vm: DhikrViewModel = hiltViewModel()) {
@@ -97,7 +123,7 @@ fun DhikrListScreen(onBack: () -> Unit, onItem: (String) -> Unit, categoryId: St
             items(d?.items?.filter { it.categoryId == categoryId } ?: emptyList(), key = { it.id }) { it2 ->
                 val done = st.today[it2.id] ?: 0
                 val mark = if (done >= it2.repeat) " ✓" else ""
-                Row2(it2.textAr, com.zapks.saltuk.ui.digits(stringResource(R.string.dhikr_progress_today, done, it2.repeat)) + mark) { onItem(it2.id) }
+                DhikrRow(it2.textAr, com.zapks.saltuk.ui.digits(stringResource(R.string.dhikr_progress_today, done, it2.repeat)) + mark) { onItem(it2.id) }
             }
         }
     }

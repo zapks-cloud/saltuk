@@ -151,4 +151,6 @@
     <string name="mode_sound">Notification with sound</string>
     <string name="mode_silent">Silent notification</string>
     <string name="mode_off">Off</string>
+    <string name="dhikr_more">More</string>
+    <string name="dhikr_less">Less</string>
 </resources>

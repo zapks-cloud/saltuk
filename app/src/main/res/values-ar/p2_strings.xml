@@ -163,4 +163,6 @@
     <string name="mode_sound">إشعار بصوت</string>
     <string name="mode_silent">إشعار صامت</string>
     <string name="mode_off">بدون</string>
+    <string name="dhikr_more">المزيد</string>
+    <string name="dhikr_less">أقل</string>
 </resources>
