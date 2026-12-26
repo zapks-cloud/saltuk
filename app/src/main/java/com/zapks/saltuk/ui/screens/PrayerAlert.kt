@@ -57,6 +57,8 @@ fun PrayerAlertScreen(
     prayer: Prayer?,
     prayerName: String,
     timeText: String,
+    cityText: String? = null,
+    dateText: String? = null,
     onClose: () -> Unit
 ) {
     val sky = skyFor(prayer)
@@ -152,6 +154,18 @@ fun PrayerAlertScreen(
                         maxLines = 1,
                         textAlign = TextAlign.Center
                     )
+                    Spacer(Modifier.height(10.dp))
+                    // الوقت تحت اسم الصلاة، ثم المدينة والتاريخ الهجري بخط صغير
+                    TimeCapsule(accent, timeText)
+                    if (!cityText.isNullOrBlank() || !dateText.isNullOrBlank()) {
+                        Spacer(Modifier.height(6.dp))
+                        Text(
+                            listOfNotNull(cityText?.takeIf { it.isNotBlank() }, dateText?.takeIf { it.isNotBlank() }).joinToString(" · "),
+                            color = Color.White.copy(alpha = 0.72f),
+                            style = MaterialTheme.typography.bodySmall,
+                            textAlign = TextAlign.Center
+                        )
+                    }
                 }
                 // زخرفة صغيرة في قمة القوس
                 Box(
@@ -164,11 +178,9 @@ fun PrayerAlertScreen(
                 )
             }
 
-            Spacer(Modifier.height(14.dp))
+            Spacer(Modifier.height(16.dp))
+            // الزر آخر عنصر في الشاشة
             StopButton(accent, onClose, Modifier.padding(horizontal = 32.dp))
-            Spacer(Modifier.height(10.dp))
-            // كبسولة الوقت: أسفل الزر، أصغر وأهدأ، لا تنافس الاسم والزر
-            TimeCapsule(accent, timeText)
             Spacer(Modifier.height(Spacing.xl))
         }
     }

@@ -70,6 +70,18 @@ class AdhanActivity : ComponentActivity() {
                 val digits = DigitSystem.parse(prefs[DigitSystem.PREF_KEY])
                 var prayerTime by remember { mutableStateOf<ZonedDateTime?>(null) }
                 LaunchedEffect(prayer) { prayerTime = prayerAt(prayer) }
+                // المدينة والتاريخ الهجري بخط صغير أسفل الوقت
+                var cityName by remember { mutableStateOf<String?>(null) }
+                var hijriText by remember { mutableStateOf<String?>(null) }
+                LaunchedEffect(Unit) {
+                    runCatching {
+                        val c = repo.currentCity()
+                        val st = repo.settings.first()
+                        val ar = st.language == "ar"
+                        cityName = c?.let { if (ar) it.nameAr.ifBlank { it.name } else it.name }
+                        hijriText = com.zapks.saltuk.ui.hijriString(java.time.LocalDate.now(), ar)
+                    }
+                }
                 val timeText = remember(prayerTime, digits) {
                     val at = prayerTime
                     if (at == null) {
@@ -84,6 +96,8 @@ class AdhanActivity : ComponentActivity() {
                     prayer = prayer,
                     prayerName = name,
                     timeText = timeText,
+                    cityText = cityName,
+                    dateText = hijriText,
                     onClose = { AdhanPlayerService.stop(this@AdhanActivity); finish() }
                 )
             }
