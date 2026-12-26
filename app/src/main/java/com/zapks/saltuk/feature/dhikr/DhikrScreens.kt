@@ -2,6 +2,7 @@ package com.zapks.saltuk.feature.dhikr
 
 import android.view.HapticFeedbackConstants
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
@@ -22,6 +23,7 @@ import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalView
@@ -155,15 +157,23 @@ fun DhikrCounterScreen(onBack: () -> Unit, onNext: ((String) -> Unit)? = null, v
         // الشاشة تبقى مضاءة ما دام العدّاد مفتوحاً
         DisposableEffect(Unit) { view.keepScreenOn = true; onDispose { view.keepScreenOn = false } }
         Column(Modifier.padding(pad).fillMaxSize().padding(16.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-            Column(Modifier.weight(1f).verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            // منطقة النص: تمرير مع تلاشٍ سفلي خفيف يدل على وجود بقية
+            Box(Modifier.weight(1f).fillMaxWidth()) {
+            Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 SoftCard {
-                    Text(item.textAr, style = MaterialTheme.typography.headlineSmall.copy(textDirection = TextDirection.Content), color = OnSurface)
+                    // درجة أصغر من صفحة الأذكار: نص الذكر يُقرأ مع العدّاد في شاشة واحدة
+                    Text(item.textAr, style = MaterialTheme.typography.titleLarge.copy(textDirection = TextDirection.Content, lineHeight = 32.sp), color = OnSurface)
                     if (item.transliteration.isNotBlank()) Text(item.transliteration, style = MaterialTheme.typography.bodyMedium.copy(textDirection = TextDirection.Content), color = OnSurfaceVariant, modifier = Modifier.padding(top = 8.dp))
                     val tr = if (ar) item.translationAr.ifBlank { item.translationEn } else item.translationEn.ifBlank { item.translationAr }
                     if (tr.isNotBlank()) Text(tr, style = MaterialTheme.typography.bodyMedium.copy(textDirection = TextDirection.Content), modifier = Modifier.padding(top = 8.dp))
                     Text(stringResource(R.string.dhikr_source, item.source), style = MaterialTheme.typography.labelMedium, color = Primary, modifier = Modifier.padding(top = 8.dp))
                 }
                 if (siblings.size > 1) Text(stringResource(R.string.dhikr_position, digits(index + 1), digits(siblings.size)), style = MaterialTheme.typography.labelMedium, color = OnSurfaceVariant)
+            }
+            Box(
+                Modifier.align(Alignment.BottomCenter).fillMaxWidth().height(26.dp)
+                    .background(Brush.verticalGradient(listOf(Color.Transparent, Surface)))
+            )
             }
             Spacer(Modifier.height(12.dp))
             Surface(
