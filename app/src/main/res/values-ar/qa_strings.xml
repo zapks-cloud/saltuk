@@ -71,4 +71,11 @@
         <item quantity="many">قبل %1$d ساعة</item>
         <item quantity="other">قبل %1$d ساعة</item>
     </plurals>
+    <plurals name="qa_home_count_pl">
+        <item quantity="one">سؤال واحد · %2$s تصنيفات</item>
+        <item quantity="two">سؤالان · %2$s تصنيفات</item>
+        <item quantity="few">%1$d أسئلة · %2$s تصنيفات</item>
+        <item quantity="many">%1$d سؤالاً · %2$s تصنيفات</item>
+        <item quantity="other">%1$d سؤال · %2$s تصنيفات</item>
+    </plurals>
 </resources>

@@ -63,4 +63,8 @@
         <item quantity="one">an hour ago</item>
         <item quantity="other">%1$d hours ago</item>
     </plurals>
+    <plurals name="qa_home_count_pl">
+        <item quantity="one">%1$d question in %2$s categories</item>
+        <item quantity="other">%1$d questions in %2$s categories</item>
+    </plurals>
 </resources>

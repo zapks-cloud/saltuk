@@ -78,10 +78,12 @@ fun QaCategoriesScreen(onSearch: () -> Unit, onBookmarks: () -> Unit, onCategory
                 }
             }
             item {
-                Row(Modifier.padding(horizontal = Spacing.page), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                    StatCard(stringResource(R.string.qa_stat_questions), digits(st.total), Modifier.weight(1f))
-                    StatCard(stringResource(R.string.qa_stat_categories), digits(st.tree.size), Modifier.weight(1f))
-                }
+                // سطر واحد بدل بطاقتين كبيرتين تأخذان مساحة بلا فائدة
+                Text(
+                    digits(androidx.compose.ui.res.pluralStringResource(R.plurals.qa_home_count_pl, st.total, st.total, digits(st.tree.size))),
+                    Modifier.padding(horizontal = Spacing.page, vertical = 2.dp),
+                    style = MaterialTheme.typography.labelMedium, color = OnSurfaceVariant
+                )
             }
             if (!st.loading && st.tree.isEmpty()) item { EmptyState(stringResource(R.string.qa_empty_data)) }
             items(st.tree, key = { it.cat.id }) { node -> CategoryRow(node, ar, onCategory) }
