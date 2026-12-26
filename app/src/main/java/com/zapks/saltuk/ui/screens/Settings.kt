@@ -77,6 +77,78 @@ private fun hlNameRes(r: HighLatitudeRule) = when (r) {
     else -> R.string.hl_twilight
 }
 
+private fun hlSubRes(r: HighLatitudeRule) = when (r) {
+    HighLatitudeRule.MIDDLE_OF_THE_NIGHT -> R.string.hl_middle_sub
+    HighLatitudeRule.SEVENTH_OF_THE_NIGHT -> R.string.hl_seventh_sub
+    else -> R.string.hl_twilight_sub
+}
+
+/** الزوايا تحت اسم كل طريقة: «الفجر 19.5° · العشاء 17.5°» */
+private fun anglesText(m: CalculationMethod, ar: Boolean): String {
+    val p = m.parameters
+    val fajr = "%.1f".format(Locale.ENGLISH, p.fajrAngle)
+    val isha = if (p.ishaAngle > 0) "%.1f".format(Locale.ENGLISH, p.ishaAngle) else "90"
+    return "الفجر $fajr° · العشاء $isha°"
+}
+
+/** أسماء عربية للمدن الشائعة في المناطق الزمنية؛ غيرها يظهر باسم المدينة من المعرّف. */
+private val tzCityAr = mapOf(
+    "Africa/Casablanca" to "الدار البيضاء", "Africa/El_Aaiun" to "العيون", "Africa/Algiers" to "الجزائر", "Africa/Tunis" to "تونس",
+    "Africa/Tripoli" to "طرابلس", "Africa/Cairo" to "القاهرة", "Africa/Khartoum" to "الخرطوم", "Africa/Nouakchott" to "نواكشوط",
+    "Asia/Riyadh" to "الرياض", "Asia/Mecca" to "مكة المكرمة", "Asia/Dubai" to "دبي", "Asia/Qatar" to "الدوحة", "Asia/Kuwait" to "الكويت",
+    "Asia/Bahrain" to "المنامة", "Asia/Muscat" to "مسقط", "Asia/Amman" to "عمّان", "Asia/Beirut" to "بيروت", "Asia/Damascus" to "دمشق",
+    "Asia/Baghdad" to "بغداد", "Asia/Jerusalem" to "القدس", "Asia/Gaza" to "غزة", "Asia/Istanbul" to "إسطنبول", "Asia/Tehran" to "طهران",
+    "Asia/Karachi" to "كراتشي", "Asia/Kolkata" to "دلهي", "Asia/Dhaka" to "دكا", "Asia/Jakarta" to "جاكرتا", "Asia/Kuala_Lumpur" to "كوالالمبور",
+    "Asia/Singapore" to "سنغافورة", "Europe/London" to "لندن", "Europe/Paris" to "باريس", "Europe/Brussels" to "بروكسل",
+    "Europe/Amsterdam" to "أمستردام", "Europe/Berlin" to "برلين", "Europe/Madrid" to "مدريد", "Europe/Rome" to "روما",
+    "Europe/Lisbon" to "لشبونة", "Europe/Stockholm" to "ستوكهولم", "Europe/Oslo" to "أوسلو", "Europe/Moscow" to "موسكو",
+    "America/New_York" to "نيويورك", "America/Chicago" to "شيكاغو", "America/Denver" to "دنفر", "America/Los_Angeles" to "لوس أنجلوس",
+    "America/Toronto" to "تورونتو", "America/Montreal" to "مونتريال", "America/Sao_Paulo" to "ساو باولو",
+    "Australia/Sydney" to "سيدني", "Australia/Melbourne" to "ملبورن", "Pacific/Auckland" to "أوكلاند", "UTC" to "التوقيت العالمي"
+)
+
+/** معرّفات قديمة تُخفى من القائمة. */
+private val legacyZones = setOf(
+    "Africa/Asmera", "Africa/Timbuktu", "America/Argentina/ComodRivadavia", "America/Atka", "America/Buenos_Aires",
+    "America/Catamarca", "America/Coral_Harbour", "America/Cordoba", "America/Ensenada", "America/Fort_Wayne",
+    "America/Godthab", "America/Indianapolis", "America/Jujuy", "America/Knox_IN", "America/Louisville", "America/Mendoza",
+    "America/Montreal", "America/Nipigon", "America/Pangnirtung", "America/Porto_Acre", "America/Rainy_River",
+    "America/Rosario", "America/Santa_Isabel", "America/Shiprock", "America/Thunder_Bay", "America/Virgin",
+    "America/Yellowknife", "Antarctica/South_Pole", "Asia/Ashkhabad", "Asia/Calcutta", "Asia/Chongqing", "Asia/Chungking",
+    "Asia/Dacca", "Asia/Harbin", "Asia/Istanbul", "Asia/Kashgar", "Asia/Katmandu", "Asia/Macao", "Asia/Rangoon",
+    "Asia/Saigon", "Asia/Tel_Aviv", "Asia/Thimbu", "Asia/Ujung_Pandang", "Asia/Ulan_Bator", "Atlantic/Faeroe",
+    "Atlantic/Jan_Mayen", "Australia/ACT", "Australia/Canberra", "Australia/Currie", "Australia/LHI", "Australia/NSW",
+    "Australia/North", "Australia/Queensland", "Australia/South", "Australia/Tasmania", "Australia/Victoria",
+    "Australia/West", "Australia/Yancowinna", "Brazil/Acre", "Brazil/DeNoronha", "Brazil/East", "Brazil/West",
+    "Canada/Atlantic", "Canada/Central", "Canada/Eastern", "Canada/Mountain", "Canada/Newfoundland", "Canada/Pacific",
+    "Canada/Saskatchewan", "Canada/Yukon", "Chile/Continental", "Chile/EasterIsland", "Cuba", "Egypt", "Eire",
+    "Europe/Belfast", "Europe/Kiev", "Europe/Nicosia", "Europe/Tiraspol", "Europe/Uzhgorod", "Europe/Zaporozhye",
+    "GB", "GB-Eire", "GMT", "GMT+0", "GMT-0", "GMT0", "Greenwich", "Hongkong", "Iceland", "Iran", "Israel", "Jamaica",
+    "Japan", "Kwajalein", "Libya", "Mexico/BajaNorte", "Mexico/BajaSur", "Mexico/General", "NZ", "NZ-CHAT", "Navajo",
+    "PRC", "Pacific/Enderbury", "Pacific/Johnston", "Pacific/Ponape", "Pacific/Samoa", "Pacific/Truk", "Pacific/Yap",
+    "Poland", "Portugal", "ROC", "ROK", "Singapore", "Turkey", "UCT", "US/Alaska", "US/Aleutian", "US/Arizona",
+    "US/Central", "US/East-Indiana", "US/Eastern", "US/Hawaii", "US/Indiana-Starke", "US/Michigan", "US/Mountain",
+    "US/Pacific", "US/Samoa", "UTC", "Universal", "W-SU", "Zulu"
+)
+
+private fun zoneChoices(): List<String> =
+    ZoneId.getAvailableZoneIds().filter { it.contains('/') && !it.startsWith("Etc") && it !in legacyZones }.sorted()
+
+/** «القاهرة (GMT+2)» بدل المعرّف الخام. */
+private fun tzLabel(id: String?, ar: Boolean): String? {
+    if (id == null) return null
+    val city = tzCityAr[id] ?: id.substringAfterLast('/').replace('_', ' ')
+    val offset = runCatching {
+        val now = ZonedDateTime.now(ZoneId.of(id))
+        val secs = now.offset.totalSeconds
+        val sign = if (secs < 0) "-" else "+"
+        val h = Math.abs(secs) / 3600
+        val m = Math.abs(secs) % 3600 / 60
+        "GMT$sign$h" + if (m != 0) ":%02d".format(m) else ""
+    }.getOrNull()
+    return if (offset == null) city else "$city ($offset)"
+}
+
 private val methods = listOf(
     CalculationMethod.UMM_AL_QURA, CalculationMethod.MUSLIM_WORLD_LEAGUE, CalculationMethod.EGYPTIAN, CalculationMethod.KARACHI,
     CalculationMethod.NORTH_AMERICA, CalculationMethod.DUBAI, CalculationMethod.KUWAIT, CalculationMethod.QATAR,
@@ -180,15 +252,16 @@ fun SettingsScreen(
                     ),
                     onClick = { showTimeFmt = true })
                 HorizontalDivider(color = Color.White.copy(alpha = 0.12f))
+                // القيمة في سطر تحت العنوان حتى لا تُقتطع
                 DarkRow(Icons.Filled.Schedule, stringResource(R.string.set_timezone),
-                    sub = stringResource(R.string.set_timezone_sub),
-                    value = s.timezone ?: city?.timezone ?: stringResource(R.string.set_tz_auto), onClick = { showTz = true })
+                    sub = tzLabel(s.timezone ?: city?.timezone, ar) ?: stringResource(R.string.set_tz_auto),
+                    value = null, onClick = { showTz = true })
             }
             SectionLabel(stringResource(R.string.set_calc_section))
             DarkCard {
                 DarkRow(Icons.Filled.Calculate, stringResource(R.string.set_method),
-                    sub = stringResource(R.string.set_method_sub),
-                    value = stringResource(methodNameRes(effective)) + if (s.method == null) " (${stringResource(R.string.set_method_auto)})" else "", onClick = { showMethods = true })
+                    sub = stringResource(methodNameRes(effective)) + if (s.method == null) " · " + stringResource(R.string.set_method_auto) else "",
+                    value = null, onClick = { showMethods = true })
                 HorizontalDivider(color = Color.White.copy(alpha = 0.12f))
                 DarkRow(Icons.Filled.Tune, stringResource(R.string.set_angles),
                     sub = stringResource(R.string.set_angles_sub),
@@ -323,18 +396,28 @@ fun SettingsScreen(
         ChoiceDialog(
             Icons.Filled.North, stringResource(R.string.set_high_lat), rules, { ctx.getString(hlNameRes(it)) }, { s.highLatitudeRule == it },
             onPick = { r -> showHl = false; vm.set(SettingsRepository.KEY_HL, r.name) },
-            onDismiss = { showHl = false }
+            onDismiss = { showHl = false },
+            sub = { ctx.getString(hlSubRes(it)) }
         )
     }
     if (showMethods) {
+        // الخيار الأول «تلقائي (حسب الدولة)» ويُظهر الطريقة التي حُسمت فعلاً
+        val opts = listOf<CalculationMethod?>(null) + methods
         ChoiceDialog(
-            Icons.Filled.Calculate, stringResource(R.string.set_method), methods, { ctx.getString(methodNameRes(it)) }, { effective == it },
+            Icons.Filled.Calculate, stringResource(R.string.set_method), opts,
+            { m -> if (m == null) stringResource(R.string.set_method_auto_full) else ctx.getString(methodNameRes(m)) },
+            { m -> if (m == null) s.method == null else s.method == m },
             onPick = { m ->
                 showMethods = false
                 // تغيير الطريقة يلغي الزوايا المخصصة القديمة
-                vm.set(SettingsRepository.KEY_METHOD, m.name); vm.set(SettingsRepository.KEY_FAJR, null); vm.set(SettingsRepository.KEY_ISHA, null)
+                vm.set(SettingsRepository.KEY_METHOD, m?.name)
+                vm.set(SettingsRepository.KEY_FAJR, null); vm.set(SettingsRepository.KEY_ISHA, null)
             },
-            onDismiss = { showMethods = false }
+            onDismiss = { showMethods = false },
+            sub = { m ->
+                if (m == null) ctx.getString(R.string.set_method_auto_now, ctx.getString(methodNameRes(effective)))
+                else anglesText(m, ar)
+            }
         )
     }
     if (showReady) {
@@ -350,11 +433,17 @@ fun SettingsScreen(
         )
     }
     if (showTz) {
-        val zones = remember { ZoneId.getAvailableZoneIds().filter { it.contains('/') && !it.startsWith("Etc") }.sorted() }
+        // أسماء ودّية بدل المعرّفات الخام، والبحث يعمل بالعربية والإنجليزية
+        val zones = remember { zoneChoices() }
+        val opts = listOf<String?>(null) + zones
         ChoiceDialog(
-            Icons.Filled.Schedule, stringResource(R.string.set_tz_pick), zones, { it }, { (s.timezone ?: city?.timezone) == it },
+            Icons.Filled.Schedule, stringResource(R.string.set_tz_pick), opts,
+            { z -> if (z == null) stringResource(R.string.set_tz_auto) else tzLabel(z, ar) ?: z },
+            { z -> if (z == null) s.timezone == null else s.timezone == z },
             onPick = { z -> showTz = false; vm.set(SettingsRepository.KEY_TZ, z) },
-            onDismiss = { showTz = false }, searchHint = stringResource(R.string.set_tz_search)
+            onDismiss = { showTz = false }, searchHint = stringResource(R.string.set_tz_search),
+            sub = { z -> if (z == null) ctx.getString(R.string.set_tz_auto_sub) else z },
+            searchKey = { z -> if (z == null) ctx.getString(R.string.set_tz_auto) else (tzLabel(z, ar) ?: "") + " " + z }
         )
     }
 }

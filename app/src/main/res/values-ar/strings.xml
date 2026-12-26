@@ -234,4 +234,10 @@
         <item>اختيار صيغة الوقت: 12 أو 24 ساعة</item>
     </string-array>
     <string name="notif_text_sunrise">حان الآن موعد الشروق</string>
+    <string name="set_method_auto_full">تلقائي (حسب الدولة)</string>
+    <string name="set_method_auto_now">الآن: %1$s</string>
+    <string name="set_tz_auto_sub">يتبع المدينة المختارة</string>
+    <string name="hl_middle_sub">يُقسَّم الليل نصفين، ويُؤخذ من كل نصف ما يعادل مدة الشفق.</string>
+    <string name="hl_seventh_sub">يُقسَّم الليل سبعة أجزاء، ويُؤخذ جزء واحد من كل طرف.</string>
+    <string name="hl_twilight_sub">تُستخدم زاوية الشفق نفسها حتى في الليالي التي لا يغيب فيها الشفق.</string>
 </resources>

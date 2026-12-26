@@ -135,10 +135,14 @@ private fun whatsNewLines(): List<String> = stringArrayResource(R.array.whatsnew
 @Composable
 fun <T> ChoiceDialog(
     icon: ImageVector, title: String, options: List<T>, label: (T) -> String, isSelected: (T) -> Boolean,
-    onPick: (T) -> Unit, onDismiss: () -> Unit, searchHint: String? = null
+    onPick: (T) -> Unit, onDismiss: () -> Unit, searchHint: String? = null,
+    sub: (T) -> String? = { null }, searchKey: (T) -> String = label
 ) {
     var q by remember { mutableStateOf("") }
-    val shown = remember(q, options) { if (searchHint == null || q.isBlank()) options else options.filter { label(it).contains(q.trim(), ignoreCase = true) } }
+    val shown = remember(q, options) {
+        if (searchHint == null || q.isBlank()) options
+        else options.filter { searchKey(it).contains(q.trim(), ignoreCase = true) }
+    }
     Dialog(onDismissRequest = onDismiss, properties = DialogProperties(usePlatformDefaultWidth = false)) {
         Card(Modifier.fillMaxWidth().padding(horizontal = 24.dp), shape = RoundedCornerShape(24.dp), colors = CardDefaults.cardColors(containerColor = DarkCard)) {
             Column(Modifier.padding(horizontal = 16.dp, vertical = 20.dp), horizontalAlignment = Alignment.CenterHorizontally) {
@@ -168,7 +172,13 @@ fun <T> ChoiceDialog(
                                 .padding(horizontal = 12.dp, vertical = 12.dp),
                             verticalAlignment = Alignment.CenterVertically
                         ) {
-                            Text(label(o), Modifier.weight(1f), style = MaterialTheme.typography.bodyLarge, color = if (sel) MaterialTheme.colorScheme.onSurface else OnDarkMuted)
+                            Column(Modifier.weight(1f)) {
+                                Text(label(o), style = MaterialTheme.typography.bodyLarge, color = if (sel) MaterialTheme.colorScheme.onSurface else OnDarkMuted)
+                                // سطر توضيحي اختياري: الزوايا أو الشرح المختصر
+                                sub(o)?.takeIf { it.isNotBlank() }?.let {
+                                    Text(it, style = MaterialTheme.typography.bodySmall, color = OnDarkMuted)
+                                }
+                            }
                             if (sel) Icon(Icons.Filled.CheckCircle, null, tint = Gold)
                         }
                     }

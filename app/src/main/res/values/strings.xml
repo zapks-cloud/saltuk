@@ -234,4 +234,10 @@
         <item>Choose a 12-hour or 24-hour clock</item>
     </string-array>
     <string name="notif_text_sunrise">It is sunrise now</string>
+    <string name="set_method_auto_full">Automatic (by country)</string>
+    <string name="set_method_auto_now">Now: %1$s</string>
+    <string name="set_tz_auto_sub">Follows the selected city</string>
+    <string name="hl_middle_sub">Night is split in half; each half uses the equivalent twilight share.</string>
+    <string name="hl_seventh_sub">Night is split into sevenths; one seventh is taken at each end.</string>
+    <string name="hl_twilight_sub">Uses the same twilight angle even on nights when twilight does not end.</string>
 </resources>
