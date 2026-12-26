@@ -153,3 +153,4 @@ class FajrAlarmActivity : ComponentActivity() {
             }
     }
 }
+}
