@@ -192,11 +192,11 @@ fun SettingsScreen(
                 HorizontalDivider(color = Color.White.copy(alpha = 0.12f))
                 DarkRow(Icons.Filled.Tune, stringResource(R.string.set_angles),
                     sub = stringResource(R.string.set_angles_sub),
-                    value = "${"%.1f".format(Locale.ENGLISH, fajr)}° / ${"%.1f".format(Locale.ENGLISH, isha)}°".localDigits(ar),
+                    value = "${stringResource(R.string.prayer_fajr)} ${"%.1f".format(Locale.ENGLISH, fajr)}° · ${stringResource(R.string.prayer_isha)} ${"%.1f".format(Locale.ENGLISH, isha)}°".localDigits(ar),
                     onClick = { showAngles = !showAngles },
                     trailing = {
                         Row(verticalAlignment = Alignment.CenterVertically) {
-                            Text("${"%.1f".format(Locale.ENGLISH, fajr)}° / ${"%.1f".format(Locale.ENGLISH, isha)}°".localDigits(ar),
+                            Text("${stringResource(R.string.prayer_fajr)} ${"%.1f".format(Locale.ENGLISH, fajr)}° · ${stringResource(R.string.prayer_isha)} ${"%.1f".format(Locale.ENGLISH, isha)}°".localDigits(ar),
                                 style = MaterialTheme.typography.bodyMedium, color = GoldLight)
                             Icon(if (showAngles) Icons.Filled.ExpandLess else Icons.Filled.ExpandMore, null, tint = OnDarkMuted)
                         }

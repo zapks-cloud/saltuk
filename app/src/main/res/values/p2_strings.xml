@@ -27,7 +27,7 @@
     <string name="dhikr_title">Dhikr</string>
     <string name="dhikr_empty">No dhikr yet. It will be added in a future update.</string>
     <string name="dhikr_count_items">%1$d items</string>
-    <string name="dhikr_progress_today">Today: %1$d / %2$d</string>
+    <string name="dhikr_progress_today">Today: %1$d of %2$d</string>
     <string name="dhikr_counter_title">Dhikr counter</string>
     <string name="dhikr_not_found">Item not found</string>
     <string name="dhikr_source">Source: %1$s</string>

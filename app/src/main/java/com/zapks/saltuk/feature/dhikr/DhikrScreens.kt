@@ -96,7 +96,8 @@ fun DhikrListScreen(onBack: () -> Unit, onItem: (String) -> Unit, categoryId: St
         LazyColumn(Modifier.padding(pad).fillMaxSize()) {
             items(d?.items?.filter { it.categoryId == categoryId } ?: emptyList(), key = { it.id }) { it2 ->
                 val done = st.today[it2.id] ?: 0
-                Row2(it2.textAr, com.zapks.saltuk.ui.digits(stringResource(R.string.dhikr_progress_today, done, it2.repeat))) { onItem(it2.id) }
+                val mark = if (done >= it2.repeat) " ✓" else ""
+                Row2(it2.textAr, com.zapks.saltuk.ui.digits(stringResource(R.string.dhikr_progress_today, done, it2.repeat)) + mark) { onItem(it2.id) }
             }
         }
     }

@@ -55,14 +55,15 @@ private fun MoreRow(icon: ImageVector, title: String, onClick: () -> Unit) {
 fun MoreScreen(nav: NavHostController) {
     Scaffold(topBar = { SaltukTopBar(stringResource(R.string.nav_more)) }, containerColor = Surface) { pad ->
         Column(Modifier.padding(pad).padding(horizontal = 16.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-            MoreRow(Icons.Filled.Campaign, stringResource(R.string.adhan_page_title)) { nav.navigate(P2Routes.ADHAN) }
-            MoreRow(Icons.Filled.NotificationsActive, stringResource(R.string.rem_page_title)) { nav.navigate(P2Routes.REMINDER) }
+            // «المزيد» مركز المحتوى: الأذكار والمقالات والقبلة وعن التطبيق.
+            // إعدادات الأذان والتنبيه بقرب الأذان مكانها «الإعدادات» وحدها.
             if (FeatureFlags.DHIKR) {
                 MoreRow(Icons.Filled.TouchApp, stringResource(R.string.dhikr_title)) { nav.navigate(P2Routes.DHIKR) }
                 MoreRow(Icons.Filled.MenuBook, stringResource(R.string.content_title)) { nav.navigate(P2Routes.CONTENT) }
+            }
             // اتجاه القبلة: يعمل دون اتصال ودون أي إذن جديد
             MoreRow(Icons.Filled.Explore, stringResource(R.string.qibla_title)) { nav.navigate(P2Routes.QIBLA) }
-            }
+            MoreRow(Icons.Filled.Info, stringResource(R.string.about_title)) { nav.navigate("about") }
         }
     }
 }

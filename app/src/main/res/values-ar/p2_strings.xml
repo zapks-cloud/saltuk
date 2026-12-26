@@ -30,7 +30,7 @@
     <string name="dhikr_title">الأذكار</string>
     <string name="dhikr_empty">لا توجد أذكار بعد. ستُضاف في تحديث قادم.</string>
     <string name="dhikr_count_items">%1$d عنصر</string>
-    <string name="dhikr_progress_today">اليوم: %1$d / %2$d</string>
+    <string name="dhikr_progress_today">اليوم: %1$d من %2$d</string>
     <string name="dhikr_counter_title">عداد الذكر</string>
     <string name="dhikr_not_found">العنصر غير موجود</string>
     <string name="dhikr_source">المصدر: %1$s</string>
@@ -140,11 +140,11 @@
     <string name="dhikr_reset_confirm_body">سيُصفَّر عدّ اليوم لهذا الذكر وحده.</string>
     <string name="dhikr_counter_a11y">العدّاد</string>
     <plurals name="dhikr_items_pl">
-        <item quantity="one">عنصر واحد</item>
-        <item quantity="two">عنصران</item>
-        <item quantity="few">%1$d عناصر</item>
-        <item quantity="many">%1$d عنصراً</item>
-        <item quantity="other">%1$d عنصر</item>
+        <item quantity="one">ذكر واحد</item>
+        <item quantity="two">ذكران</item>
+        <item quantity="few">%1$d أذكار</item>
+        <item quantity="many">%1$d ذكراً</item>
+        <item quantity="other">%1$d ذكر</item>
     </plurals>
     <string name="fajr_until_sunrise">باقٍ على الشروق: %1$s دقيقة</string>
     <string name="fajr_stop_hold">إيقاف (اضغط مطولاً)</string>
