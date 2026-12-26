@@ -27,6 +27,16 @@ object SystemReadiness {
     fun notificationsEnabled(ctx: Context): Boolean =
         NotificationManagerCompat.from(ctx).areNotificationsEnabled()
 
+    /** إذن التنبيه بملء الشاشة (أندرويد 14+). ما دون ذلك يُعدّ متاحاً. */
+    fun fullScreenAllowed(ctx: Context): Boolean =
+        Build.VERSION.SDK_INT < 34 || ctx.getSystemService(android.app.NotificationManager::class.java).canUseFullScreenIntent()
+
+    fun openFullScreenSettings(ctx: Context): Boolean = openChain(ctx, buildList {
+        if (Build.VERSION.SDK_INT >= 34)
+            add(Intent(Settings.ACTION_MANAGE_APP_USE_FULL_SCREEN_INTENT, Uri.parse("package:${ctx.packageName}")))
+        add(appDetails(ctx))
+    })
+
     /** هل يمكن أن يصل التنبيه في وقته الآن؟ */
     fun allGood(ctx: Context): Boolean =
         exactAlarmsAllowed(ctx) && batteryUnrestricted(ctx) && notificationsEnabled(ctx)

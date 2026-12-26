@@ -256,4 +256,9 @@
     <string name="rem_perm_sub">لن تصلك التنبيهات حتى تسمح بها من إعدادات النظام.</string>
     <string name="rem_perm_blocked">يحتاج إذن الإشعارات</string>
     <string name="perm_allow">السماح</string>
+    <string name="perm_location_optional">اختياري: لديك مدينة محفوظة</string>
+    <string name="perm_battery_title">استثناء البطارية</string>
+    <string name="perm_battery_body">قد يؤخر النظام التنبيه أو يمنعه عند تحسين البطارية.</string>
+    <string name="perm_fullscreen_title">التنبيه بملء الشاشة</string>
+    <string name="perm_fullscreen_body">يلزم ليظهر تنبيه الأذان على الشاشة المغلقة في أندرويد 14 وما بعده.</string>
 </resources>

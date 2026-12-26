@@ -256,4 +256,9 @@
     <string name="rem_perm_sub">Alerts cannot arrive until you allow notifications in system settings.</string>
     <string name="rem_perm_blocked">Needs notification permission</string>
     <string name="perm_allow">Allow</string>
+    <string name="perm_location_optional">Optional: you already have a saved city</string>
+    <string name="perm_battery_title">Battery optimization</string>
+    <string name="perm_battery_body">The system may delay or block alerts while battery optimization is on.</string>
+    <string name="perm_fullscreen_title">Full-screen alerts</string>
+    <string name="perm_fullscreen_body">Needed so the adhan alert can appear over the lock screen on Android 14 and later.</string>
 </resources>

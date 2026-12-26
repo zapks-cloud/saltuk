@@ -97,7 +97,7 @@ private fun hasPerm(ctx: android.content.Context, p: String) = ContextCompat.che
 
 /** الشاشة 9: الأذونات بنمط بطاقات داكنة مع حالة كل إذن. */
 @Composable
-fun PermissionsScreen(onBack: () -> Unit) {
+fun PermissionsScreen(onBack: () -> Unit, vm: SettingsViewModel = hiltViewModel()) {
     val ctx = LocalContext.current
     var tick by remember { mutableIntStateOf(0) }
     LifecycleResumeEffect(Unit) { tick++; onPauseOrDispose { } }
@@ -109,6 +109,10 @@ fun PermissionsScreen(onBack: () -> Unit) {
     val locOk = tick >= 0 && (hasPerm(ctx, Manifest.permission.ACCESS_FINE_LOCATION) || hasPerm(ctx, Manifest.permission.ACCESS_COARSE_LOCATION))
     val notifOk = tick >= 0 && NotificationManagerCompat.from(ctx).areNotificationsEnabled()
     val exactOk = tick >= 0 && (Build.VERSION.SDK_INT < 31 || (ctx.getSystemService(android.content.Context.ALARM_SERVICE) as AlarmManager).canScheduleExactAlarms())
+    val batteryOk = tick >= 0 && com.zapks.saltuk.notify.SystemReadiness.batteryUnrestricted(ctx)
+    val fullOk = tick >= 0 && com.zapks.saltuk.notify.SystemReadiness.fullScreenAllowed(ctx)
+    val savedCity by vm.city.collectAsState()
+    val hasSavedCity = tick >= 0 && savedCity != null
     Scaffold(topBar = { SaltukTopBar(stringResource(R.string.perm_title), onBack) }, containerColor = MintBg) { pad ->
         Column(Modifier.padding(pad).verticalScroll(rememberScrollState()).padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
             Card(shape = RoundedCornerShape(22.dp), colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerHigh), modifier = Modifier.fillMaxWidth()) {
@@ -121,40 +125,60 @@ fun PermissionsScreen(onBack: () -> Unit) {
                     }
                 }
             }
-            PermCard(Icons.Filled.LocationOn, R.string.perm_location_title, "ACCESS_FINE_LOCATION / ACCESS_COARSE_LOCATION", R.string.perm_location_body, locOk,
-                if (locOk) R.string.perm_open_settings else R.string.perm_grant) {
+            // الموقع اختياري إذا كان المستخدم قد اختار مدينته يدوياً
+            val cityChosen = hasSavedCity
+            PermCard(Icons.Filled.LocationOn, R.string.perm_location_title,
+                if (cityChosen) R.string.perm_location_optional else null, R.string.perm_location_body, locOk) {
                 if (locOk) appSettings() else locLauncher.launch(arrayOf(Manifest.permission.ACCESS_FINE_LOCATION, Manifest.permission.ACCESS_COARSE_LOCATION))
             }
-            PermCard(Icons.Filled.Notifications, R.string.perm_notif_title, "POST_NOTIFICATIONS", R.string.perm_notif_body, notifOk,
-                if (notifOk) R.string.perm_open_settings else R.string.perm_grant) {
+            PermCard(Icons.Filled.Notifications, R.string.perm_notif_title, null, R.string.perm_notif_body, notifOk) {
                 if (!notifOk && Build.VERSION.SDK_INT >= 33) notifLauncher.launch(Manifest.permission.POST_NOTIFICATIONS) else appSettings()
             }
-            PermCard(Icons.Filled.Alarm, R.string.perm_exact_title, "SCHEDULE_EXACT_ALARM", R.string.perm_exact_body, exactOk, R.string.perm_open_settings) {
+            PermCard(Icons.Filled.Alarm, R.string.perm_exact_title, null, R.string.perm_exact_body, exactOk) {
                 openExactAlarmSettings(ctx)
+            }
+            PermCard(Icons.Filled.BatterySaver, R.string.perm_battery_title, null, R.string.perm_battery_body, batteryOk) {
+                if (!com.zapks.saltuk.notify.SystemReadiness.openBatterySettings(ctx)) appSettings()
+            }
+            if (Build.VERSION.SDK_INT >= 34) {
+                PermCard(Icons.Filled.Fullscreen, R.string.perm_fullscreen_title, null, R.string.perm_fullscreen_body, fullOk) {
+                    if (!com.zapks.saltuk.notify.SystemReadiness.openFullScreenSettings(ctx)) appSettings()
+                }
             }
         }
     }
 }
 
 @Composable
-private fun PermCard(icon: androidx.compose.ui.graphics.vector.ImageVector, title: Int, code: String, body: Int, granted: Boolean, button: Int, onClick: () -> Unit) {
+private fun PermCard(
+    icon: androidx.compose.ui.graphics.vector.ImageVector, title: Int, optional: Int?, body: Int,
+    granted: Boolean, onClick: () -> Unit
+) {
     DarkCard {
         Row(verticalAlignment = Alignment.CenterVertically) {
             IconCircle(icon, bg = MaterialTheme.colorScheme.surfaceContainer)
             Spacer(Modifier.width(12.dp))
             Column(Modifier.weight(1f)) {
                 Text(stringResource(title), style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.onSurface)
-                Text(code, style = MaterialTheme.typography.labelSmall, color = OnDarkMuted)
+                // الممنوح يبقى في سطر واحد مع علامة، والممنوع يشرح نتيجته ويقدّم زراً واحداً
+                if (!granted && optional != null) Text(stringResource(optional), style = MaterialTheme.typography.labelSmall, color = GoldLight)
             }
-            Surface(shape = CircleShape, color = if (granted) Teal else ErrorRed) {
-                Text(stringResource(if (granted) R.string.perm_granted else R.string.perm_denied), Modifier.padding(horizontal = 10.dp, vertical = 3.dp),
-                    style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurface)
+            if (granted) {
+                Icon(Icons.Filled.CheckCircle, stringResource(R.string.perm_granted), tint = AccessibleTeal, modifier = Modifier.size(22.dp))
+            } else {
+                Surface(shape = CircleShape, color = ErrorRed) {
+                    Text(stringResource(R.string.perm_denied), Modifier.padding(horizontal = 10.dp, vertical = 3.dp),
+                        style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurface)
+                }
             }
         }
-        Text(stringResource(body), Modifier.padding(vertical = 8.dp), style = MaterialTheme.typography.bodyMedium, color = OnDarkMuted)
-        SecondaryButton(stringResource(button), Icons.Filled.Settings, onClick)
+        if (!granted) {
+            Text(stringResource(body), Modifier.padding(vertical = 8.dp), style = MaterialTheme.typography.bodyMedium, color = OnDarkMuted)
+            SecondaryButton(stringResource(R.string.perm_allow), Icons.Filled.Settings, onClick)
+        }
     }
 }
+
 
 /** الشاشة 10: خطأ الموقع أو عدم وجود مدينة محفوظة. */
 @Composable
