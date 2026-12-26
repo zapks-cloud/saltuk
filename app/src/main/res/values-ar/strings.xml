@@ -277,4 +277,10 @@
     <string name="rem_apply_all">تطبيق على كل الصلوات</string>
     <string name="rem_apply_all_sub">نفس وقت التنبيه للصلوات الخمس</string>
     <string name="app_name_en" translatable="false">SALATUK</string>
+    <string name="upd_offline">لا يوجد اتصال بالإنترنت. تحقق من الشبكة وأعد المحاولة.</string>
+    <string name="upd_bad_hash">الملف المنزّل لا يطابق البصمة المنشورة، فحُذف ولم يُثبَّت.</string>
+    <string name="upd_bad_signature">توقيع الملف لا يطابق توقيع التطبيق المثبّت، فحُذف ولم يُثبَّت.</string>
+    <string name="upd_verifying">جارٍ التحقق من الملف…</string>
+    <string name="upd_cancel">إلغاء التنزيل</string>
+    <string name="upd_last_check">آخر فحص: %1$s</string>
 </resources>
