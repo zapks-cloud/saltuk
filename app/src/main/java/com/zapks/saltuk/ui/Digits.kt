@@ -47,6 +47,17 @@ object TimeFormatState {
     var use24 by mutableStateOf(false)
 }
 
+/** إزاحة التاريخ الهجري بالأيام (-2 إلى +2) كما يختارها المستخدم. */
+object HijriOffsetState {
+    var days by mutableStateOf(0)
+}
+
+/** إزاحة دقائق كل صلاة (-30 إلى +30) لمطابقة مسجد الحي. */
+object PrayerAdjustState {
+    var minutes by mutableStateOf<Map<String, Int>>(emptyMap())
+    fun of(name: String): Int = minutes[name] ?: 0
+}
+
 /** أرقام الإعداد الحالي، للنصوص الجاهزة. */
 fun digits(text: String): String = DigitFormatter.convert(text, DigitState.system)
 fun digits(n: Int): String = DigitFormatter.number(n, DigitState.system)

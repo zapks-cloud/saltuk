@@ -77,6 +77,43 @@ private fun hlNameRes(r: HighLatitudeRule) = when (r) {
     else -> R.string.hl_twilight
 }
 
+/** ملخص إزاحات الدقائق: «لا تعديل» أو «الفجر +3 · العشاء -2» */
+@Composable
+private fun adjSummary(ar: Boolean): String {
+    val parts = Prayer.values().toList().mapNotNull { p ->
+        val v = PrayerAdjustState.of(p.name)
+        if (v == 0) null else "${stringResource(prayerNameRes(p))} ${if (v > 0) "+" else "-"}${digits(Math.abs(v))}"
+    }
+    return if (parts.isEmpty()) stringResource(R.string.set_prayer_adj_none) else parts.joinToString(" · ")
+}
+
+/** نافذة تعديل دقائق كل صلاة بحدود -30 إلى +30 */
+@Composable
+private fun PrayerAdjustDialog(current: (Prayer) -> Int, onChange: (Prayer, Int) -> Unit, onDismiss: () -> Unit) {
+    Dialog(onDismissRequest = onDismiss, properties = DialogProperties(usePlatformDefaultWidth = false)) {
+        Card(Modifier.fillMaxWidth().padding(horizontal = 24.dp), shape = RoundedCornerShape(24.dp), colors = CardDefaults.cardColors(containerColor = DarkCard)) {
+            Column(Modifier.padding(horizontal = 16.dp, vertical = 20.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+                IconCircle(Icons.Filled.AccessTime, tint = GoldDark, bg = MaterialTheme.colorScheme.surfaceContainerHigh, size = 48.dp)
+                Spacer(Modifier.height(10.dp))
+                Text(stringResource(R.string.set_prayer_adj), style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.onSurface)
+                Text(stringResource(R.string.set_prayer_adj_sub), style = MaterialTheme.typography.bodySmall, color = OnDarkMuted, textAlign = TextAlign.Center)
+                Spacer(Modifier.height(8.dp))
+                Prayer.values().toList().forEach { p ->
+                    val v = current(p)
+                    Row(Modifier.fillMaxWidth().padding(vertical = 2.dp), verticalAlignment = Alignment.CenterVertically) {
+                        Text(stringResource(prayerNameRes(p)), Modifier.weight(1f), style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurface)
+                        IconButton(onClick = { onChange(p, v - 1) }, enabled = v > -30) { Icon(Icons.Filled.Remove, stringResource(R.string.set_minus), tint = OnDarkMuted) }
+                        Text(if (v == 0) "0" else (if (v > 0) "+" else "-") + digits(Math.abs(v)), style = MaterialTheme.typography.titleMedium, color = Gold)
+                        IconButton(onClick = { onChange(p, v + 1) }, enabled = v < 30) { Icon(Icons.Filled.Add, stringResource(R.string.set_plus), tint = OnDarkMuted) }
+                    }
+                }
+                Spacer(Modifier.height(8.dp))
+                TextButton(onClick = onDismiss) { Text(stringResource(R.string.common_ok), color = OnDarkMuted) }
+            }
+        }
+    }
+}
+
 private fun hlSubRes(r: HighLatitudeRule) = when (r) {
     HighLatitudeRule.MIDDLE_OF_THE_NIGHT -> R.string.hl_middle_sub
     HighLatitudeRule.SEVENTH_OF_THE_NIGHT -> R.string.hl_seventh_sub
@@ -211,6 +248,8 @@ fun SettingsScreen(
     val ctx = LocalContext.current
     val ar = isArabic()
     var showMethods by remember { mutableStateOf(false) }
+    var showAdj by remember { mutableStateOf(false) }
+    var showHijri by remember { mutableStateOf(false) }
     var showTz by remember { mutableStateOf(false) }
     var showLang by remember { mutableStateOf(false) }
     var showDigits by remember { mutableStateOf(false) }
@@ -262,6 +301,13 @@ fun SettingsScreen(
                 DarkRow(Icons.Filled.Calculate, stringResource(R.string.set_method),
                     sub = stringResource(methodNameRes(effective)) + if (s.method == null) " · " + stringResource(R.string.set_method_auto) else "",
                     value = null, onClick = { showMethods = true })
+                HorizontalDivider(color = Color.White.copy(alpha = 0.12f))
+                DarkRow(Icons.Filled.AccessTime, stringResource(R.string.set_prayer_adj),
+                    sub = adjSummary(ar), value = null, onClick = { showAdj = true })
+                HorizontalDivider(color = Color.White.copy(alpha = 0.12f))
+                DarkRow(Icons.Filled.Event, stringResource(R.string.set_hijri_adj),
+                    sub = if (HijriOffsetState.days == 0) stringResource(R.string.set_hijri_none)
+                    else stringResource(R.string.set_hijri_days, HijriOffsetState.days), value = null, onClick = { showHijri = true })
                 HorizontalDivider(color = Color.White.copy(alpha = 0.12f))
                 DarkRow(Icons.Filled.Tune, stringResource(R.string.set_angles),
                     sub = stringResource(R.string.set_angles_sub),
@@ -430,6 +476,29 @@ fun SettingsScreen(
             onNotif = { if (!SystemReadiness.openNotificationSettings(ctx)) linkFailed = true },
             linkFailed = linkFailed,
             onDismiss = { showReady = false; linkFailed = false; readyTick++ }
+        )
+    }
+    if (showAdj) {
+        PrayerAdjustDialog(
+            current = { PrayerAdjustState.of(it.name) },
+            onChange = { p, v ->
+                val clamped = v.coerceIn(-30, 30)
+                val map = PrayerAdjustState.minutes.toMutableMap()
+                map[p.name] = clamped
+                PrayerAdjustState.minutes = map
+                vm.set(SettingsRepository.KEY_ADJ_PREFIX + p.name, clamped.toString())
+            },
+            onDismiss = { showAdj = false }
+        )
+    }
+    if (showHijri) {
+        val opts = listOf(-2, -1, 0, 1, 2)
+        ChoiceDialog(
+            Icons.Filled.Event, stringResource(R.string.set_hijri_adj), opts,
+            { v -> if (v == 0) ctx.getString(R.string.set_hijri_none) else ctx.getString(R.string.set_hijri_days, v) },
+            { v -> HijriOffsetState.days == v },
+            onPick = { v -> showHijri = false; HijriOffsetState.days = v; vm.set(SettingsRepository.KEY_HIJRI_ADJ, v.toString()) },
+            onDismiss = { showHijri = false }
         )
     }
     if (showTz) {

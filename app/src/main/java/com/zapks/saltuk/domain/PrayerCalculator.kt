@@ -43,12 +43,14 @@ object PrayerCalculator {
         val dc = DateComponents(date.year, date.monthValue, date.dayOfMonth)
         val pt = PrayerTimes(Coordinates(city.latitude, city.longitude), dc, params)
         val z = zone(s, city)
-        fun t(d: java.util.Date) = ZonedDateTime.ofInstant(d.toInstant(), z)
+        // إزاحة دقائق اختيارية لكل صلاة، لمطابقة مسجد الحي
+        fun t(d: java.util.Date, prayer: Prayer? = null) =
+            ZonedDateTime.ofInstant(d.toInstant(), z).let { if (prayer == null) it else it.plusMinutes(com.zapks.saltuk.ui.PrayerAdjustState.of(prayer.name).toLong()) }
         return DayTimes(
             date,
             mapOf(
-                Prayer.FAJR to t(pt.fajr), Prayer.SUNRISE to t(pt.sunrise), Prayer.DHUHR to t(pt.dhuhr),
-                Prayer.ASR to t(pt.asr), Prayer.MAGHRIB to t(pt.maghrib), Prayer.ISHA to t(pt.isha)
+                Prayer.FAJR to t(pt.fajr, Prayer.FAJR), Prayer.SUNRISE to t(pt.sunrise, Prayer.SUNRISE), Prayer.DHUHR to t(pt.dhuhr, Prayer.DHUHR),
+                Prayer.ASR to t(pt.asr, Prayer.ASR), Prayer.MAGHRIB to t(pt.maghrib, Prayer.MAGHRIB), Prayer.ISHA to t(pt.isha, Prayer.ISHA)
             )
         )
     }

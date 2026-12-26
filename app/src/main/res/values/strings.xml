@@ -241,4 +241,12 @@
     <string name="hl_seventh_sub">Night is split into sevenths; one seventh is taken at each end.</string>
     <string name="hl_twilight_sub">Uses the same twilight angle even on nights when twilight does not end.</string>
     <string name="refresh_working">Updating…</string>
+    <string name="set_prayer_adj">Prayer minute adjustment</string>
+    <string name="set_prayer_adj_sub">Match your local mosque, -30 to +30 minutes per prayer</string>
+    <string name="set_prayer_adj_none">No adjustment</string>
+    <string name="set_hijri_adj">Hijri date adjustment</string>
+    <string name="set_hijri_none">No adjustment</string>
+    <string name="set_hijri_days">%1$d day(s)</string>
+    <string name="set_minus">One minute less</string>
+    <string name="set_plus">One minute more</string>
 </resources>

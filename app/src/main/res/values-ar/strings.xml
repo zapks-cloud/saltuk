@@ -241,4 +241,12 @@
     <string name="hl_seventh_sub">يُقسَّم الليل سبعة أجزاء، ويُؤخذ جزء واحد من كل طرف.</string>
     <string name="hl_twilight_sub">تُستخدم زاوية الشفق نفسها حتى في الليالي التي لا يغيب فيها الشفق.</string>
     <string name="refresh_working">جارٍ التحديث…</string>
+    <string name="set_prayer_adj">تعديل دقائق الصلوات</string>
+    <string name="set_prayer_adj_sub">لمطابقة مسجد الحي، من -30 إلى +30 دقيقة لكل صلاة</string>
+    <string name="set_prayer_adj_none">لا تعديل</string>
+    <string name="set_hijri_adj">إزاحة التاريخ الهجري</string>
+    <string name="set_hijri_none">بدون إزاحة</string>
+    <string name="set_hijri_days">%1$d يوم</string>
+    <string name="set_minus">إنقاص دقيقة</string>
+    <string name="set_plus">زيادة دقيقة</string>
 </resources>

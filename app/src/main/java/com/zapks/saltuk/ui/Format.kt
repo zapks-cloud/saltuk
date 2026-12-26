@@ -36,7 +36,7 @@ private val hijriEn = listOf("Muharram", "Safar", "Rabi' al-awwal", "Rabi' al-th
 
 /** التاريخ الهجري (أم القرى) كنص مثل: ١٥ رمضان ١٤٤٦ هـ */
 fun hijriString(date: LocalDate, ar: Boolean): String {
-    val h = HijrahDate.from(date)
+    val h = HijrahDate.from(date.plusDays(HijriOffsetState.days.toLong()))
     val m = (if (ar) hijriAr else hijriEn)[h.get(ChronoField.MONTH_OF_YEAR) - 1]
     val suffix = if (ar) "هـ" else "AH"
     return "${h.get(ChronoField.DAY_OF_MONTH)} $m ${h.get(ChronoField.YEAR)} $suffix".localDigits(ar)
@@ -45,14 +45,14 @@ fun hijriString(date: LocalDate, ar: Boolean): String {
 
 /** اليوم والشهر الهجريان فقط، بأسماء الأشهر الصحيحة: 13 جمادى الآخرة */
 fun hijriDayMonth(date: LocalDate, ar: Boolean): String {
-    val h = HijrahDate.from(date)
+    val h = HijrahDate.from(date.plusDays(HijriOffsetState.days.toLong()))
     val m = (if (ar) hijriAr else hijriEn)[h.get(ChronoField.MONTH_OF_YEAR) - 1]
     return "${h.get(ChronoField.DAY_OF_MONTH)} $m".localDigits(ar)
 }
 
 /** السنة الهجرية وحدها: 1447 */
 fun hijriYear(date: LocalDate, ar: Boolean): String =
-    HijrahDate.from(date).get(ChronoField.YEAR).toString().localDigits(ar)
+    HijrahDate.from(date.plusDays(HijriOffsetState.days.toLong())).get(ChronoField.YEAR).toString().localDigits(ar)
 
 /** اسم اليوم: الأحد / Sunday */
 fun weekdayName(date: LocalDate, ar: Boolean): String =

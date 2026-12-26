@@ -95,6 +95,10 @@ class SettingsRepository @Inject constructor(
         const val KEY_HL = "high_lat"
         const val KEY_TZ = "timezone"
         const val KEY_LAST_CALC = "last_calc"
+        /** إزاحة التاريخ الهجري بالأيام (-2 إلى +2) */
+        const val KEY_HIJRI_ADJ = "hijri_adj"
+        /** بادئة مفتاح إزاحة دقائق كل صلاة: adj_FAJR، adj_DHUHR ... */
+        const val KEY_ADJ_PREFIX = "adj_"
         /** آخر إصدار ظهرت له نافذة «ما الجديد» */
         const val KEY_SEEN_VERSION = "seen_version"
         /** هل سُئل المستخدم عن استثناء البطارية من قبل */

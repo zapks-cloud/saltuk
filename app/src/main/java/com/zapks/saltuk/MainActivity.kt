@@ -14,6 +14,7 @@ import androidx.compose.runtime.getValue
 import com.zapks.saltuk.data.SettingsRepository
 import com.zapks.saltuk.ui.DigitState
 import com.zapks.saltuk.ui.DigitSystem
+import com.zapks.saltuk.domain.Prayer
 import com.zapks.saltuk.domain.TimeFormat
 import com.zapks.saltuk.ui.TimeFormatState
 import dagger.hilt.android.AndroidEntryPoint
@@ -42,6 +43,10 @@ class MainActivity : ComponentActivity() {
             val use24 = tf == TimeFormat.TWENTY_FOUR ||
                 (tf == TimeFormat.SYSTEM && android.text.format.DateFormat.is24HourFormat(this))
             SideEffect { DigitState.system = system; TimeFormatState.use24 = use24 }
+            // إزاحة التاريخ الهجري وإزاحة دقائق الصلوات من التخزين
+            val hijriAdj = raw[SettingsRepository.KEY_HIJRI_ADJ]?.toIntOrNull() ?: 0
+            val adjust = Prayer.values().associate { it.name to (raw["${SettingsRepository.KEY_ADJ_PREFIX}${it.name}"]?.toIntOrNull() ?: 0) }
+            SideEffect { com.zapks.saltuk.ui.HijriOffsetState.days = hijriAdj; com.zapks.saltuk.ui.PrayerAdjustState.minutes = adjust }
             val openUpdate = intent?.getBooleanExtra(EXTRA_OPEN_UPDATE, false) == true
             SaltukTheme { SaltukNav(openUpdate = openUpdate) }
         }
