@@ -50,8 +50,27 @@ object PrayerCalculator {
 
     fun effectiveMethod(s: AppSettings, city: SavedCity) = s.method ?: defaultMethod(city.countryCode)
 
-    fun zone(s: AppSettings, city: SavedCity): ZoneId =
+    /** المنطقتان الزمنيتان المغربيتان وحدهما: قاعدة المغرب المؤرخة لا تُطبَّق على غيرهما. */
+    private val MA_ZONES = setOf("Africa/Casablanca", "Africa/El_Aaiun")
+
+    /**
+     * المغرب المدني: من 20 سبتمبر 2026 الساعة 02:00 بتوقيت +01 (أي 01:00Z) صار على UTC+0 بلا توقيت صيفي.
+     * المصدر: قاعدة IANA (ملف africa) ومرسوم 2.26.530. قبل هذا التاريخ يبقى الحكم لقاعدة توقيت الجهاز،
+     * وإن كانت قاعدة الجهاز تعطي UTC+0 أصلاً فلا تغيير. لا يمس هذا أي مدينة خارج المنطقتين المغربيتين.
+     */
+    private val MA_UTC0_FROM: java.time.Instant = java.time.Instant.parse("2026-09-20T01:00:00Z")
+
+    /** منطقة العرض الفعلية للحظة معينة: قاعدة الجهاز، إلا إن كانت متأخرة عن قاعدة المغرب المؤرخة. */
+    fun displayZoneAt(base: ZoneId, at: java.time.Instant): ZoneId =
+        if (base.id in MA_ZONES && !at.isBefore(MA_UTC0_FROM) && base.rules.getOffset(at).totalSeconds != 0) {
+            java.time.ZoneOffset.UTC
+        } else base
+
+    private fun baseZone(s: AppSettings, city: SavedCity): ZoneId =
         runCatching { ZoneId.of(s.timezone ?: city.timezone) }.getOrDefault(ZoneId.systemDefault())
+
+    fun zone(s: AppSettings, city: SavedCity): ZoneId =
+        displayZoneAt(baseZone(s, city), java.time.Instant.now())
 
     /** معاملات الحساب: مرجع الأوقاف إن كان متبعاً، وإلا طريقة الحساب، ثم الزوايا المخصصة. */
     fun parameters(s: AppSettings, city: SavedCity): CalculationParameters {
@@ -78,9 +97,9 @@ object PrayerCalculator {
         val auth = effectiveAuthority(s, city)
         val dc = DateComponents(date.year, date.monthValue, date.dayOfMonth)
         val pt = PrayerTimes(Coordinates(city.latitude, city.longitude), dc, params)
-        val z = zone(s, city)
+        val base = baseZone(s, city)
         // هامش المرجع + إزاحة اختيارية للمستخدم، لكل صلاة
-        fun t(d: java.util.Date, prayer: Prayer? = null) = ZonedDateTime.ofInstant(d.toInstant(), z).let {
+        fun t(d: java.util.Date, prayer: Prayer? = null) = ZonedDateTime.ofInstant(d.toInstant(), displayZoneAt(base, d.toInstant())).let {
             if (prayer == null) it else it.plusMinutes(
                 ((if (auth == Authorities.MA_HABOUS) MA_HABOUS_MARGINS[prayer] ?: 0 else 0) +
                     com.zapks.saltuk.ui.PrayerAdjustState.of(prayer.name)).toLong()

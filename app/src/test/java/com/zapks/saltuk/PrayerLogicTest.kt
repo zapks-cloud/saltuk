@@ -84,11 +84,29 @@ class PrayerLogicTest {
         }
     }
 
-    /** يوم يطابق فيه الجدول تماماً: الظهر 12:31، المغرب 18:42، العشاء 19:56. */
-    @Test fun moroccoHabousMatchesOnePrintedDayExactly() {
+    /** يوم يطابق فيه الجدول تماماً: الظهر 12:31، المغرب 18:42، العشاء 19:56. */    @Test fun moroccoHabousMatchesOnePrintedDayExactly() {
         val s = AppSettings(timezone = "UTC")
         val t = PrayerCalculator.compute(casablanca, s, LocalDate.of(2026, 9, 15)).times
         val got = prayerOrder.map { t.getValue(it).let { z -> "%02d:%02d".format(z.hour, z.minute) } }
         assertEquals(listOf("04:45", "06:11", "12:31", "15:57", "18:42", "19:56"), got)
+    }
+
+    /**
+     * قاعدة المغرب المدني المؤرَّخة: من 20 سبتمبر 2026 صار UTC+0،
+     * فيعرض التطبيق توقيت الجدول المطبوع ولو كانت قاعدة توقيت الجهاز متأخرة (+01).
+     */
+    @Test fun moroccoShowsUtcZeroAfterTheSeptemberSwitch() {
+        val t = PrayerCalculator.compute(casablanca, AppSettings(), LocalDate.of(2026, 12, 27)).times
+        assertEquals(0, t.getValue(Prayer.FAJR).offset.totalSeconds)
+        assertEquals("05:59", "%02d:%02d".format(t.getValue(Prayer.FAJR).hour, t.getValue(Prayer.FAJR).minute))
+        assertEquals("07:30", "%02d:%02d".format(t.getValue(Prayer.SUNRISE).hour, t.getValue(Prayer.SUNRISE).minute))
+        assertEquals("18:54", "%02d:%02d".format(t.getValue(Prayer.ISHA).hour, t.getValue(Prayer.ISHA).minute))
+    }
+
+    /** قبل التحول يبقى الحكم لقاعدة توقيت الجهاز، وفي سبتمبر 2026 هي +01. */
+    @Test fun moroccoKeepsTheDeviceRuleBeforeTheSwitch() {
+        val t = PrayerCalculator.compute(casablanca, AppSettings(), LocalDate.of(2026, 9, 15)).times
+        assertEquals(3600, t.getValue(Prayer.FAJR).offset.totalSeconds)
+        assertEquals("07:11", "%02d:%02d".format(t.getValue(Prayer.SUNRISE).hour, t.getValue(Prayer.SUNRISE).minute))
     }
 }

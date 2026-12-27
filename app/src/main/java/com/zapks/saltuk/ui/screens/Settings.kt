@@ -177,7 +177,7 @@ private fun tzLabel(id: String?, ar: Boolean): String? {
     if (id == null) return null
     val city = tzCityAr[id] ?: id.substringAfterLast('/').replace('_', ' ')
     val offset = runCatching {
-        val now = ZonedDateTime.now(ZoneId.of(id))
+        val now = ZonedDateTime.now(PrayerCalculator.displayZoneAt(ZoneId.of(id), java.time.Instant.now()))
         val secs = now.offset.totalSeconds
         val sign = if (secs < 0) "-" else "+"
         val h = Math.abs(secs) / 3600
