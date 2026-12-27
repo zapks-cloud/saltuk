@@ -79,6 +79,8 @@
     <string name="set_refresh">تحديث المواقيت</string>
     <string name="set_about">حول التطبيق</string>
     <string name="method_UMM_AL_QURA">أم القرى</string>
+    <string name="method_MA_HABOUS">المغرب: وزارة الأوقاف</string>
+    <string name="method_MA_HABOUS_sub">الفجر ١٩° · العشاء ١٧° · الظهر +٥ د · المغرب +٥ د</string>
     <string name="method_MUSLIM_WORLD_LEAGUE">رابطة العالم الإسلامي</string>
     <string name="method_EGYPTIAN">الهيئة المصرية العامة للمساحة</string>
     <string name="method_KARACHI">جامعة العلوم الإسلامية بكراتشي</string>

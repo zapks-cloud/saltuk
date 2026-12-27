@@ -37,6 +37,7 @@ import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.LifecycleResumeEffect
 import com.zapks.saltuk.BuildConfig
 import com.zapks.saltuk.R
+import com.zapks.saltuk.domain.Authorities
 import com.zapks.saltuk.domain.PrayerCalculator
 import com.zapks.saltuk.ui.*
 import com.zapks.saltuk.ui.theme.*
@@ -363,7 +364,12 @@ fun RefreshScreen(onBack: () -> Unit, vm: SettingsViewModel = hiltViewModel()) {
                 val c = city
                 InfoLine(Icons.Filled.LocationOn, stringResource(R.string.refresh_city), c?.let { "${cityName(it, ar)}، ${countryName(it.countryCode, ar)}" } ?: "-")
                 InfoLine(Icons.Filled.Calculate, stringResource(R.string.refresh_method),
-                    c?.let { stringResource(methodNameRes(PrayerCalculator.effectiveMethod(s, it))) } ?: "-")
+                    c?.let {
+                        stringResource(
+                            if (PrayerCalculator.effectiveAuthority(s, it) == Authorities.MA_HABOUS) R.string.method_MA_HABOUS
+                            else methodNameRes(PrayerCalculator.effectiveMethod(s, it))
+                        )
+                    } ?: "-")
                 val last = if (s.lastCalculation == 0L) stringResource(R.string.refresh_never) else {
                     val z = c?.let { PrayerCalculator.zone(s, it) } ?: ZoneId.systemDefault()
                     val t = Instant.ofEpochMilli(s.lastCalculation).atZone(z)

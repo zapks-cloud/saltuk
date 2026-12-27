@@ -76,6 +76,7 @@ class SettingsRepository @Inject constructor(
             reminderType = str("rem_type")?.let { runCatching { AlertType.valueOf(it) }.getOrNull() } ?: AlertType.SOUND,
             language = str(KEY_LANG) ?: "ar",
             method = str(KEY_METHOD)?.let { runCatching { CalculationMethod.valueOf(it) }.getOrNull() },
+            authority = str(KEY_AUTHORITY),
             fajrAngle = str(KEY_FAJR)?.toDoubleOrNull(),
             ishaAngle = str(KEY_ISHA)?.toDoubleOrNull(),
             highLatitudeRule = str(KEY_HL)?.let { runCatching { HighLatitudeRule.valueOf(it) }.getOrNull() }
@@ -90,6 +91,8 @@ class SettingsRepository @Inject constructor(
     companion object {
         const val KEY_LANG = "lang"
         const val KEY_METHOD = "method"
+        /** مرجع المواقيت المتَّبع، مثل الأوقاف المغربية */
+        const val KEY_AUTHORITY = "authority"
         const val KEY_FAJR = "fajr_angle"
         const val KEY_ISHA = "isha_angle"
         const val KEY_HL = "high_lat"

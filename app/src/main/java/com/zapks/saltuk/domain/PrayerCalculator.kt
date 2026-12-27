@@ -1,7 +1,9 @@
 package com.zapks.saltuk.domain
 
 import com.batoulapps.adhan.CalculationMethod
+import com.batoulapps.adhan.CalculationParameters
 import com.batoulapps.adhan.Coordinates
+import com.batoulapps.adhan.Madhab
 import com.batoulapps.adhan.PrayerTimes
 import com.batoulapps.adhan.data.DateComponents
 import com.zapks.saltuk.data.SavedCity
@@ -27,25 +29,63 @@ object PrayerCalculator {
         else -> CalculationMethod.MUSLIM_WORLD_LEAGUE
     }
 
+    /** المرجع التلقائي حسب الدولة: المغرب يتبع الأوقاف. */
+    fun defaultAuthority(countryCode: String): String? =
+        if (countryCode == "MA") Authorities.MA_HABOUS else null
+
+    /** المرجع الفعلي: اختيار المستخدم، وإلا التلقائي حين لم يختر طريقة حساب. */
+    fun effectiveAuthority(s: AppSettings, city: SavedCity): String? =
+        s.authority ?: if (s.method == null) defaultAuthority(city.countryCode) else null
+
+    /**
+     * هوامش الأوقاف المغربية بالدقائق، مقيسة على الجدول المطبوع للدار البيضاء
+     * في 16 تاريخاً بين 27 أغسطس و31 ديسمبر 2026: الشروق قبل الأفق، الظهر بعد
+     * الزوال، والعصر بمعامل ظل 1. الفجر والعشاء على 19° و17° بلا هامش.
+     * الهوامش هنا للمرجع وحده، وإزاحة المستخدم تُضاف فوقها.
+     */
+    val MA_HABOUS_MARGINS: Map<Prayer, Int> = mapOf(
+        Prayer.FAJR to 0, Prayer.SUNRISE to -3, Prayer.DHUHR to 5,
+        Prayer.ASR to 1, Prayer.MAGHRIB to 5, Prayer.ISHA to 0
+    )
+
     fun effectiveMethod(s: AppSettings, city: SavedCity) = s.method ?: defaultMethod(city.countryCode)
 
     fun zone(s: AppSettings, city: SavedCity): ZoneId =
         runCatching { ZoneId.of(s.timezone ?: city.timezone) }.getOrDefault(ZoneId.systemDefault())
 
-    fun compute(city: SavedCity, s: AppSettings, date: LocalDate): DayTimes {
-        val params = effectiveMethod(s, city).parameters
+    /** معاملات الحساب: مرجع الأوقاف إن كان متبعاً، وإلا طريقة الحساب، ثم الزوايا المخصصة. */
+    fun parameters(s: AppSettings, city: SavedCity): CalculationParameters {
+        val auth = effectiveAuthority(s, city)
+        val params = if (auth == Authorities.MA_HABOUS) {
+            CalculationMethod.OTHER.parameters.also {
+                it.fajrAngle = 19.0
+                it.ishaAngle = 17.0
+                it.ishaInterval = 0
+                it.madhab = Madhab.SHAFI
+            }
+        } else effectiveMethod(s, city).parameters
         s.fajrAngle?.let { params.fajrAngle = it }
         s.ishaAngle?.let {
             params.ishaAngle = it
             params.ishaInterval = 0 // الزاوية المخصصة تلغي مدة العشاء الثابتة
         }
         params.highLatitudeRule = s.highLatitudeRule
+        return params
+    }
+
+    fun compute(city: SavedCity, s: AppSettings, date: LocalDate): DayTimes {
+        val params = parameters(s, city)
+        val auth = effectiveAuthority(s, city)
         val dc = DateComponents(date.year, date.monthValue, date.dayOfMonth)
         val pt = PrayerTimes(Coordinates(city.latitude, city.longitude), dc, params)
         val z = zone(s, city)
-        // إزاحة دقائق اختيارية لكل صلاة، لمطابقة مسجد الحي
-        fun t(d: java.util.Date, prayer: Prayer? = null) =
-            ZonedDateTime.ofInstant(d.toInstant(), z).let { if (prayer == null) it else it.plusMinutes(com.zapks.saltuk.ui.PrayerAdjustState.of(prayer.name).toLong()) }
+        // هامش المرجع + إزاحة اختيارية للمستخدم، لكل صلاة
+        fun t(d: java.util.Date, prayer: Prayer? = null) = ZonedDateTime.ofInstant(d.toInstant(), z).let {
+            if (prayer == null) it else it.plusMinutes(
+                ((if (auth == Authorities.MA_HABOUS) MA_HABOUS_MARGINS[prayer] ?: 0 else 0) +
+                    com.zapks.saltuk.ui.PrayerAdjustState.of(prayer.name)).toLong()
+            )
+        }
         return DayTimes(
             date,
             mapOf(

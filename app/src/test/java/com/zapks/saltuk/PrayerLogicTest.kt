@@ -2,6 +2,7 @@ package com.zapks.saltuk
 
 import com.zapks.saltuk.data.SavedCity
 import com.zapks.saltuk.domain.AppSettings
+import com.zapks.saltuk.domain.Authorities
 import com.zapks.saltuk.domain.Prayer
 import com.zapks.saltuk.domain.PrayerCalculator
 import com.zapks.saltuk.update.Updater
@@ -39,5 +40,55 @@ class PrayerLogicTest {
         assertTrue(Updater.isNewer("v1.10.0", "1.2.0"))
         assertFalse(Updater.isNewer("v1.0.0", "1.0.0"))
         assertFalse(Updater.isNewer("0.9", "1.0.0"))
+    }
+
+    private val casablanca = SavedCity(
+        name = "Casablanca", nameAr = "الدار البيضاء", countryCode = "MA",
+        latitude = 33.5731, longitude = -7.5898, timezone = "Africa/Casablanca"
+    )
+
+    private val prayerOrder = listOf(Prayer.FAJR, Prayer.SUNRISE, Prayer.DHUHR, Prayer.ASR, Prayer.MAGHRIB, Prayer.ISHA)
+
+    /** المدينة المغربية تأخذ مرجع الأوقاف تلقائياً: 19° فجراً، 17° عشاءً، ومعامل ظل 1. */
+    @Test fun moroccoIsTheDefaultAuthorityForMoroccanCities() {
+        val s = AppSettings()
+        assertEquals(Authorities.MA_HABOUS, PrayerCalculator.effectiveAuthority(s, casablanca))
+        val p = PrayerCalculator.parameters(s, casablanca)
+        assertEquals(19.0, p.fajrAngle, 0.001)
+        assertEquals(17.0, p.ishaAngle, 0.001)
+        assertTrue(p.ishaInterval == 0)
+    }
+
+    /**
+     * الجدول المطبوع لوزارة الأوقاف المغربية في الدار البيضاء (بتوقيت UTC)،
+     * من نافذة 27 أغسطس إلى 31 ديسمبر 2026. الهوامش المضبوطة تجعل الفرق دقيقة
+     * واحدة على الأكثر، وتطابق تماماً في أكثر الأيام.
+     */
+    @Test fun moroccoHabousStaysWithinOneMinuteOfThePrintedTable() {
+        val s = AppSettings(timezone = "UTC")
+        val cases = listOf(
+            LocalDate.of(2026, 12, 27) to listOf("05:59", "07:30", "12:37", "15:12", "17:35", "18:54"),
+            LocalDate.of(2026, 9, 15) to listOf("04:45", "06:11", "12:31", "15:57", "18:42", "19:56"),
+            LocalDate.of(2026, 10, 20) to listOf("05:11", "06:36", "12:20", "15:25", "17:56", "19:09"),
+            LocalDate.of(2026, 12, 10) to listOf("05:50", "07:20", "12:28", "15:05", "17:27", "18:47")
+        )
+        for ((date, want) in cases) {
+            val t = PrayerCalculator.compute(casablanca, s, date).times
+            prayerOrder.forEachIndexed { i, p ->
+                val got = t.getValue(p)
+                val gotMin = got.hour * 60 + got.minute
+                val w = want[i].split(":")
+                val wantMin = w[0].toInt() * 60 + w[1].toInt()
+                assertTrue("$date $p: $gotMin != $wantMin", Math.abs(gotMin - wantMin) <= 1)
+            }
+        }
+    }
+
+    /** يوم يطابق فيه الجدول تماماً: الظهر 12:31، المغرب 18:42، العشاء 19:56. */
+    @Test fun moroccoHabousMatchesOnePrintedDayExactly() {
+        val s = AppSettings(timezone = "UTC")
+        val t = PrayerCalculator.compute(casablanca, s, LocalDate.of(2026, 9, 15)).times
+        val got = prayerOrder.map { t.getValue(it).let { z -> "%02d:%02d".format(z.hour, z.minute) } }
+        assertEquals(listOf("04:45", "06:11", "12:31", "15:57", "18:42", "19:56"), got)
     }
 }

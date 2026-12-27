@@ -27,10 +27,20 @@ data class PrayerAlert(
 /** تنبيه قبل الأذان بعدد دقائق: مستقل عن تنبيه وقت الصلاة نفسه. */
 data class PrayerReminder(val on: Boolean = false, val minutes: Int = 10)
 
+/**
+ * مرجع المواقيت المعتمد في بلد معيّن، حين لا تكفي طريقة حساب عامة.
+ * «الأوقاف المغربية»: زوايا 19/17، ومعامل ظل 1، وهوامش دقائق على الشروق والظهر والمغرب.
+ */
+object Authorities {
+    const val MA_HABOUS = "MA_HABOUS"
+}
+
 data class AppSettings(
     val language: String = "ar",
     /** null = اختيار تلقائي حسب دولة المدينة */
     val method: CalculationMethod? = null,
+    /** مرجع المواقيت المتَّبع (مثل الأوقاف المغربية)؛ null = لا مرجع خاص */
+    val authority: String? = null,
     val fajrAngle: Double? = null,
     val ishaAngle: Double? = null,
     val highLatitudeRule: HighLatitudeRule = HighLatitudeRule.MIDDLE_OF_THE_NIGHT,

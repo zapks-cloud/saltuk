@@ -40,6 +40,7 @@ import com.batoulapps.adhan.HighLatitudeRule
 import com.zapks.saltuk.R
 import com.zapks.saltuk.data.SettingsRepository
 import com.zapks.saltuk.domain.AlertType
+import com.zapks.saltuk.domain.Authorities
 import com.zapks.saltuk.domain.Prayer
 import com.zapks.saltuk.feature.Phase2Settings
 import com.zapks.saltuk.data.SavedCity
@@ -263,7 +264,12 @@ fun SettingsScreen(
     val scope = rememberCoroutineScope()
     val countryCode = city?.countryCode ?: ""
     val effective = s.method ?: PrayerCalculator.defaultMethod(countryCode)
-    val defaults = remember(effective) { effective.parameters }
+    // مرجع الأوقاف المغربية: صريحاً، أو تلقائياً لمدينة مغربية لم تُختر لها طريقة
+    val authMa = (s.authority ?: if (s.method == null) PrayerCalculator.defaultAuthority(countryCode) else null) == Authorities.MA_HABOUS
+    val defaults = remember(effective, authMa) {
+        if (authMa) CalculationMethod.OTHER.parameters.also { it.fajrAngle = 19.0; it.ishaAngle = 17.0 }
+        else effective.parameters
+    }
     val fajr = s.fajrAngle ?: defaults.fajrAngle
     val isha = s.ishaAngle ?: defaults.ishaAngle
     Column(Modifier.fillMaxSize().background(MintBg)) {
@@ -299,7 +305,8 @@ fun SettingsScreen(
             SectionLabel(stringResource(R.string.set_calc_section))
             DarkCard {
                 DarkRow(Icons.Filled.Calculate, stringResource(R.string.set_method),
-                    sub = stringResource(methodNameRes(effective)) + if (s.method == null) " · " + stringResource(R.string.set_method_auto) else "",
+                    sub = (if (authMa) stringResource(R.string.method_MA_HABOUS) else stringResource(methodNameRes(effective))) +
+                        if (s.method == null && s.authority == null) " · " + stringResource(R.string.set_method_auto) else "",
                     value = null, onClick = { showMethods = true })
                 HorizontalDivider(color = Color.White.copy(alpha = 0.12f))
                 DarkRow(Icons.Filled.AccessTime, stringResource(R.string.set_prayer_adj),
@@ -447,22 +454,41 @@ fun SettingsScreen(
         )
     }
     if (showMethods) {
-        // الخيار الأول «تلقائي (حسب الدولة)» ويُظهر الطريقة التي حُسمت فعلاً
-        val opts = listOf<CalculationMethod?>(null) + methods
+        // الخيار الأول «تلقائي (حسب الدولة)»، ثم مرجع الأوقاف المغربية، ثم طرق الحساب العامة
+        val opts = listOf<String?>(null, Authorities.MA_HABOUS) + methods.map { it.name }
         ChoiceDialog(
             Icons.Filled.Calculate, stringResource(R.string.set_method), opts,
-            { m -> if (m == null) ctx.getString(R.string.set_method_auto_full) else ctx.getString(methodNameRes(m)) },
-            { m -> if (m == null) s.method == null else s.method == m },
+            { m ->
+                when (m) {
+                    null -> ctx.getString(R.string.set_method_auto_full)
+                    Authorities.MA_HABOUS -> ctx.getString(R.string.method_MA_HABOUS)
+                    else -> ctx.getString(methodNameRes(CalculationMethod.valueOf(m)))
+                }
+            },
+            { m ->
+                when (m) {
+                    null -> s.method == null && s.authority == null
+                    Authorities.MA_HABOUS -> s.authority == Authorities.MA_HABOUS
+                    else -> s.method?.name == m && s.authority == null
+                }
+            },
             onPick = { m ->
                 showMethods = false
-                // تغيير الطريقة يلغي الزوايا المخصصة القديمة
-                vm.set(SettingsRepository.KEY_METHOD, m?.name)
+                // تغيير الطريقة أو المرجع يلغي الزوايا المخصصة القديمة
+                vm.set(SettingsRepository.KEY_METHOD, if (m == null || m == Authorities.MA_HABOUS) null else m)
+                vm.set(SettingsRepository.KEY_AUTHORITY, if (m == Authorities.MA_HABOUS) Authorities.MA_HABOUS else null)
                 vm.set(SettingsRepository.KEY_FAJR, null); vm.set(SettingsRepository.KEY_ISHA, null)
             },
             onDismiss = { showMethods = false },
             sub = { m ->
-                if (m == null) ctx.getString(R.string.set_method_auto_now, ctx.getString(methodNameRes(effective)))
-                else anglesText(m, ar)
+                when (m) {
+                    null -> ctx.getString(
+                        R.string.set_method_auto_now,
+                        ctx.getString(if (authMa) R.string.method_MA_HABOUS else methodNameRes(effective))
+                    )
+                    Authorities.MA_HABOUS -> ctx.getString(R.string.method_MA_HABOUS_sub)
+                    else -> anglesText(CalculationMethod.valueOf(m), ar)
+                }
             }
         )
     }

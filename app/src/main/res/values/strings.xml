@@ -79,6 +79,8 @@
     <string name="set_refresh">Refresh times</string>
     <string name="set_about">About</string>
     <string name="method_UMM_AL_QURA">Umm al-Qura</string>
+    <string name="method_MA_HABOUS">Morocco: Ministry of Awqaf</string>
+    <string name="method_MA_HABOUS_sub">Fajr 19° · Isha 17° · Dhuhr +5 min · Maghrib +5 min</string>
     <string name="method_MUSLIM_WORLD_LEAGUE">Muslim World League</string>
     <string name="method_EGYPTIAN">Egyptian General Authority of Survey</string>
     <string name="method_KARACHI">University of Islamic Sciences, Karachi</string>
