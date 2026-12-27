@@ -231,9 +231,9 @@
     <string name="set_time_24">24-hour</string>
     <string name="set_time_system">System setting</string>
     <string-array name="whatsnew_current">
-        <item>Qibla direction works offline</item>
-        <item>Adhkar with a counter, and sunrise without the word prayer</item>
-        <item>Clearer settings: time format, time zone, and per-prayer minute adjustment</item>
+        <item>Morocco times: the Ministry of Awqaf method is now automatic for Moroccan cities</item>
+        <item>Minute margins for sunrise, dhuhr and maghrib that match the printed table</item>
+        <item>Qibla, adhkar and settings stay as they are</item>
     </string-array>
     <string name="notif_text_sunrise">It is sunrise now</string>
     <string name="set_method_auto_full">Automatic (by country)</string>
