@@ -33,11 +33,22 @@ class AlarmScheduler @Inject constructor(@ApplicationContext private val ctx: Co
         const val ACTION_REFRESH = "com.zapks.saltuk.action.REFRESH_ALARMS"
     }
 
+    /**
+     * قفل: البثّتان اللتان تصلان في اللحظة نفسها (تنبيه + ودجة) تستدعيان الجدولة معاً،
+     * فبلا قفل يمسح أحدهما ما أضافه الآخر.
+     */
+    private val lock = Any()
+
     fun schedule(city: SavedCity, s: AppSettings, from: ZonedDateTime = ZonedDateTime.now()) {
+        synchronized(lock) { scheduleLocked(city, s, from) }
+    }
+
+    private fun scheduleLocked(city: SavedCity, s: AppSettings, from: ZonedDateTime) {
         val z = PrayerCalculator.zone(s, city)
         val today = from.withZoneSameInstant(z).toLocalDate()
-        // إلغاء الطلب المفرد القديم من الإصدارات السابقة
-        am.cancel(legacyPending())
+        // مسح شامل أولاً: أي منبّه من نسخة سابقة أو من قاعدة توقيت سابقة أو من جدول
+        // كُتب حول منتصف الليل يبقى حياً بلا هذا المسح، فينطلق مع الجديد فيؤذّن مرتين.
+        cancelAll()
         for (offset in 0 until AlarmSlots.DAYS_AHEAD) {
             val date = today.plusDays(offset.toLong())
             val day = PrayerCalculator.compute(city, s, date)
@@ -69,6 +80,23 @@ class AlarmScheduler @Inject constructor(@ApplicationContext private val ctx: Co
             }
         }
         armDailyRefresh(z, from)
+    }
+
+    /**
+     * يلغي كل منبّه يمكن للتطبيق أن يكون قد جدوله: تنبيهات وتذكيرات الأيام السبعة،
+     * منبّهات الودجة، منبّه الصيانة، والطلب المفرد من النسخ القديمة. أرقام الطلبات
+     * محدودة ومعروفة، فالمسح كامل ولا يترك خانة خلفه.
+     */
+    private fun cancelAll() {
+        am.cancel(legacyPending())
+        am.cancel(refreshPending())
+        for (slot in 0 until AlarmSlots.DAYS_AHEAD) {
+            for (p in Prayer.values()) {
+                am.cancel(pending(p, 0, false, slot))
+                am.cancel(pending(p, 0, true, slot))
+                am.cancel(widgetPending(p, slot))
+            }
+        }
     }
 
     private fun set(at: ZonedDateTime, prayer: Prayer, advance: Int, reminder: Boolean, dayOffset: Int) {
